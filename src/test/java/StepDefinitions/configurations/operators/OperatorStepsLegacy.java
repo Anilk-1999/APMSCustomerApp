@@ -10,7 +10,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
-import pageObject.OperatorPage;
+import pageObject.configurations.operators.OperatorCreatePage;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
 import utilities.DataGenerator;
@@ -33,7 +33,7 @@ public class OperatorStepsLegacy {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private OperatorPage          operatorPage;
+    private OperatorCreatePage          operatorPage;
 
     @SuppressWarnings("unused")
     public OperatorStepsLegacy(AppHooks hooks, ScenarioContext context) {
@@ -41,8 +41,8 @@ public class OperatorStepsLegacy {
         this.context = context;
     }
 
-    private OperatorPage page() {
-        if (operatorPage == null) operatorPage = new OperatorPage(driver);
+    private OperatorCreatePage page() {
+        if (operatorPage == null) operatorPage = new OperatorCreatePage(driver);
         return operatorPage;
     }
 
@@ -213,7 +213,9 @@ public class OperatorStepsLegacy {
 
     @When("user enters existing email")
     public void userEntersExistingEmail() {
-        page().enterEmail("existing@example.com");
+        // An ACCEPTED domain, or the app answers with the domain rule instead of the duplicate
+        // rule and the scenario would pass for entirely the wrong reason.
+        page().enterEmail("existing@apms.ai");
     }
 
     @When("user enters invalid pin code")

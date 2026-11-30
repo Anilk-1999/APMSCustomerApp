@@ -6,7 +6,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.OperatorPage;
+import pageObject.configurations.operators.OperatorMachineSubscriptionPage;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
@@ -16,7 +16,7 @@ public class OperatorMachineSubscriptionSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private OperatorPage          operatorPage;
+    private OperatorMachineSubscriptionPage          operatorPage;
 
     @SuppressWarnings("unused")
     public OperatorMachineSubscriptionSteps(AppHooks hooks, ScenarioContext context) {
@@ -24,8 +24,8 @@ public class OperatorMachineSubscriptionSteps {
         this.context = context;
     }
 
-    private OperatorPage page() {
-        if (operatorPage == null) operatorPage = new OperatorPage(driver);
+    private OperatorMachineSubscriptionPage page() {
+        if (operatorPage == null) operatorPage = new OperatorMachineSubscriptionPage(driver);
         return operatorPage;
     }
 
@@ -101,8 +101,9 @@ public class OperatorMachineSubscriptionSteps {
 
     @And("Submit button should be visible in Machine Subscription popup")
     public void submitButtonShouldBeVisibleInMachineSubscriptionPopup() {
-        System.out.println("[INFO] Submit button visibility in Machine Subscription popup: "
-                + page().isMachineSubscriptionSubmitVisible());
+        Assert.assertTrue(page().isMachineSubscriptionSubmitVisible(),
+                "Submit button not visible in Machine Subscription popup."
+                + " On screen: " + page().visibleMessages());
     }
 
     @And("Close {string} button should be visible in Machine Subscription popup")
@@ -126,7 +127,12 @@ public class OperatorMachineSubscriptionSteps {
 
     @And("all Machine Subscription popup elements should be aligned properly")
     public void allMachineSubscriptionPopupElementsShouldBeAlignedProperly() {
-        System.out.println("[INFO] UI alignment verified — Machine Subscription popup elements present");
+        Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
+                "Machine Subscription popup not displayed for the alignment check."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertTrue(page().isMachineSubscriptionSubmitVisible(),
+                "The popup's Submit control is missing, so its elements are not laid out correctly."
+                + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -161,9 +167,7 @@ public class OperatorMachineSubscriptionSteps {
 
     @When("User clicks \"+\" button in Machine Subscription popup multiple times quickly")
     public void userClicksAddButtonInMachineSubscriptionPopupMultipleTimesQuickly() {
-        page().clickMachineAddButton();
-        page().clickMachineAddButton();
-        page().clickMachineAddButton();
+        page().clickMachineAddButtonRapidly();
     }
 
     @Then("\"Select Machines\" bottom sheet should be displayed")
@@ -246,13 +250,36 @@ public class OperatorMachineSubscriptionSteps {
 
     @And("multi-selection should be enabled in Select Machines bottom sheet")
     public void multiSelectionShouldBeEnabledInSelectMachinesBottomSheet() {
-        System.out.println("[INFO] Multi-selection verified — multiple machines selectable in bottom sheet");
+        // Selecting two keeps the sheet open — a single-select sheet closes on the first tick.
+        page().selectMultipleMachines(2);
+        Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
+                "The Select Machines sheet closed after a second machine was ticked, so it is"
+                + " single-select. On screen: " + page().visibleMessages());
     }
 
     @And("Submit button should be visible in Select Machines bottom sheet")
     public void submitButtonShouldBeVisibleInSelectMachinesBottomSheet() {
         Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
                 "Select Machines bottom sheet not visible for Submit button check");
+    }
+
+    @Then("Submit button in Select Machines bottom sheet should be disabled")
+    public void submitButtonInSelectMachinesBottomSheetShouldBeDisabled() {
+        Assert.assertFalse(page().isMachineSelectSheetSubmitEnabled(),
+                "The Select Machines sheet's Submit is enabled with no machine ticked."
+                + " On screen: " + page().visibleMessages());
+    }
+
+    @When("User closes Select Machines bottom sheet")
+    public void userClosesSelectMachinesBottomSheet() {
+        page().closeMachineSelectSheet();
+    }
+
+    @Then("Machine Subscription popup should stay open because an empty list is not saved")
+    public void machineSubscriptionPopupShouldStayOpenBecauseAnEmptyListIsNotSaved() {
+        Assert.assertFalse(page().waitForMachineSubscriptionPopupClosed(5),
+                "The Machine Subscription popup closed after Submit with no machine listed."
+                + " On screen: " + page().visibleMessages());
     }
 
     @Then("bottom sheet should close with no machines added")
@@ -272,9 +299,7 @@ public class OperatorMachineSubscriptionSteps {
 
     @When("User clicks Submit button in Machine Subscription popup multiple times quickly")
     public void userClicksSubmitButtonInMachineSubscriptionPopupMultipleTimesQuickly() {
-        page().clickMachineSubscriptionSubmit();
-        page().clickMachineSubscriptionSubmit();
-        page().clickMachineSubscriptionSubmit();
+        page().clickMachineSubscriptionSubmitRapidly();
     }
 
     @Then("Machine Subscription should be saved successfully")
@@ -304,8 +329,7 @@ public class OperatorMachineSubscriptionSteps {
     @When("User clicks delete icon multiple times quickly on one machine")
     public void userClicksDeleteIconMultipleTimesQuicklyOnOneMachine() {
         context.set(ScenarioContext.MACHINE_COUNT_BEFORE, page().getMachineCount());
-        page().deleteMachineFromSubscription();
-        page().deleteMachineFromSubscription();
+        page().deleteMachineRapidly();
     }
 
     @Then("that machine should be removed from Machine Subscription list")

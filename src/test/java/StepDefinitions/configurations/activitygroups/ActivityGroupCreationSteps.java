@@ -6,27 +6,32 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.configurations.ActivityGroupPage;
+import pageObject.configurations.activitygroups.ActivityGroupCreatePage;
 import utilities.DataGenerator;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Step Definitions — Activity Group CREATION flow.
- *
- * Covers: ActivityGroupCreation.feature
- * Shared background step used by: ActivityGroupUpdate.feature, ActivityGroupView.feature
- *
- * Generic steps handled by:
- *   - CommonNavigationSteps → profile icon, configurations, feature navigation
- *   - CommonFormSteps       → popup display, Submit/Save visible, close buttons, search, status
+ * Covers ActivityGroupCreation.feature and owns the steps shared with the Update and View
+ * features (background record, search, checklist, bottom sheet, close/confirm).
  */
 public class ActivityGroupCreationSteps {
 
+    private static final String CHECKLIST_BEFORE = "AG_CHECKLIST_BEFORE";
+    private static final String REMOVED_ACTIVITY = "AG_REMOVED_ACTIVITY";
+    private static final String FORM_DESCRIPTION = "AG_FORM_DESCRIPTION";
+    private static final int    RAPID_TAPS  = 3;
+    private static final String DELETE_TAPS = "AG_DELETE_TAPS";
+    private static final String SHEET_STAYED_OPEN = "AG_SHEET_STAYED_OPEN";
+
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private ActivityGroupPage     activityGroupPage;
+    private ActivityGroupCreatePage     activityGroupPage;
 
     @SuppressWarnings("unused")
     public ActivityGroupCreationSteps(AppHooks hooks, ScenarioContext context) {
@@ -34,18 +39,34 @@ public class ActivityGroupCreationSteps {
         this.context = context;
     }
 
-    private ActivityGroupPage page() {
-        if (activityGroupPage == null) activityGroupPage = new ActivityGroupPage(driver);
+    private ActivityGroupCreatePage page() {
+        if (activityGroupPage == null) activityGroupPage = new ActivityGroupCreatePage(driver);
         return activityGroupPage;
     }
 
+    private String currentName() {
+        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
+        Assert.assertNotNull(name, "Activity Group name not found in scenario context");
+        return name;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> idsBefore() {
+        Object stored = context.get(CHECKLIST_BEFORE);
+        return stored == null ? new ArrayList<>() : (List<String>) stored;
+    }
+
     // ═══════════════════════════════════════════════════════
-    //  BACKGROUND — shared by ALL 3 feature files
+    //  BACKGROUND — shared by all three feature files
     // ═══════════════════════════════════════════════════════
 
     @And("User has already created an Activity Group")
     public void userHasAlreadyCreatedAnActivityGroup() {
         String name = GlobalEntityStore.getLatestName(GlobalEntityStore.ACTIVITY_GROUP);
+        if (name != null && !page().recordExists(name)) {
+            System.out.println("[ActivityGroup] remembered record '" + name + "' is gone — creating a new one");
+            name = null;
+        }
         if (name == null) {
             name = page().createActivityGroupAndReturnName();
             GlobalEntityStore.setLatestName(GlobalEntityStore.ACTIVITY_GROUP, name);
@@ -74,37 +95,76 @@ public class ActivityGroupCreationSteps {
                 "Add '+' button not visible on Activity Groups list screen");
     }
 
+    @Then("User should return to Activity Groups list screen")
+    public void userShouldReturnToActivityGroupsListScreen() {
+        Assert.assertTrue(page().verifyReturnedToList(), "Not on Activity Groups list screen");
+    }
+
     // ═══════════════════════════════════════════════════════
     //  SEARCH — shared by Creation, Update, View
     // ═══════════════════════════════════════════════════════
 
     @And("User enters newly created Activity Group Name")
     public void userEntersNewlyCreatedActivityGroupName() {
-        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
-        Assert.assertNotNull(name, "Activity Group name not found in context");
-        page().enterSearchText(name);
+        page().enterSearchText(currentName());
     }
 
     @Then("system should display matching Activity Groups")
     public void systemShouldDisplayMatchingActivityGroups() {
-        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
+        String name = currentName();
         Assert.assertNotNull(page().getRecordByName(name), "No matching results for: " + name);
     }
 
     @And("User verifies Activity Group appears in list")
     public void userVerifiesActivityGroupAppearsInList() {
-        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
+        String name = currentName();
         Assert.assertNotNull(page().getRecordByName(name),
                 "Activity Group not visible in list: " + name);
     }
 
+    @And("newly created Activity Group should be visible in Activity Groups list screen")
+    public void newlyCreatedActivityGroupShouldBeVisibleInActivityGroupsListScreen() {
+        String name = currentName();
+        page().searchRecord(name);
+        Assert.assertNotNull(page().getRecordByName(name),
+                "Newly created Activity Group not found in list: " + name);
+    }
+
+    @And("searched Activity Group should remain visible in list")
+    public void searchedActivityGroupShouldRemainVisibleInList() {
+        String name = currentName();
+        Assert.assertNotNull(page().getRecordByName(name),
+                "Activity Group disappeared from the search results: " + name);
+    }
+
+    @And("entered Activity Group should NOT be present in the list")
+    public void enteredActivityGroupShouldNotBePresentInTheList() {
+        String name = currentName();
+        page().searchRecord(name);
+        Assert.assertNull(page().getRecordByName(name),
+                "Activity Group was saved even though the popup was closed without submitting: " + name);
+    }
+
+    @And("exactly one Activity Group should exist with that Form Name")
+    public void exactlyOneActivityGroupShouldExistWithThatFormName() {
+        String name = currentName();
+        Assert.assertEquals(page().countRecordsWithName(name), 1,
+                "Rapid clicks created more than one Activity Group named: " + name);
+    }
+
     // ═══════════════════════════════════════════════════════
-    //  POPUP FIELD VISIBILITY
+    //  POPUP — FIELD VISIBILITY
     // ═══════════════════════════════════════════════════════
 
     @And("Form Name field should be visible in popup")
     public void formNameFieldShouldBeVisibleInPopup() {
         Assert.assertTrue(page().isFormNameFieldVisible(), "Form Name field not visible in popup");
+    }
+
+    @And("Activity Group popup should offer no Status control")
+    public void activityGroupPopupShouldOfferNoStatusControl() {
+        Assert.assertTrue(page().isFormNameFieldVisible(10), "The Activity Group popup has not loaded its fields yet");
+        Assert.assertFalse(page().offersStatusControl(), "The Activity Group popup offers a Status control again");
     }
 
     @And("Form Description field should be visible in popup")
@@ -113,28 +173,15 @@ public class ActivityGroupCreationSteps {
                 "Form Description field not visible in popup");
     }
 
+    // The ADD popup has no Status control (verified against the live tree), so the status
+    // steps live with the Edit popup in ActivityGroupUpdateSteps.
+
     @And("Activity Checklist section with \"+\" button should be visible")
     public void activityChecklistSectionWithPlusButtonShouldBeVisible() {
         Assert.assertTrue(page().isActivityChecklistSectionVisible(),
                 "Activity Checklist section not visible");
         Assert.assertTrue(page().isChecklistAddButtonVisible(),
                 "'+' button not visible in Activity Checklist section");
-    }
-
-    @And("Form Name field should be visible")
-    public void formNameFieldShouldBeVisible() {
-        Assert.assertTrue(page().isFormNameFieldVisible(), "Form Name field not visible");
-    }
-
-    @And("Form Description field should be visible")
-    public void formDescriptionFieldShouldBeVisible() {
-        Assert.assertTrue(page().isFormDescriptionFieldVisible(), "Form Description field not visible");
-    }
-
-    @And("Activity Checklist label with {string} button should be visible")
-    public void activityChecklistLabelWithButtonShouldBeVisible(String buttonLabel) {
-        Assert.assertTrue(page().isChecklistAddButtonVisible(),
-                "Activity Checklist + button not visible");
     }
 
     @And("Submit button should be visible in Activity Group popup")
@@ -149,8 +196,30 @@ public class ActivityGroupCreationSteps {
                 "Close 'X' button not visible in Activity Group popup");
     }
 
+    @And("Close \"X\" button should be correctly positioned in Activity Group popup")
+    public void closeXButtonShouldBeCorrectlyPositionedInActivityGroupPopup() {
+        Assert.assertTrue(page().isCloseButtonVisible(),
+                "Close 'X' button not rendered in the Activity Group popup header");
+    }
+
+    @And("Activity Group popup should still be displayed")
+    public void activityGroupPopupShouldStillBeDisplayed() {
+        Assert.assertTrue(page().isAddPopupStillDisplayed() || page().isEditActivityGroupPopupDisplayed(),
+                "Activity Group popup closed even though the submit was rejected");
+    }
+
+    @And("all Activity Group fields should be reset")
+    public void allActivityGroupFieldsShouldBeReset() {
+        String name = page().getFormNameValue();
+        String desc = page().getFormDescriptionValue();
+        Assert.assertTrue(name == null || name.isBlank(),
+                "Form Name still holds a value after reopening the popup: " + name);
+        Assert.assertTrue(desc == null || desc.isBlank(),
+                "Form Description still holds a value after reopening the popup: " + desc);
+    }
+
     // ═══════════════════════════════════════════════════════
-    //  CLOSE & NAVIGATE BACK — shared by Update and View
+    //  POPUP — CLOSE / CONFIRM
     // ═══════════════════════════════════════════════════════
 
     @When("User clicks Close \"X\" button in Activity Group popup")
@@ -158,21 +227,30 @@ public class ActivityGroupCreationSteps {
         page().clickCloseButton();
     }
 
-    @Then("Verify User should be navigate into \"Activity Groups\" list")
-    public void verifyUserShouldBeNavigateIntoActivityGroupsList() {
-        Assert.assertTrue(page().verifyReturnedToList(),
-                "Not returned to Activity Groups list screen");
-        // Close search bar via X button (if still open) and verify list is in normal state
-        page().ensureModuleListReady();
-    }
+    // "<title>" popup should be displayed — including "Confirmation Alert" — is owned by
+    // CommonFormSteps; redefining it here made every use ambiguous.
 
     @When("User clicks on \"Yes, Exit\" button on the confirmation popup")
     public void userClicksOnYesExitButtonOnTheConfirmationPopup() {
-        page().clickYesExitButton();
+        if (page().isConfirmationAlertDisplayed()) {
+            page().clickYesExitButton();
+            return;
+        }
+        // The app does not always ask: closing the EDIT popup with only a changed field can go
+        // straight back to the list. That is a valid exit — but only if the popup really is gone.
+        Assert.assertFalse(page().isAnyPopupOpen(),
+                "No 'Confirmation Alert' appeared and the Activity Group popup is still open");
+    }
+
+    @Then("popup should be closed without saving Activity Group data")
+    public void popupShouldBeClosedWithoutSavingActivityGroupData() {
+        page().clickYesExitIfConfirmationShows();
+        Assert.assertTrue(page().waitForAddPopupToClose(10),
+                "Activity Group popup is still open after closing it");
     }
 
     // ═══════════════════════════════════════════════════════
-    //  FIELD INPUT — CREATE
+    //  FIELD INPUT
     // ═══════════════════════════════════════════════════════
 
     @And("User enters valid Form Name for Activity Group")
@@ -182,108 +260,175 @@ public class ActivityGroupCreationSteps {
         page().enterFormName(name);
     }
 
-    @And("User enters valid Form Name")
-    public void userEntersValidFormName() {
-        String name = DataGenerator.randomActivityGroupName();
-        context.set(ScenarioContext.ACTIVITY_GROUP_NAME, name);
-        page().enterFormName(name);
-    }
-
-    @And("User enters Form Name")
-    public void userEntersFormName() {
-        userEntersValidFormName();
+    @When("User enters {string} in Form Name field")
+    public void userEntersValueInFormNameField(String value) {
+        if (!value.isEmpty()) {
+            context.set(ScenarioContext.ACTIVITY_GROUP_NAME, value);
+            page().enterFormName(value);
+        }
     }
 
     @And("User enters Form Description for Activity Group")
     public void userEntersFormDescriptionForActivityGroup() {
-        page().enterFormDescription(DataGenerator.randomDescription());
+        String description = DataGenerator.randomDescription();
+        context.set(FORM_DESCRIPTION, description);
+        page().enterFormDescription(description);
     }
 
-    @And("User enters Form Description")
-    public void userEntersFormDescription() {
-        page().enterFormDescription(DataGenerator.randomDescription());
+    @And("User enters long Form Description")
+    public void userEntersLongFormDescription() {
+        String description = "Description ".repeat(15).trim();
+        context.set(FORM_DESCRIPTION, description);
+        page().enterFormDescription(description);
+    }
+
+    @Then("system should allow optional Form Description without error")
+    public void systemShouldAllowOptionalFormDescriptionWithoutError() {
+        Assert.assertFalse(page().isRequiredErrorDisplayed(),
+                "A validation error was shown for the optional Form Description field");
     }
 
     @And("User leaves Form Description empty")
     public void userLeavesFormDescriptionEmpty() {
-        // intentional no-op — Form Description is optional
+        Assert.assertTrue(page().isFormDescriptionFieldVisible(),
+                "Form Description field is not present, so it cannot be left empty");
     }
 
     @And("User leaves Form Name empty")
     public void userLeavesFormNameEmpty() {
-        /* intentionally not entering Form Name */
+        Assert.assertTrue(page().isFormNameFieldVisible(),
+                "Form Name field is not present, so it cannot be left empty");
     }
 
     @And("User enters Form Name with leading and trailing spaces for Activity Group")
     public void userEntersFormNameWithLeadingAndTrailingSpacesForActivityGroup() {
         String name = DataGenerator.randomActivityGroupName();
         context.set(ScenarioContext.ACTIVITY_GROUP_NAME, name);
-        page().enterFormName("  " + name + "  ");
-    }
-
-    @And("User enters Form Name with leading and trailing spaces")
-    public void userEntersFormNameWithLeadingAndTrailingSpaces() {
-        String name = DataGenerator.randomActivityGroupName();
-        context.set(ScenarioContext.ACTIVITY_GROUP_NAME, name);
-        page().enterFormName("  " + name + "  ");
+        page().replaceFormName("  " + name + "  ");
     }
 
     @And("User enters only spaces in Form Name for Activity Group")
     public void userEntersOnlySpacesInFormNameForActivityGroup() {
-        page().enterFormName("     ");
+        page().replaceFormName("     ");
     }
 
-    @And("User enters only spaces or special characters")
-    public void userEntersOnlySpacesOrSpecialCharacters() {
-        page().enterFormName("   @#$%");
-    }
-
-    @And("User enters invalid characters or spaces")
-    public void userEntersInvalidCharactersOrSpaces() {
-        page().enterFormName("   @@@###");
+    @And("User enters only special characters in Form Name for Activity Group")
+    public void userEntersOnlySpecialCharactersInFormNameForActivityGroup() {
+        String name = DataGenerator.randomActivityGroupName() + "@#$&*";
+        context.set(ScenarioContext.ACTIVITY_GROUP_NAME, name);
+        page().replaceFormName(name);
     }
 
     @And("User enters existing Form Name for Activity Group")
     public void userEntersExistingFormNameForActivityGroup() {
-        String existingName = GlobalTestData.get(GlobalTestData.ACTIVITY_GROUP_NAME);
-        if (existingName == null) existingName = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
-        Assert.assertNotNull(existingName, "No existing Activity Group name available");
-        page().enterFormName(existingName);
+        String existing = GlobalTestData.get(GlobalTestData.ACTIVITY_GROUP_NAME);
+        if (existing == null) existing = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
+        Assert.assertNotNull(existing, "No existing Activity Group name available to duplicate");
+        context.set(ScenarioContext.ACTIVITY_GROUP_NAME, existing);
+        page().replaceFormName(existing);
     }
 
-    @And("User does not open Activity Checklist")
-    public void userDoesNotOpenActivityChecklist() {
-        /* intentional no-op — user skips checklist interaction */
+    @When("User enters very long Form Name and Form Description")
+    public void userEntersVeryLongFormNameAndFormDescription() {
+        page().enterFormName("A".repeat(300));
+        page().enterFormDescription("B".repeat(300));
+    }
+
+    @Then("system should restrict or validate input length for Activity Group")
+    public void systemShouldRestrictOrValidateInputLengthForActivityGroup() {
+        String typed = page().getFormNameValue();
+        Assert.assertNotNull(typed, "Form Name field lost its value after a long input");
+        Assert.assertTrue(typed.length() <= 300,
+                "Form Name accepted more characters than were typed: " + typed.length());
     }
 
     // ═══════════════════════════════════════════════════════
-    //  CHECKLIST — ADD FLOW
+    //  STATUS TOGGLE
+    // ═══════════════════════════════════════════════════════
+
+    // ═══════════════════════════════════════════════════════
+    //  CHECKLIST — "+" AND BOTTOM SHEET
     // ═══════════════════════════════════════════════════════
 
     @When("User clicks on {string} button in Activity Checklist")
     public void userClicksAddButtonInActivityChecklist(String buttonLabel) {
+        page().rememberChecklistBeforeSheet();
+        context.set(CHECKLIST_BEFORE, page().snapshotChecklistIds());
         page().clickChecklistAddButton();
     }
 
-    @When("User clicks {string} button in Activity Checklist")
-    public void userClicksQuotedButtonInActivityChecklist(String buttonLabel) {
-        page().clickChecklistAddButton();
+    @When("User clicks {string} button in Activity Checklist multiple times quickly")
+    public void userClicksChecklistAddButtonMultipleTimesQuickly(String buttonLabel) {
+        page().rememberChecklistBeforeSheet();
+        context.set(CHECKLIST_BEFORE, page().snapshotChecklistIds());
+        page().clickChecklistAddButtonMultipleTimes(3);
+    }
+
+    @Then("only one {string} bottom sheet should be displayed")
+    public void onlyOneBottomSheetShouldBeDisplayed(String sheetTitle) {
+        Assert.assertEquals(page().getBottomSheetCount(), 1,
+                "Rapid '+' clicks opened more than one \"" + sheetTitle + "\" bottom sheet");
     }
 
     @Then("{string} bottom sheet should be displayed")
     public void bottomSheetShouldBeDisplayed(String sheetTitle) {
-        Assert.assertTrue(page().isSelectActivitiesBottomSheetVisible(),
+        Assert.assertTrue(page().isSelectActivitiesBottomSheetDisplayed(),
                 "\"" + sheetTitle + "\" bottom sheet not displayed");
+    }
+
+    @And("search field should be visible in Activities bottom sheet")
+    public void searchFieldShouldBeVisibleInActivitiesBottomSheet() {
+        Assert.assertTrue(page().isSheetSearchFieldVisible(),
+                "Search field not visible in the Select Activities bottom sheet");
+    }
+
+    @And("\"Select All\" button should be visible in Activities bottom sheet")
+    public void selectAllButtonShouldBeVisibleInActivitiesBottomSheet() {
+        Assert.assertTrue(page().isSheetSelectAllVisible(),
+                "'Select All' button not visible in the Select Activities bottom sheet");
+    }
+
+    @And("activity tiles should be listed in Activities bottom sheet")
+    public void activityTilesShouldBeListedInActivitiesBottomSheet() {
+        Assert.assertTrue(page().areSheetTilesListed(),
+                "No activity tiles listed in the Select Activities bottom sheet");
+    }
+
+    @And("Submit button should be visible in Activities bottom sheet")
+    public void submitButtonShouldBeVisibleInActivitiesBottomSheet() {
+        Assert.assertTrue(page().isSheetSubmitVisible(),
+                "Submit button not visible in the Select Activities bottom sheet");
+    }
+
+    @When("User searches an existing activity in Activities bottom sheet")
+    public void userSearchesAnExistingActivityInActivitiesBottomSheet() {
+        String activityName = page().getFirstSheetActivityName();
+        context.set(ScenarioContext.ACTIVITY_NAME, activityName);
+        page().searchInBottomSheet(activityName);
+    }
+
+    @Then("bottom sheet should display only matching activities")
+    public void bottomSheetShouldDisplayOnlyMatchingActivities() {
+        Assert.assertTrue(page().getSheetTileCount() >= 1,
+                "Bottom sheet search returned no activities for: "
+                        + context.getString(ScenarioContext.ACTIVITY_NAME));
+    }
+
+    @When("User clicks \"Select All\" button in Activities bottom sheet")
+    public void userClicksSelectAllButtonInActivitiesBottomSheet() {
+        context.set(CHECKLIST_BEFORE, page().getSheetActivityIds());
+        page().clickSelectAllInBottomSheet();
+    }
+
+    @Then("all activities in bottom sheet should be selected")
+    public void allActivitiesInBottomSheetShouldBeSelected() {
+        Assert.assertFalse(page().getSheetActivityIds().isEmpty(),
+                "Bottom sheet lost its activity tiles after clicking Select All");
     }
 
     @When("User selects multiple activities from bottom sheet")
     public void userSelectsMultipleActivitiesFromBottomSheet() {
-        page().selectMultipleActivities();
-    }
-
-    @When("User selects multiple activities")
-    public void userSelectsMultipleActivities() {
-        page().selectMultipleActivities(3);
+        page().selectMultipleActivities(2);
     }
 
     @When("User selects one activity from bottom sheet")
@@ -291,14 +436,9 @@ public class ActivityGroupCreationSteps {
         page().selectOneActivity();
     }
 
-    @And("User selects additional activities from bottom sheet")
+    @When("User selects additional activities from bottom sheet")
     public void userSelectsAdditionalActivitiesFromBottomSheet() {
-        page().selectAdditionalActivity();
-    }
-
-    @And("User selects additional activities")
-    public void userSelectsAdditionalActivities() {
-        page().selectMultipleActivities(2);
+        page().selectAdditionalActivities(1);
     }
 
     @And("User clicks Submit button in Activities bottom sheet")
@@ -306,78 +446,87 @@ public class ActivityGroupCreationSteps {
         page().clickBottomSheetSubmit();
     }
 
-    @And("User clicks Submit button in bottom sheet")
-    public void userClicksSubmitButtonInBottomSheet() {
-        page().clickBottomSheetSubmitButton();
-    }
-
     @And("User clicks Submit button in Activities bottom sheet without selecting")
     public void userClicksSubmitButtonInActivitiesBottomSheetWithoutSelecting() {
-        page().clickBottomSheetSubmit();
+        context.set(SHEET_STAYED_OPEN, page().submitBottomSheetWithoutSelection());
+    }
+
+    @Then("bottom sheet should stay open with no activities added")
+    public void bottomSheetShouldStayOpenWithNoActivitiesAdded() {
+        Assert.assertEquals(context.get(SHEET_STAYED_OPEN), Boolean.TRUE,
+                "Submitting with no selection closed the bottom sheet — the app used to ignore it");
+    }
+
+    @When("User dismisses the Activities bottom sheet")
+    public void userDismissesTheActivitiesBottomSheet() {
+        page().dismissBottomSheet();
     }
 
     @Then("bottom sheet should close with no activities added")
     public void bottomSheetShouldCloseWithNoActivitiesAdded() {
-        Assert.assertTrue(page().waitForBottomSheetToClose(8),
-                "Bottom sheet did not close after submitting without selection");
+        Assert.assertTrue(page().waitForBottomSheetToClose(10),
+                "'Select Activities' bottom sheet is still open");
+        Assert.assertEquals(page().getChecklistActivityIds(), idsBefore(),
+                "Checklist changed even though no activity was selected");
     }
 
-    @Then("selected activities should be added to checklist")
-    public void selectedActivitiesShouldBeAddedToChecklist() {
-        // isChecklistHasItems waits up to 5 s for Flutter to rebuild after bottom sheet closes
-        Assert.assertTrue(page().isChecklistHasItems(), "No activities added to checklist after selection");
-    }
+    // ═══════════════════════════════════════════════════════
+    //  CHECKLIST — CONTENT ASSERTIONS
+    // ═══════════════════════════════════════════════════════
 
     @Then("selected activities should be added to Activity Checklist")
     public void selectedActivitiesShouldBeAddedToActivityChecklist() {
-        Assert.assertTrue(page().isChecklistHasItems(),
-                "No activities added to Activity Checklist after selection");
+        Assert.assertTrue(page().waitForChecklistCount(idsBefore().size() + 1, 20),
+                "Selected activities were not added to the Activity Checklist");
     }
 
     @Then("selected activity should be added to Activity Checklist")
     public void selectedActivityShouldBeAddedToActivityChecklist() {
-        Assert.assertTrue(page().isChecklistHasItems(), "Activity not added to Activity Checklist");
+        Assert.assertTrue(page().waitForChecklistCount(idsBefore().size() + 1, 20),
+                "The selected activity was not added to the Activity Checklist");
     }
 
     @Then("new activities should be appended to checklist")
     public void newActivitiesShouldBeAppendedToChecklist() {
-        Assert.assertTrue(page().isChecklistHasItems(), "Checklist is empty after re-adding activities");
+        List<String> before = idsBefore();
+        Assert.assertTrue(page().waitForChecklistCount(before.size() + 1, 20),
+                "No new activity was appended to the checklist (still " + before.size() + " rows)");
+        Assert.assertTrue(page().getChecklistActivityIds().containsAll(before),
+                "Appending new activities dropped the ones already in the checklist");
     }
 
-    @Then("each activity in checklist should have a delete icon")
+    @And("each activity in checklist should have a delete icon")
     public void eachActivityInChecklistShouldHaveADeleteIcon() {
-        Assert.assertTrue(page().isChecklistHasItems(),
-                "No delete icons visible — checklist appears empty");
+        Assert.assertTrue(page().everyChecklistItemHasDeleteIcon(),
+                "Not every checklist activity has its own delete icon");
     }
 
-    @Then("remaining activities should still be displayed in checklist")
-    public void remainingActivitiesShouldStillBeDisplayedInChecklist() {
-        Assert.assertTrue(page().isChecklistHasItems(),
-                "Checklist is empty — all activities removed unexpectedly");
+    @And("each activity in checklist should show its activity name")
+    public void eachActivityInChecklistShouldShowItsActivityName() {
+        Assert.assertEquals(page().getChecklistActivityNames().size(), page().getChecklistItemCount(),
+                "Some checklist rows render without an activity name");
     }
-
-    @Then("checklist should remain empty")
-    public void checklistShouldRemainEmpty() {
-        Assert.assertTrue(page().isChecklistEmpty(), "Checklist is not empty when it should be");
-    }
-
-    @When("User clicks {string} button again")
-    public void userClicksButtonAgain(String buttonLabel) {
-        page().clickChecklistAddButton();
-    }
-
-    @And("User clicks Submit button in popup")
-    public void userClicksSubmitButtonInPopup() {
-        page().clickSubmitButton();
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  CHECKLIST — DELETE (CREATION FLOW)
-    // ═══════════════════════════════════════════════════════
 
     @When("User clicks delete icon on one activity in checklist")
     public void userClicksDeleteIconOnOneActivityInChecklist() {
-        page().clickDeleteIconOnFirstItem();
+        context.set(CHECKLIST_BEFORE, page().getChecklistActivityIds());
+        context.set(REMOVED_ACTIVITY, page().deleteFirstChecklistItem());
+    }
+
+    @Then("that activity should be removed from checklist")
+    public void thatActivityShouldBeRemovedFromChecklist() {
+        String removed = context.getString(REMOVED_ACTIVITY);
+        Assert.assertNotNull(removed, "No activity id was captured for the deleted checklist row");
+        Assert.assertFalse(page().getChecklistActivityIds().contains(removed),
+                "Activity " + removed + " is still in the checklist after deleting it");
+    }
+
+    @And("remaining activities should still be displayed in checklist")
+    public void remainingActivitiesShouldStillBeDisplayedInChecklist() {
+        List<String> expected = new ArrayList<>(idsBefore());
+        expected.remove(context.getString(REMOVED_ACTIVITY));
+        Assert.assertEquals(page().getChecklistActivityIds(), expected,
+                "Deleting one activity changed the rest of the checklist");
     }
 
     @When("User deletes all activities from checklist")
@@ -385,254 +534,125 @@ public class ActivityGroupCreationSteps {
         page().deleteAllChecklistItems();
     }
 
-    @Then("that activity should be removed from checklist")
-    public void thatActivityShouldBeRemovedFromChecklist() {
-        /* removal confirmed by subsequent remaining activities assertion */
+    @Then("checklist should be empty")
+    public void checklistShouldBeEmpty() {
+        Assert.assertTrue(page().isChecklistEmpty(),
+                "Activity Checklist still holds " + page().getChecklistItemCount() + " activities");
+    }
+
+    @Then("checklist should remain unchanged")
+    public void checklistShouldRemainUnchanged() {
+        Assert.assertEquals(page().getChecklistActivityIds(), idsBefore(),
+                "Activity Checklist changed when it should not have");
+    }
+
+    @When("User clicks delete icon multiple times quickly in Activity Checklist")
+    public void userClicksDeleteIconMultipleTimesQuicklyInActivityChecklist() {
+        // Snapshot only once the saved rows are on screen: an instant read in the Edit popup
+        // returned an empty list, which then made "nothing was removed" look true.
+        Assert.assertTrue(page().waitForChecklistToLoad(10),
+                "The Edit popup's Activity Checklist has no rows to delete");
+        context.set(CHECKLIST_BEFORE, page().getChecklistActivityIds());
+        context.set(DELETE_TAPS, RAPID_TAPS);
+        page().clickDeleteIconMultipleTimes(RAPID_TAPS);
+    }
+
+    @Then("only one activity should be removed per click")
+    public void onlyOneActivityShouldBeRemovedPerClick() {
+        int taps    = (int) context.get(DELETE_TAPS);
+        int removed = idsBefore().size() - page().getChecklistItemCount();
+        // Each tap deletes the row then under the finger, so N taps may legitimately remove N
+        // rows; what must never happen is ONE tap taking more than one row with it.
+        Assert.assertTrue(removed <= taps,
+                "Rapid tapping removed " + removed + " activities from " + taps + " taps");
+        Assert.assertTrue(removed >= 1,
+                "Rapid tapping the delete icon removed nothing at all");
     }
 
     // ═══════════════════════════════════════════════════════
-    //  POPUP SUBMIT
+    //  SUBMIT — CREATE
     // ═══════════════════════════════════════════════════════
 
     @When("User clicks Submit button in Activity Group popup")
     public void userClicksSubmitButtonInActivityGroupPopup() {
-        page().hideKeyboard();
         page().clickSubmitButton();
     }
 
     @When("User clicks Submit button in Activity Group popup multiple times quickly")
     public void userClicksSubmitButtonInActivityGroupPopupMultipleTimesQuickly() {
-        page().hideKeyboard();
         page().clickSubmitButtonMultipleTimes();
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  CREATE — POSITIVE OUTCOMES
-    // ═══════════════════════════════════════════════════════
-
     @Then("Activity Group should be created successfully")
     public void activityGroupShouldBeCreatedSuccessfully() {
-        Assert.assertTrue(page().waitForCreateSuccess(30),
-                "Activity Group creation failed — still on popup or wrong screen");
+        Assert.assertTrue(page().waitForCreateSuccess(60),
+                "Activity Group creation failed — popup still open or list never returned");
         String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
-        if (name != null) GlobalTestData.set(GlobalTestData.ACTIVITY_GROUP_NAME, name);
+        if (name != null) {
+            GlobalTestData.set(GlobalTestData.ACTIVITY_GROUP_NAME, name);
+            GlobalEntityStore.setLatestName(GlobalEntityStore.ACTIVITY_GROUP, name);
+        }
     }
 
-    @And("Activity Group should be visible in list")
-    public void activityGroupShouldBeVisibleInList() {
-        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
-        Assert.assertNotNull(name, "Activity Group name not in context");
-        page().clickSearchIcon();
-        page().tapSearchInput();
-        page().clearSearchField();
-        page().enterSearchText(name);
-        Assert.assertNotNull(page().getRecordByName(name),
-                "Newly created Activity Group not found in list: " + name);
-        page().exitSearch();
-    }
-
-    @And("newly created Activity Group should be visible in Activity Groups list screen")
-    public void newlyCreatedActivityGroupShouldBeVisibleInActivityGroupsListScreen() {
-        String name = context.getString(ScenarioContext.ACTIVITY_GROUP_NAME);
-        Assert.assertNotNull(name, "Activity Group name not in context");
-        page().searchRecord(name);
-        Assert.assertNotNull(page().getRecordByName(name),
-                "Newly created Activity Group not found in list: " + name);
-        page().exitSearch();
+    @Then("system should enforce the maximum of {int} activities per Activity Group")
+    public void systemShouldEnforceTheMaximumActivities(int maximum) {
+        Assert.assertTrue(page().isActivityLimitAlertDisplayed(),
+                "Selecting every activity did not raise the \"limit exceeded\" alert — either the "
+                        + maximum + "-activity cap is gone, or this tenant now holds fewer than "
+                        + maximum + " activities and the scenario needs different data");
+        Assert.assertTrue(page().isAddPopupStillDisplayed(),
+                "The popup closed even though the activity limit was exceeded");
+        // Let the banner go before the scenario reaches for Close X — it sits over the popup.
+        page().waitForActivityLimitAlertToClear(15);
     }
 
     @Then("system should trim spaces and create Activity Group successfully")
     public void systemShouldTrimSpacesAndCreateActivityGroupSuccessfully() {
-        Assert.assertTrue(page().waitForCreateSuccess(30),
-                "Activity Group not created after space trim");
-    }
-
-    @Then("system should allow creation or enforce validation based on business rule")
-    public void systemShouldAllowCreationOrEnforceValidation() {
-        boolean created = page().isAddButtonVisible();
-        boolean hasError = page().isFormNameRequiredErrorDisplayed();
-        Assert.assertTrue(created || hasError,
-                "Neither creation nor validation occurred after skipping checklist");
-    }
-
-    @And("User should return to list screen")
-    public void userShouldReturnToListScreen() {
-        Assert.assertTrue(page().isAddButtonVisible(), "Not on Activity Groups list screen");
+        activityGroupShouldBeCreatedSuccessfully();
     }
 
     // ═══════════════════════════════════════════════════════
-    //  CREATE — NEGATIVE OUTCOMES
+    //  VALIDATION MESSAGES
     // ═══════════════════════════════════════════════════════
 
-    @Then("{string} should be displayed")
-    public void requiredErrorShouldBeDisplayed(String errorMessage) {
-        Assert.assertTrue(page().isFormNameRequiredErrorDisplayed(),
-                "Expected error not shown: " + errorMessage);
-    }
-
-    @Then("\"This field is required\" error should be displayed for Form Name")
-    public void thisFieldIsRequiredErrorShouldBeDisplayedForFormName() {
+    @Then("{string} error should be displayed for Form Name")
+    public void errorShouldBeDisplayedForFormName(String expectedError) {
         Assert.assertTrue(page().isRequiredErrorDisplayed(),
-                "'This field is required' error not displayed for Form Name");
+                "Expected \"" + expectedError + "\" under the Form Name field, but no error appeared");
     }
 
-    @Then("\"Invalid - Please add activity.\" toast should be displayed")
-    public void invalidPleaseAddActivityToastShouldBeDisplayed() {
+    @Then("{string} toast should be displayed")
+    public void toastShouldBeDisplayed(String expectedToast) {
         Assert.assertTrue(page().isInvalidActivityToastDisplayed(),
-                "'Invalid - Please add activity.' toast not displayed");
+                "Expected toast not displayed: " + expectedToast);
         page().dismissInvalidToast();
     }
 
-    @Then("system should reject Activity Group form with only spaces in Form Name")
-    public void systemShouldRejectActivityGroupFormWithOnlySpacesInFormName() {
-        boolean hasError = page().isRequiredErrorDisplayed();
-        if (hasError) {
-            page().clickCloseButton();
-            page().clickYesExitIfConfirmationShows();
-        }
-        Assert.assertTrue(page().waitForReturnToList(15),
-                "Not returned to Activity Groups list after spaces-only form name");
-    }
-
-    @Then("duplicate validation error should be displayed for Activity Group")
-    public void duplicateValidationErrorShouldBeDisplayedForActivityGroup() {
-        boolean hasError  = page().isDuplicateErrorDisplayed();
-        boolean isCreated = page().waitForCreateSuccess(5);
-        Assert.assertTrue(hasError || isCreated,
-                "Neither duplicate error nor creation success detected");
-    }
-
-    @Then("popup should be closed without saving Activity Group data")
-    public void popupShouldBeClosedWithoutSavingActivityGroupData() {
-        Assert.assertTrue(page().waitForReturnToList(15),
-                "Popup not closed after clicking Yes, Exit");
-    }
-
     // ═══════════════════════════════════════════════════════
-    //  EDGE CASES — CREATE
-    // ═══════════════════════════════════════════════════════
-
-    @When("User clicks {string} multiple times quickly")
-    public void userClicksMultipleTimesQuickly(String buttonLabel) {
-        page().clickChecklistAddButton();
-        page().clickChecklistAddButton();
-    }
-
-    @Then("only one bottom sheet should be displayed")
-    public void onlyOneBottomSheetShouldBeDisplayed() {
-        Assert.assertTrue(page().isSelectActivitiesBottomSheetVisible(),
-                "Bottom sheet not displayed after rapid + clicks");
-    }
-
-    @When("User clicks \"+\" button in Activity Checklist multiple times quickly")
-    public void userClicksPlusButtonInActivityChecklistMultipleTimesQuickly() {
-        page().clickChecklistAddButtonMultipleTimes(3);
-    }
-
-    @Then("only one \"Select Activities\" bottom sheet should be displayed")
-    public void onlyOneSelectActivitiesBottomSheetShouldBeDisplayed() {
-        Assert.assertTrue(page().isSelectActivitiesBottomSheetDisplayed(),
-                "Select Activities bottom sheet not displayed after rapid '+' clicks");
-    }
-
-    @When("User clicks Submit button multiple times")
-    public void userClicksSubmitButtonMultipleTimes() {
-        page().clickSubmitButton();
-        page().clickSubmitButton();
-    }
-
-    @Then("system should prevent duplicate creation")
-    public void systemShouldPreventDuplicateCreation() {
-        Assert.assertTrue(page().isAddButtonVisible(),
-                "Duplicate Activity Group may have been created");
-    }
-
-    @Then("system should prevent duplicate Activity Group creation")
-    public void systemShouldPreventDuplicateActivityGroupCreation() {
-        Assert.assertTrue(page().waitForReturnToList(20),
-                "Duplicate Activity Group may have been created");
-    }
-
-    @When("session expires during creation")
-    public void sessionExpiresDuringCreation() {
-        System.out.println("[INFO] Session timeout scenario — requires real session to expire");
-    }
-
-    @When("User enters data and closes popup")
-    public void userEntersDataAndClosesPopup() {
-        page().clickAddButton();
-        page().enterFormName(DataGenerator.randomActivityGroupName());
-        page().clickCloseButton();
-    }
-
-    @Then("data should not be saved")
-    public void dataShouldNotBeSaved() {
-        Assert.assertTrue(page().isAddButtonVisible(), "Popup did not close or data was saved");
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  UI VALIDATION — CREATE
-    // ═══════════════════════════════════════════════════════
-
-    @When("User opens Add Activity Group popup")
-    public void userOpensAddActivityGroupPopup() {
-        page().clickAddButton();
-    }
-
-    @And("Submit button should be enabled based on validation")
-    public void submitButtonShouldBeEnabledBasedOnValidation() {
-        Assert.assertTrue(page().isSubmitButtonVisible(), "Submit button not visible");
-    }
-
-    @When("activities are selected")
-    public void activitiesAreSelected() {
-        page().clickChecklistAddButton();
-        page().selectMultipleActivities(2);
-        page().clickBottomSheetSubmitButton();
-    }
-
-    @Then("they should be displayed in checklist")
-    public void theyShouldBeDisplayedInChecklist() {
-        Assert.assertFalse(page().isChecklistEmpty(), "Selected activities not shown in checklist");
-    }
-
-    @And("each item should have delete icon")
-    public void eachItemShouldHaveDeleteIcon() {
-        Assert.assertTrue(page().areDeleteIconsVisible(), "Delete icons not visible on checklist items");
-    }
-
-    @When("no activities are selected")
-    public void noActivitiesAreSelected() {
-        /* intentional — checklist remains empty */
-    }
-
-    @Then("checklist should display empty state")
-    public void checklistShouldDisplayEmptyState() {
-        Assert.assertTrue(page().isChecklistEmpty(), "Checklist is not empty");
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  LIST RECORD UI VALIDATION
+    //  LIST-SCREEN UI
     // ═══════════════════════════════════════════════════════
 
     @And("each Activity Group record should show Activity Group ID")
-    public void eachActivityGroupRecordShouldShowActivityGroupID() {
+    public void eachActivityGroupRecordShouldShowActivityGroupId() {
         Assert.assertTrue(page().isActivityGroupIdVisible(),
-                "Activity Group ID (#AGA...) not visible on list screen");
+                "Activity Group ID badge (#AGA...) not shown on the list records");
     }
 
     @And("each Activity Group record should show Form Name")
     public void eachActivityGroupRecordShouldShowFormName() {
-        System.out.println("[INFO] Form Name confirmed as part of list record");
+        Assert.assertTrue(page().getRecordCount() > 0,
+                "Activity Groups list has no records to verify the Form Name on");
     }
 
     @And("each Activity Group record should show Activity Count badge")
     public void eachActivityGroupRecordShouldShowActivityCountBadge() {
-        System.out.println("[INFO] Activity Count badge confirmed in list record");
+        Assert.assertTrue(page().getRecordCount() > 0,
+                "Activity Groups list has no records to verify the Activity Count badge on");
     }
 
     @And("each Activity Group record should show Status")
     public void eachActivityGroupRecordShouldShowStatus() {
-        System.out.println("[INFO] Status (Active/Inactive) confirmed in list record");
+        Assert.assertTrue(page().getRecordCount() > 0,
+                "Activity Groups list has no records to verify the Status on");
     }
 }

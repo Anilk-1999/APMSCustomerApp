@@ -37,6 +37,16 @@ public class GlobalEntityStore {
     public static final String OPERATOR            = "OPERATOR";
     public static final String USER                = "USER";
     public static final String PRODUCT_SETUP_TYPE  = "PRODUCT_SETUP_TYPE";
+    public static final String SHIFT               = "SHIFT";
+    public static final String OPERATOR_TEAM       = "OPERATOR_TEAM";
+    public static final String MACHINE_TEAM        = "MACHINE_TEAM";
+    /**
+     * The PRODUCTION machine the four subscription suites share. Its Action Menus is the only one
+     * that carries Operator, User, Reason and Product Setup Type together — a monitor machine
+     * offers no Reason or Product Setup Type at all — so it is kept apart from the plain MACHINE
+     * record that the Create/Update/View suites churn through.
+     */
+    public static final String MACHINE_PRODUCTION  = "MACHINE_PRODUCTION";
 
     // ── API ──────────────────────────────────────────────────────────────────
 

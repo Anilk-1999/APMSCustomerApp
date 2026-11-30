@@ -1,0 +1,143 @@
+{
+  "terminalTime": "2026-11-03 12:00:44.396858",
+  "seq": 2662,
+  "token": "<license.token, set at publish>",
+  "mc_name": "Quick QA APMS Production Machine",
+  "mc_status": 2,
+  "operator_id": 9,
+  "team_id": "01a1445c-75ce-78f6-8090-d726cdf793d2",
+  "team_members": [
+    {
+      "op_id": 9,
+      "is_team_lead": 1,
+      "sessions": [
+        {
+          "login_time": "2026-11-03 11:19:58.867",
+          "logout_time": "2026-11-03 11:50:13.472"
+        },
+        {
+          "login_time": "2026-11-03 11:52:27.375",
+          "logout_time": null
+        }
+      ]
+    }
+  ],
+  "team_attendance_uuid": "7983b572-0b82-4f57-b2f4-4ec8db341b6e",
+  "team_attendance_updated_uuid": "72edc93c-ad5d-40cd-b5d9-026cc7ee214e",
+  "device_shift_id": 20,
+  "shift_start_time": "2026-11-03 11:31:00.000000",
+  "shift_end_time": "2026-11-03 19:59:59.000000",
+  "op_device_ses_id": "2bd41b56262e4b4d",
+  "bypass_reason": 0,
+  "is_stop_reason_scrap": 0,
+  "product_id": 7,
+  "ms_request_id": 0,
+  "prod_set_type_id": 0,
+  "prod_set_timer": 0,
+  "mc_out_timer": 0,
+  "js_req_id": 0,
+  "production": {
+    "mc_reason": 0,
+    "ack_reason": 0,
+    "alarm_timeout": 0,
+    "js_req_id": 62,
+    "part_end_qty": 0,
+    "reject_end_qty": 0,
+    "stop_mchealth_id": 0,
+    "ps_conv_value": "3"
+  },
+  "approver_id": 6,
+  "ps_approval_device_uid": "",
+  "mc_cp_check_id": "4be8a4f4-d1d1-11f1-b184-3a45c5652c96",
+  "jpc_check_type_code": "FPI",
+  "signoff_mode": 2,
+  "pa_evidence_due_dt": "2026-11-03 12:05:36.857000",
+  "signoff_role_ids": [
+    1
+  ],
+  "jpc_is_evidence_required": 1,
+  "approver_role_id": 1,
+  "approval_device_uid": "NEW_UID",
+  "pa_changeover": 4,
+  "pa_remainder": 0,
+  "is_new_pa": 1,
+  "is_reminder": 0,
+  "ps_hold_reason_id": 0,
+  "exit_reason": 0,
+  "logoff_reason": 0,
+  "is_setup_image_enabled": 1,
+  "is_pa_image_enabled": 1,
+  "rm_device_uuid": "9447a8e5-fac2-4fef-a316-e2398e6fcd83",
+  "rm": [
+    {
+      "rmId": "6",
+      "isManualRm": "0",
+      "rmSerialNo": "serial no ",
+      "rmSerialValue": "1000",
+      "consumedPercentage": "0",
+      "jsRmId": "21",
+      "js_rm_manual_id": ""
+    }
+  ],
+  "rm_loading_required": 0,
+  "scrap_device_uuid": "63b1fd89-8257-4178-b6b0-6e522218f625",
+  "scrap": [
+    {
+      "scrapId": "11",
+      "scrapQty": "44",
+      "isManualScrap": "0"
+    }
+  ],
+  "health": [
+    {
+      "id": "13",
+      "value": "0.0"
+    },
+    {
+      "id": "15",
+      "value": "0.0",
+      "shared_health_id": "01a167a1-cde6-7944-8803-dc113c9df512",
+      "shared_health_rage": {
+        "safe_min": "10",
+        "critical_max": "15"
+      }
+    },
+    {
+      "id": "16",
+      "value": "0.0",
+      "shared_health_id": "01a17b91-a970-7c1b-90c7-476a2815f724",
+      "shared_health_rage": {
+        "safe_min": "8",
+        "critical_max": "67"
+      }
+    },
+    {
+      "id": "17",
+      "value": "0.0"
+    },
+    {
+      "id": "18",
+      "value": "0.0"
+    }
+  ],
+  "scrap_gs_cp_event_id": "5233e26e-c7cc-11f1-88b3-ae4e172dd92d",
+  "scrap_event_code": "product_setup",
+  "scrap_jpc_is_evidence_required": 0,
+  "prl_device_uid": "",
+  "network": {
+    "network_type": 2,
+    "network_name": "Wifi",
+    "signal_strength": 100,
+    "ssid": "APMS-Netgear",
+    "operator_name": "",
+    "interface": "wlan0",
+    "ip_address": "192.168.1.38",
+    "mac_address": "2C:C6:82:2D:41:D8",
+    "is_online": 1,
+    "link_up": 1,
+    "network_issue": "",
+    "sim_present": 0,
+    "sim_state": "",
+    "sim_signal_strength": 0
+  }
+}

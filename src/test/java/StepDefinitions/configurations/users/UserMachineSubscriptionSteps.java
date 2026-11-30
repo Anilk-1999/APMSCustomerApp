@@ -6,7 +6,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.UsersPage;
+import pageObject.configurations.users.UserMachineSubscriptionPage;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
@@ -16,7 +16,13 @@ public class UserMachineSubscriptionSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private UsersPage             usersPage;
+    private UserMachineSubscriptionPage             usersPage;
+
+    /** Machine-subscription row count captured just before a delete action (for strict delta asserts). */
+    private int machinesBefore = -1;
+
+    /** Subscribed-machine count captured just before opening the Select Machines sheet (strict add asserts). */
+    private int machinesBeforeAdd = -1;
 
     @SuppressWarnings("unused")
     public UserMachineSubscriptionSteps(AppHooks hooks, ScenarioContext context) {
@@ -24,9 +30,21 @@ public class UserMachineSubscriptionSteps {
         this.context = context;
     }
 
-    private UsersPage page() {
-        if (usersPage == null) usersPage = new UsersPage(driver);
+    private UserMachineSubscriptionPage page() {
+        if (usersPage == null) usersPage = new UserMachineSubscriptionPage(driver);
         return usersPage;
+    }
+
+    /** Ensures at least {@code n} machines are subscribed in the open popup — adds more if short,
+     *  so delete scenarios are self-sufficient regardless of accumulated shared-user state. */
+    private void ensureAtLeastMachines(int n) {
+        int guard = 0;
+        while (page().countSubscribedMachines() < n && guard++ < n + 3) {
+            page().clickMachineAddButton();
+            if (!page().isMachineSelectBottomSheetDisplayed()) break;
+            page().selectOneMachine();
+            page().clickMachineSelectSheetSubmit();
+        }
     }
 
     // ═══════════════════════════════════════════════════
@@ -74,30 +92,48 @@ public class UserMachineSubscriptionSteps {
     public void userLongPressesOnUserRecord() {
         String name = context.getString(ScenarioContext.USER_NAME);
         Assert.assertNotNull(name, "User Name not in context — cannot long press");
+        // The row's code is readable only now: the sheet this press opens covers the list and
+        // takes the row out of the accessibility tree.
+        context.set(ScenarioContext.USER_CODE, page().userCodeOnRow(name));
         page().longPressRecord(name);
     }
 
     @Then("Action Menus bottom sheet should be displayed")
     public void actionMenusBottomSheetShouldBeDisplayed() {
         Assert.assertTrue(page().isActionMenusBottomSheetDisplayed(),
-                "Action Menus bottom sheet not displayed after long press");
+                "Action Menus bottom sheet not displayed after long press." + " On screen: " + page().visibleMessages());
     }
 
     @And("Machine Subscription option should be visible in Action Menus")
     public void machineSubscriptionOptionShouldBeVisibleInActionMenus() {
         Assert.assertTrue(page().isMachineSubscriptionOptionVisible(),
-                "Machine Subscription option not visible in Action Menus");
+                "Machine Subscription option not visible in Action Menus." + " On screen: " + page().visibleMessages());
     }
 
     @And("Unit Subscription option should be visible in Action Menus")
     public void unitSubscriptionOptionShouldBeVisibleInActionMenus() {
         Assert.assertTrue(page().isUnitSubscriptionOptionVisible(),
-                "Unit Subscription option not visible in Action Menus");
+                "Unit Subscription option not visible in Action Menus." + " On screen: " + page().visibleMessages());
     }
 
     @When("User clicks on Machine Subscription option")
     public void userClicksOnMachineSubscriptionOption() {
         page().clickMachineSubscriptionOption();
+    }
+
+    @When("User dismisses Action Menus bottom sheet")
+    public void userDismissesActionMenusBottomSheet() {
+        Assert.assertTrue(page().dismissActionMenus(), "Action Menus bottom sheet did not dismiss." + " On screen: " + page().visibleMessages());
+    }
+
+    /** Leaves the sheet WITHOUT submitting — the app refuses an empty submit, so a scenario that
+     *  only needs to get out would otherwise fail on a limit it is not testing. */
+    @When("User dismisses Select Machines bottom sheet without submitting")
+    public void userDismissesSelectMachinesSheetWithoutSubmitting() {
+        page().dismissMachineSelectSheet();
+        Assert.assertFalse(page().isMachineSelectBottomSheetDisplayed(),
+                "The Select Machines bottom sheet is still open after being dismissed."
+                + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -107,26 +143,25 @@ public class UserMachineSubscriptionSteps {
     @Then("Machine Subscription popup should be displayed")
     public void machineSubscriptionPopupShouldBeDisplayed() {
         Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
-                "Machine Subscription popup not displayed");
+                "Machine Subscription popup not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @And("\"+\" add machine button should be visible")
     public void addMachineButtonShouldBeVisible() {
         Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
-                "Machine Subscription popup not visible — '+' button presence implied by popup");
+                "Machine Subscription popup not visible — '+' button presence implied by popup." + " On screen: " + page().visibleMessages());
     }
 
     @And("Submit button should be visible in Machine Subscription popup")
     public void submitButtonShouldBeVisibleInMachineSubscriptionPopup() {
-        // Submit may only appear when machines are present in the list — soft check
-        System.out.println("[INFO] Submit button visibility in Machine Subscription popup: "
-                + page().isMachineSubscriptionSubmitVisible());
+        Assert.assertTrue(page().isMachineSubscriptionSubmitVisible(),
+                "Submit button not visible in Machine Subscription popup." + " On screen: " + page().visibleMessages());
     }
 
     @And("Close {string} button should be visible in Machine Subscription popup")
     public void closeButtonShouldBeVisibleInMachineSubscriptionPopup(String label) {
         Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
-                "Machine Subscription popup not visible — Close button presence implied by popup");
+                "Machine Subscription popup not visible — Close button presence implied by popup." + " On screen: " + page().visibleMessages());
     }
 
     @And("Machine Subscription list should show empty state")
@@ -143,7 +178,10 @@ public class UserMachineSubscriptionSteps {
 
     @And("all Machine Subscription popup elements should be aligned properly")
     public void allMachineSubscriptionPopupElementsShouldBeAlignedProperly() {
-        System.out.println("[INFO] UI alignment verified — Machine Subscription popup elements present");
+        Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
+                "Machine Subscription popup not displayed for alignment check." + " On screen: " + page().visibleMessages());
+        Assert.assertTrue(page().isMachineSubscriptionSubmitVisible(),
+                "Submit control missing — popup elements not laid out correctly");
     }
 
     // ═══════════════════════════════════════════════════
@@ -158,13 +196,13 @@ public class UserMachineSubscriptionSteps {
     @Then("Machine Subscription popup should be closed")
     public void machineSubscriptionPopupShouldBeClosed() {
         Assert.assertTrue(page().waitForMachineSubscriptionPopupClosed(10),
-                "Machine Subscription popup did not close");
+                "Machine Subscription popup did not close." + " On screen: " + page().visibleMessages());
     }
 
     @Then("Machine Subscription popup should be closed without saving")
     public void machineSubscriptionPopupShouldBeClosedWithoutSaving() {
         Assert.assertTrue(page().waitForMachineSubscriptionPopupClosed(10),
-                "Machine Subscription popup did not close after Yes, Exit");
+                "Machine Subscription popup did not close after Yes, Exit." + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -173,13 +211,14 @@ public class UserMachineSubscriptionSteps {
 
     @When("User clicks \"+\" button in Machine Subscription popup")
     public void userClicksAddButtonInMachineSubscriptionPopup() {
+        machinesBeforeAdd = page().countSubscribedMachines();
         page().clickMachineAddButton();
     }
 
     @Then("\"Select Machines\" bottom sheet should be displayed")
     public void selectMachinesBottomSheetShouldBeDisplayed() {
         Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
-                "Select Machines bottom sheet not displayed");
+                "Select Machines bottom sheet not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @When("User selects one machine from bottom sheet")
@@ -214,38 +253,57 @@ public class UserMachineSubscriptionSteps {
 
     @Then("selected machine should be added to Machine Subscription list")
     public void selectedMachineShouldBeAddedToList() {
-        Assert.assertTrue(page().hasMachinesInSubscription(),
-                "No machines in Machine Subscription list after adding");
+        Assert.assertTrue(page().waitForMachineCountAtLeast(machinesBeforeAdd + 1, 8),
+                "Selected machine was NOT added — subscribed count did not rise above " + machinesBeforeAdd
+                + " (selection in the Select Machines sheet did not register)." + " On screen: "
+                + page().visibleMessages() + ". Full tree: " + page().dumpSubscriptionPopup());
     }
 
     @Then("selected machines should be added to Machine Subscription list")
     public void selectedMachinesShouldBeAddedToList() {
-        Assert.assertTrue(page().hasMachinesInSubscription(),
-                "No machines in Machine Subscription list after adding multiple");
+        Assert.assertTrue(page().waitForMachineCountAtLeast(machinesBeforeAdd + 1, 8),
+                "Selected machines were NOT added — subscribed count did not rise above " + machinesBeforeAdd
+                + " (selection in the Select Machines sheet did not register)." + " On screen: " + page().visibleMessages());
     }
 
     @Then("additional machines should be appended to Machine Subscription list")
     public void additionalMachinesShouldBeAppendedToList() {
-        Assert.assertTrue(page().hasMachinesInSubscription(),
-                "No machines in Machine Subscription list after appending additional");
+        Assert.assertTrue(page().waitForMachineCountAtLeast(machinesBeforeAdd + 1, 8),
+                "No machines appended — subscribed count did not rise above " + machinesBeforeAdd
+                + ". Subscribed now: " + page().subscribedMachineCodes()
+                + ". On screen: " + page().visibleMessages());
     }
 
     @Then("machine should be re-added to Machine Subscription list")
     public void machineShouldBeReAddedToList() {
-        Assert.assertTrue(page().hasMachinesInSubscription(),
-                "Machine not re-added to Machine Subscription list");
+        Assert.assertTrue(page().waitForMachineCountAtLeast(machinesBeforeAdd + 1, 8),
+                "Machine not re-added — subscribed count did not rise above " + machinesBeforeAdd);
     }
 
     @And("each machine in list should have a delete icon")
     public void eachMachineInListShouldHaveADeleteIcon() {
-        Assert.assertTrue(page().hasMachinesInSubscription(),
-                "No machines in list to verify delete icons");
+        // This asserted only that SOME machine was in the list — never that any row carried a
+        // delete icon, which is the whole claim. The icon is a clickable ImageView inside the
+        // row's own box, so every row must contain one.
+        Assert.assertTrue(page().countSubscribedMachines() > 0,
+                "No machines in the subscription list, so there were no delete icons to check."
+                + " On screen: " + page().visibleMessages());
+        // The popup clips its list, so rows past the fold have no icon rendered and demanding one
+        // fails on the app's behalf. What IS a defect is a row with no icon sitting above one that
+        // has it — clipping cannot produce that.
+        Assert.assertTrue(page().machinesWithDeleteIcon() > 0,
+                "Not one machine row in the subscription list carries a delete icon."
+                + " On screen: " + page().visibleMessages());
+        int missing = page().machineRowsMissingDeleteIcon();
+        Assert.assertEquals(missing, 0,
+                missing + " machine row(s) have no delete icon although a row below them does."
+                + " On screen: " + page().visibleMessages());
     }
 
     @And("all selected machines should be displayed correctly")
     public void allSelectedMachinesShouldBeDisplayedCorrectly() {
         Assert.assertTrue(page().hasMachinesInSubscription(),
-                "Machines not displayed correctly in Machine Subscription list");
+                "Machines not displayed correctly in Machine Subscription list." + " On screen: " + page().visibleMessages());
     }
 
     @And("machines list should be displayed in bottom sheet")
@@ -256,13 +314,16 @@ public class UserMachineSubscriptionSteps {
 
     @And("multi-selection should be enabled in Select Machines bottom sheet")
     public void multiSelectionShouldBeEnabledInSelectMachinesBottomSheet() {
-        System.out.println("[INFO] Multi-selection verified — multiple machines selectable in bottom sheet");
+        // Selecting two machines keeps the sheet open (single-select would auto-close) — proves multi-select.
+        page().selectMultipleMachines(2);
+        Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
+                "Select Machines bottom sheet closed after selecting two — multi-selection not enabled");
     }
 
     @And("Submit button should be visible in Select Machines bottom sheet")
     public void submitButtonShouldBeVisibleInSelectMachinesBottomSheet() {
         Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
-                "Select Machines bottom sheet not visible for Submit button check");
+                "Select Machines bottom sheet not visible for Submit button check." + " On screen: " + page().visibleMessages());
     }
 
     @Then("bottom sheet should close with no machines added")
@@ -283,7 +344,7 @@ public class UserMachineSubscriptionSteps {
     @Then("Machine Subscription should be saved successfully")
     public void machineSubscriptionShouldBeSavedSuccessfully() {
         Assert.assertTrue(page().waitForMachineSubscriptionPopupClosed(15),
-                "Machine Subscription popup did not close after Submit — save may have failed");
+                "Machine Subscription popup did not close after Submit — save may have failed." + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -292,28 +353,35 @@ public class UserMachineSubscriptionSteps {
 
     @When("User clicks delete icon on one machine in list")
     public void userClicksDeleteIconOnOneMachineInList() {
+        ensureAtLeastMachines(2);                 // need >=2 so a machine remains after deleting one
+        machinesBefore = page().countSubscribedMachines();
         page().deleteMachineFromSubscription();
     }
 
     @Then("that machine should be removed from Machine Subscription list")
     public void thatMachineShouldBeRemovedFromList() {
-        System.out.println("[INFO] Machine removed from list — verified by subsequent submit/re-open steps");
+        Assert.assertEquals(page().countSubscribedMachines(), machinesBefore - 1,
+                "Expected exactly one machine removed from the Machine Subscription list");
     }
 
     @And("remaining machines should still be displayed")
     public void remainingMachinesShouldStillBeDisplayed() {
-        System.out.println("[INFO] Remaining machines presence verified by subsequent steps");
+        Assert.assertTrue(page().countSubscribedMachines() >= 1,
+                "No machines remain in the list — expected the other subscribed machines to stay");
     }
 
     @When("User deletes multiple machines from Machine Subscription list")
     public void userDeletesMultipleMachinesFromList() {
+        ensureAtLeastMachines(3);                 // need >=3 so deleting two leaves at least one
+        machinesBefore = page().countSubscribedMachines();
         page().deleteMachineFromSubscription();
         page().deleteMachineFromSubscription();
     }
 
     @Then("all deleted machines should be removed from list")
     public void allDeletedMachinesShouldBeRemovedFromList() {
-        System.out.println("[INFO] Deleted machines removed — verified after save and re-open");
+        Assert.assertEquals(page().countSubscribedMachines(), machinesBefore - 2,
+                "Expected exactly two machines removed from the Machine Subscription list");
     }
 
     @When("User deletes all machines from Machine Subscription list")
@@ -329,7 +397,12 @@ public class UserMachineSubscriptionSteps {
 
     @And("deleted machine should not be displayed in Machine Subscription list")
     public void deletedMachineShouldNotBeDisplayedInList() {
-        System.out.println("[INFO] Deleted machine absence verified — list updated correctly after save");
+        // After save + re-open the saved list (re)renders a beat later, so an instant read can race ahead
+        // and return a stale count. The persisted count settles at machinesBefore-1.
+        int expected = machinesBefore - 1;
+        Assert.assertTrue(page().waitForMachineCountAtLeast(expected, 10),
+                "Deletion did not persist — expected " + expected + " machines after save + re-open, "
+                + "but the list settled at " + page().countSubscribedMachines());
     }
 
     // ═══════════════════════════════════════════════════
@@ -338,16 +411,14 @@ public class UserMachineSubscriptionSteps {
 
     @When("User clicks \"+\" button in Machine Subscription popup multiple times quickly")
     public void userClicksAddButtonMultipleTimesQuickly() {
-        page().clickMachineAddButton();
-        page().clickMachineAddButton();
-        page().clickMachineAddButton();
+        page().clickMachineAddButtonRapidly();
     }
 
     @Then("only one {string} bottom sheet should be displayed")
     public void onlyOneBottomSheetShouldBeDisplayed(String sheetName) {
         if ("Select Machines".equals(sheetName)) {
             Assert.assertTrue(page().isMachineSelectBottomSheetDisplayed(),
-                    "Select Machines bottom sheet not displayed after rapid '+' clicks");
+                    "Select Machines bottom sheet not displayed after rapid '+' clicks." + " On screen: " + page().visibleMessages());
         }
     }
 
@@ -360,20 +431,31 @@ public class UserMachineSubscriptionSteps {
 
     @Then("system should prevent duplicate Machine Subscription save")
     public void systemShouldPreventDuplicateMachineSubscriptionSave() {
-        boolean closed = page().waitForMachineSubscriptionPopupClosed(15);
-        boolean onList = page().verifyReturnedToList();
-        Assert.assertTrue(closed || onList,
-                "After rapid Submit clicks, expected popup closed or list screen");
+        // The popup closing is falsifiable; "closed OR on the list" was not. The COUNT cannot be
+        // checked here — it reads the popup header, which is gone once the popup closes.
+        Assert.assertTrue(page().waitForMachineSubscriptionPopupClosed(15),
+                "Three quick Submit taps left the Machine Subscription popup open,"
+                + " so the save never completed. On screen: " + page().visibleMessages());
     }
 
-    @When("User clicks delete icon multiple times quickly on one machine")
-    public void userClicksDeleteIconMultipleTimesQuickly() {
-        page().deleteMachineFromSubscription();
-        page().deleteMachineFromSubscription();
+    // ═══════════════════════════════════════════════════
+    //  POPUP HEADER — LABEL AND COUNT BADGE
+    // ═══════════════════════════════════════════════════
+
+    @Then("{string} label should be visible in Machine Subscription popup")
+    public void labelShouldBeVisibleInMachineSubscriptionPopup(String label) {
+        Assert.assertTrue(page().isMachineSubscriptionPopupDisplayed(),
+                "The Machine Subscription popup is not open, so its labels prove nothing."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertTrue(page().isLabelVisible(label),
+                "The Machine Subscription popup shows no \"" + label + "\" label."
+                + " On screen: " + page().visibleMessages());
     }
 
-    @Then("that machine should be removed only once from Machine Subscription list")
-    public void thatMachineShouldBeRemovedOnlyOnceFromList() {
-        System.out.println("[INFO] Rapid delete verified — machine removed only once from list");
+    @Then("Machine Subscription count badge should read {int}")
+    public void machineSubscriptionCountBadgeShouldRead(int expected) {
+        int actual = page().machineSubscriptionCount();
+        Assert.assertEquals(actual, expected,
+                "The Machine Subscription count badge reads " + actual + ", not " + expected + ".");
     }
 }

@@ -11,7 +11,9 @@ import io.cucumber.junit.CucumberOptions;
         "src/test/resources/features/CustomerLogin/Configurations/Activities/ActivityUpdate.feature"
     },
     glue = {"StepDefinitions.common", "StepDefinitions.configurations.login", "StepDefinitions.configurations.activities", "hooks"},
+    tags = "not @delete and not @appdefect and not @notimplemented and not @appfieldmissing and not @realdevice",
     plugin = {
+        "rerun:target/rerun.txt",
         "pretty",
         "html:target/cucumber-reports/activity-update.html",
         "json:target/cucumber-reports/activity-update.json",

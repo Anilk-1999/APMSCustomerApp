@@ -3,7 +3,6 @@ package utilities;
 import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.util.List;
@@ -38,19 +37,12 @@ public class RetryUtils {
      * Returns true if at least one click was performed within timeoutSecs.
      */
     public boolean retryClick(By locator, int timeoutSecs) {
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(timeoutSecs))
-                    .pollingEvery(POLL)
-                    .until(d -> {
-                        List<WebElement> found = d.findElements(locator);
-                        if (found.isEmpty()) return null;
-                        found.get(0).click();
-                        return Boolean.TRUE;
-                    });
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return elementUtils.waitUntil("CLICK " + locator, timeoutSecs, POLL, d -> {
+            List<WebElement> found = d.findElements(locator);
+            if (found.isEmpty()) return null;
+            found.get(0).click();
+            return Boolean.TRUE;
+        }) != null;
     }
 
     /**
@@ -99,17 +91,11 @@ public class RetryUtils {
     }
 
     /**
-     * Retries an action with a small delay (via polling WebDriverWait).
+     * Retries an action with a small delay (via ElementUtils polling).
      * Use when the action itself throws and you want structured retry.
      */
     public <T> T retryUntilNonNull(java.util.function.Function<AndroidDriver, T> fn,
                                     int timeoutSecs) {
-        try {
-            return new WebDriverWait(driver, Duration.ofSeconds(timeoutSecs))
-                    .pollingEvery(POLL)
-                    .until(d -> fn.apply((AndroidDriver) d));
-        } catch (Exception e) {
-            return null;
-        }
+        return elementUtils.waitUntil("RETRY until non-null", timeoutSecs, POLL, fn);
     }
 }

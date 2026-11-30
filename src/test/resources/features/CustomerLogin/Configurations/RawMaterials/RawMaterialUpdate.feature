@@ -1,440 +1,345 @@
-@regression @smoke @update @p1
-Feature: Update Raw Material including Status Change via Swipe Action
-
-  # Background navigates to Raw Materials list before every scenario.
-  # CommonNavigationSteps short-circuits navigation when the list screen is already visible.
+# Notes for this feature (app facts, defects, history): docs/feature-notes/RawMaterialUpdate.md
+@regression @update
+Feature: Update Raw Material via Configuration Module
 
   Background:
     When User clicks on profile icon
     When User clicks on "Configurations" section
     When User clicks on "Raw Materials" feature
+    And User has a Raw Material to edit
 
 
-  # =========================================================
-  # SEARCH + SWIPE + EDIT FLOW
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @smoke @p1
-  Scenario: Search and open Edit Raw Material popup and verify all fields
-    When User clicks on profile icon
-    Then verify that the "Account Preferences" screen is displayed
-    When User clicks on "Configurations" section
-    Then verify the "Product" section is displayed
-    When User clicks on "Raw Materials" feature
-    Then verify user navigates to "Raw Materials" list screen
-    And User has already created a Raw Material
+  @positive @p1 @sanity
+  Scenario: Swipe a row to reveal Edit and Delete
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly created Raw Material Name
+    And User enters the Raw Material Name being edited
     And User waits for search results to load
     Then system should display matching Raw Material results
-    And User verifies Raw Material appears in list
-    When User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+    When User swipes the Raw Material record from right to left
+    Then Edit option should be visible for Raw Material
+    And Delete option should be visible for Raw Material
+    When User clicks on Edit button for Raw Material
     Then "Edit Raw Material" popup should be displayed
-    And Raw Material ID should be visible and non-editable
-    And Name field should be pre-filled and non-editable
-    And UOM field should be pre-filled and non-editable
-    And Description field should be pre-filled and editable
-    And Status should be visible and clickable in Edit Raw Material popup
-    And Save button should be visible
-    And Close "X" button should be visible
-    When User clicks Close "X" button
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-
-  # =========================================================
-  # POSITIVE SCENARIOS
-  # =========================================================
-
-  @smoke @regression @p1
-  Scenario: Update only Description
-    And User has already created a Raw Material
+  @positive @p1 @sanity
+  Scenario: Verify every control on the Edit Raw Material popup
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly created Raw Material Name
+    And User enters the Raw Material Name being edited
     And User waits for search results to load
     Then system should display matching Raw Material results
-    And User verifies Raw Material appears in list
-    When User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+    When User swipes the Raw Material record from right to left
+    And User clicks on Edit button for Raw Material
     Then "Edit Raw Material" popup should be displayed
-    When User updates Description
-    And User clicks Save button
+    And Raw Material ID should be visible in Edit popup
+    And Raw Material Name field should be pre-filled with the record's name
+    And Raw Material Name field should be editable
+    And UOM dropdown should show the record's unit of measure
+    And Description field should be editable
+    And Add Image tile should be visible
+    And Save button should be visible in Edit Raw Material popup
+    And Submit button should not be visible in Edit Raw Material popup
+    And Close "X" button should be visible in Raw Material popup
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+
+  # ---------- Positive ----------
+
+  @regression @positive @p1 @sanity
+  Scenario: Rename a Raw Material
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Raw Material Name
+    And User enters a new Raw Material Name
+    And User clicks Save button in Edit Raw Material popup
     Then Raw Material should be updated successfully
-    And updated Raw Material data should be reflected in Raw Materials list screen
+    When User searches for the Raw Material being edited
+    Then system should display matching Raw Material results
+    And the Raw Material row should carry the new name
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @regression @p2
-  Scenario: Clear Description and save
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p1 @sanity
+  Scenario: The unit of measure cannot be changed once the record exists
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User clears Description field
-    And User clicks Save button
+    When User notes the current unit of measure
+    And User clicks on UOM dropdown
+    Then UOM options sheet should not be displayed
+    And "Edit Raw Material" popup should remain open
+    And UOM dropdown should show the unit of measure that was noted
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+  @regression @positive @p1
+  Scenario: Add a Description to a record that had none
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Description
+    And User enters a Description
+    And User clicks Save button in Edit Raw Material popup
     Then Raw Material should be updated successfully
+    When User opens the Edit form for the Raw Material being edited
+    Then Description field should hold the description that was entered
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @regression @p2
-  Scenario: Update Description with trimmed spaces
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p2
+  Scenario: Clear the Description, which is optional
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User enters Description with leading and trailing spaces
-    And User clicks Save button
+    When User clears the Description
+    And User clicks Save button in Edit Raw Material popup
     Then Raw Material should be updated successfully
+    When User opens the Edit form for the Raw Material being edited
+    Then Description field should be empty
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @regression @p2
-  Scenario: Save Edit Raw Material without making any changes
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p2 @e2e
+  Scenario: Change the name and the Description in one save
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User clicks Save button without modification
+    When User clears the Raw Material Name
+    And User enters a new Raw Material Name
+    And User notes the current unit of measure
+    And User clears the Description
+    And User enters a Description
+    And User clicks Save button in Edit Raw Material popup
     Then Raw Material should be updated successfully
+    When User opens the Edit form for the Raw Material being edited
+    Then Raw Material Name field should be pre-filled with the record's name
+    And UOM dropdown should show the unit of measure that was noted
+    And Description field should hold the description that was entered
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-
-  # =========================================================
-  # STATUS CHANGE FLOW
-  # =========================================================
-
-  @smoke @regression @p1
-  Scenario: Change Raw Material status from Active to Inactive
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p2
+  Scenario: Rename a Raw Material to the maximum 50 characters
+    When User has a throwaway Raw Material to edit
+    And User opens the Edit form for the throwaway Raw Material
     Then "Edit Raw Material" popup should be displayed
-    And current Raw Material status is Active
-    When User clicks on Status button
-    Then Status confirmation popup should be displayed
-    And "Yes, Change" button should be visible
-    When User clicks on "Yes, Change" button
-    Then status should be changed to Inactive
-    And updated status should be displayed in Edit Raw Material popup
-    When User clicks Save button
-    Then Raw Material should be updated successfully
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Change Raw Material status from Inactive to Active
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    And current Raw Material status is Inactive
-    When User clicks on Status button
-    Then Status confirmation popup should be displayed
-    When User clicks on "Yes, Change" button
-    Then status should be changed to Active
-    And updated status should be displayed in Edit Raw Material popup
-    When User clicks Save button
-    Then Raw Material should be updated successfully
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Cancel status change
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User clicks on Status button
-    Then Status confirmation popup should be displayed
-    When User closes Status confirmation popup without confirming
-    Then status should remain unchanged
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Update Description and change Status together
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User updates Description
-    And User clicks on Status button
-    And User clicks on "Yes, Change" button
-    And User clicks Save button
+    When User clears the Raw Material Name
+    And User enters a Raw Material Name of 50 characters
+    Then Raw Material Name field should hold exactly 50 characters
+    When User clicks Save button in Edit Raw Material popup
     Then Raw Material should be updated successfully
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-
-  # =========================================================
-  # NEGATIVE SCENARIOS
-  # =========================================================
-
-  @negative @regression @p2
-  Scenario: Attempt to edit Name field in Edit Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p2
+  Scenario: Rename a Raw Material onto a name that already exists
+    When User has two throwaway Raw Materials
+    And User opens the Edit form for the second throwaway Raw Material
     Then "Edit Raw Material" popup should be displayed
-    When User tries to modify Name field
-    Then Name field should not be editable
-    When User clicks Close "X" button
+    When User clears the Raw Material Name
+    And User enters the name of the first throwaway Raw Material
+    And User clicks Save button in Edit Raw Material popup
+    Then Raw Material should be updated successfully
+    When User searches for the first throwaway Raw Material
+    Then two Raw Materials with the first throwaway's name should be listed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @negative @regression @p2
-  Scenario: Attempt to edit UOM field in Edit Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @positive @p2
+  Scenario: Saving without changing anything leaves the record as it was
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User tries to modify UOM field
-    Then UOM field should not be editable
-    When User clicks Close "X" button
+    When User notes the current unit of measure
+    And User clicks Save button in Edit Raw Material popup
+    Then Raw Material should be updated successfully
+    When User opens the Edit form for the Raw Material being edited
+    Then Raw Material Name field should be pre-filled with the record's name
+    And UOM dropdown should show the unit of measure that was noted
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @negative @regression @p2
-  Scenario: Attempt to edit Raw Material ID
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+
+  # ---------- Negative ----------
+
+  @regression @negative @p1
+  Scenario: Saving with the name cleared is refused
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    Then Raw Material ID should not be editable
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
-
-  @sanity @p2
-  Scenario: Close Edit Raw Material popup with unsaved changes shows Confirmation Alert
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User updates Description
-    And User clicks Close "X" button
-    Then "Confirmation Alert" popup should be displayed
+    When User clears the Raw Material Name
+    And User clicks Save button in Edit Raw Material popup
+    Then "Edit Raw Material" popup should remain open
+    And Raw Material Name field should show the error "This field is required"
+    When User clicks Close "X" button in Raw Material popup
+    Then Confirmation Alert should be displayed
     When User clicks on "Yes, Exit" button on the confirmation popup
-    Then changes should not be saved in Raw Material
+    Then "Edit Raw Material" popup should be closed
+    When User searches for the Raw Material being edited
+    Then system should display matching Raw Material results
+    And the Raw Material row should still carry its original name
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @sanity @p3
-  Scenario: Rapid Save clicks should prevent duplicate Raw Material update
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+  @regression @negative @p2
+  Scenario: A name of only spaces is refused on the Edit form
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User updates Description
+    When User clears the Raw Material Name
+    And User enters only spaces in Raw Material Name
+    And User clicks Save button in Edit Raw Material popup
+    Then "Edit Raw Material" popup should remain open
+    And Raw Material Name field should show the error "This field is required"
+    When User clicks Close "X" button in Raw Material popup
+    Then Confirmation Alert should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+
+  # ---------- Field validation ----------
+
+  @regression @negative @p2
+  Scenario: The Edit form keeps the same 50 and 250 character caps
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Raw Material Name
+    And User enters 80 characters in Raw Material Name
+    Then Raw Material Name field should hold exactly 50 characters
+    When User clears the Description
+    And User enters 300 characters in Description
+    Then Description field should hold exactly 250 characters
+    When User clicks Close "X" button in Raw Material popup
+    Then Confirmation Alert should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+
+  # ---------- Edge cases ----------
+
+  @regression @edge @p1
+  Scenario: Closing the Edit form with changes asks before discarding them
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Raw Material Name
+    And User enters a new Raw Material Name
+    And User clicks Close "X" button in Raw Material popup
+    Then Confirmation Alert should be displayed
+    And confirmation message should read "Are you sure you want to exit? Any unsaved changes will be lost."
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then "Edit Raw Material" popup should be closed
+    When User searches for the Raw Material being edited
+    Then system should display matching Raw Material results
+    And the Raw Material row should still carry its original name
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+  @regression @edge @p2
+  Scenario: Dismissing the Confirmation Alert leaves the edit and its changes alone
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Raw Material Name
+    And User enters a new Raw Material Name
+    And User clicks Close "X" button in Raw Material popup
+    Then Confirmation Alert should be displayed
+    When User dismisses the Confirmation Alert
+    Then Confirmation Alert should be closed
+    And "Edit Raw Material" popup should remain open
+    And Raw Material Name field should hold the name that was entered
+    When User clicks Save button in Edit Raw Material popup
+    Then Raw Material should be updated successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+  @regression @edge @p2
+  Scenario: Closing the Edit form without touching it asks nothing
+    When User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clicks Close "X" button in Raw Material popup
+    Then no Confirmation Alert should be displayed for Raw Material
+    And "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+  @edge @p2
+  Scenario: Rapid Save clicks update the Raw Material only once
+    When User notes the Raw Materials count
+    And User opens the Edit form for the Raw Material being edited
+    Then "Edit Raw Material" popup should be displayed
+    When User clears the Raw Material Name
+    And User enters a new Raw Material Name
     And User clicks Save button multiple times quickly
-    Then system should prevent duplicate Raw Material update
+    Then Raw Material should be updated successfully
+    When User searches for the Raw Material being edited
+    Then only one Raw Material with that name should be listed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
+    And Raw Materials count should be unchanged
 
-  @sanity @p3
-  Scenario: Rapid swipe right-to-left on Raw Material record
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User performs swipe action multiple times quickly on Raw Material record
-    Then only one Edit option should be displayed
+  @edge @p3
+  Scenario: Swiping a second row closes the first row's actions
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User waits for search results to load
+    When User swipes the first Raw Material row from right to left
+    Then Edit option should be visible for Raw Material
+    When User swipes the second Raw Material row from right to left
+    Then only one row should show its Edit and Delete actions
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @regression @p3
-  Scenario: Rapid status toggle clicks
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+
+  # ---------- Image ----------
+
+  @regression @edge @p2
+  Scenario: The image tile is offered on the Edit form too
+    When User opens the Edit form for the Raw Material being edited
     Then "Edit Raw Material" popup should be displayed
-    When User clicks Status button multiple times quickly
-    Then only one Status confirmation popup should be displayed
-    When User closes Status confirmation popup without confirming
-    When User clicks Close "X" button
+    When User clicks the Add Image tile
+    Then image source options should be displayed
+    When User dismisses the image source options
+    Then image source options should be closed
+    And "Edit Raw Material" popup should remain open
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p3
-  Scenario: Rapid confirmation clicks on status change
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User clicks on Status button
-    And User clicks "Yes, Change" button multiple times quickly
-    Then system should prevent duplicate status updates
-    When User clicks Save button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify Edit Raw Material popup UI elements and alignment
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    And all Edit Raw Material fields should be aligned properly
-    And Raw Material ID should be visible
-    And Name field should be visible and non-editable
-    And UOM field should be visible and non-editable
-    And Description field should be visible and editable
-    And Status should be visible and clickable in Edit Raw Material popup
-    And Save button should be visible
-    And Close "X" button should be visible
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Verify non-editable fields in Edit Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    Then Name field should be disabled
-    And UOM field should be disabled
-    And Raw Material ID should not be editable
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Verify pre-filled data accuracy in Edit Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    Then all fields should display previously saved Raw Material data correctly
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Verify Status confirmation popup UI
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User clicks on Status button
-    Then Status confirmation popup should be displayed
-    And confirmation popup should display correct status change message
-    And "Yes, Change" button should be visible
-    And Close option should be available in Status confirmation popup
-    When User closes Status confirmation popup without confirming
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Validate Description field during update
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User swipes Raw Material record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Raw Material" popup should be displayed
-    When User enters long description text
-    Then system should allow optional Description input
-    When User clicks Close "X" button
-    Then "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen

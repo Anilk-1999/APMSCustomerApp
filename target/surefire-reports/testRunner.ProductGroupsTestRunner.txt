@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: testRunner.ProductGroupsTestRunner
--------------------------------------------------------------------------------
-Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.029 s -- in testRunner.ProductGroupsTestRunner

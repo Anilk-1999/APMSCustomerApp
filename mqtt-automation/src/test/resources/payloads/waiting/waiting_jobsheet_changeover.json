@@ -1,0 +1,115 @@
+{
+  "terminalTime": "2026-10-26 12:58:51.306926",
+  "token": "<license.token, set at publish>",
+  "mc_name": "Test Apms",
+  "mc_status": 2,
+  "operator_id": 1005,
+  "op_device_ses_id": "4a76aa7f011537e8",
+  "bypass_reason": 0,
+  "part_id": 655,
+  "ms_request_id": 0,
+  "production": {
+    "mc_reason": 0,
+    "ack_reason": 0,
+    "alarm_timeout": 0,
+    "js_req_id": 1534,
+    "part_eqty": 0,
+    "reject_eqty": 0
+  },
+  "approver_id": 0,
+  "pa_changeover": 0,
+  "approval_device_uid": "",
+  "ps_conv_value": "2.0",
+  "is_new_pa": null,
+  "pa_remainder": 0,
+  "is_pa_image_enabled": 1,
+  "rm_device_uuid": "",
+  "rm": [],
+  "health": [
+    {
+      "id": "2238",
+      "value": "0.0"
+    },
+    {
+      "id": "2240",
+      "value": "0.0"
+    },
+    {
+      "id": "2270",
+      "value": "0.0"
+    },
+    {
+      "id": "2241",
+      "value": "0.0"
+    },
+    {
+      "id": "2271",
+      "value": "0.0"
+    },
+    {
+      "id": "2272",
+      "value": "0.0"
+    },
+    {
+      "id": "2315",
+      "value": "0.0"
+    },
+    {
+      "id": "2287",
+      "value": "0.0"
+    },
+    {
+      "id": "2318",
+      "value": "0.0"
+    },
+    {
+      "id": "2335",
+      "value": "0.0"
+    },
+    {
+      "id": "2345",
+      "value": "0.0"
+    },
+    {
+      "id": "2348",
+      "value": "0.0"
+    },
+    {
+      "id": "2349",
+      "value": "0.0"
+    },
+    {
+      "id": "2350",
+      "value": "0.0"
+    },
+    {
+      "id": "2239",
+      "value": "0.0"
+    },
+    {
+      "id": "2351",
+      "value": "0.0"
+    },
+    {
+      "id": "2367",
+      "value": "0.0"
+    },
+    {
+      "id": "2368",
+      "value": "0.0"
+    },
+    {
+      "id": "2369",
+      "value": "0.0"
+    }
+  ],
+  "scrap_device_uuid": "62c993e9041c0ea0",
+  "scrap_event_id": 0,
+  "scrap": [
+    {
+      "scrap_id": 0,
+      "scrap_qty": "0",
+      "is_manual": "0"
+    }
+  ]
+}

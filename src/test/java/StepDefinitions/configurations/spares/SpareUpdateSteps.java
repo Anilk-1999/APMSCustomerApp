@@ -3,21 +3,41 @@ package StepDefinitions.configurations.spares;
 import hooks.AppHooks;
 import io.appium.java_client.android.AndroidDriver;
 import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.openqa.selenium.WebElement;
 import org.testng.Assert;
-import pageObject.configurations.SparePage;
-import utilities.DataGenerator;
+import pageObject.configurations.spares.SpareCreatePage.Field;
+import pageObject.configurations.spares.SpareCreatePage.SpareRow;
+import pageObject.configurations.spares.SpareUpdatePage;
 import utilities.GlobalEntityStore;
-import utilities.GlobalTestData;
 import utilities.ScenarioContext;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+import static StepDefinitions.configurations.spares.SpareCreateSteps.PENDING;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.ROW_CURRENT;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.ROW_PREVIOUS;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.SAVED;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.SHARED;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.SHARED_VALUES;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.createdSpare;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.currentRowId;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.row;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.saved;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.startForm;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.typeExact;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.values;
 
 public class SpareUpdateSteps {
 
+    static final String NOTED = "SPARE_NOTED";
+
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private SparePage             sparePage;
+    private SpareUpdatePage page;
 
     @SuppressWarnings("unused")
     public SpareUpdateSteps(AppHooks hooks, ScenarioContext context) {
@@ -25,252 +45,151 @@ public class SpareUpdateSteps {
         this.context = context;
     }
 
-    private SparePage page() {
-        if (sparePage == null) sparePage = new SparePage(driver);
-        return sparePage;
+    private SpareUpdatePage page() {
+        if (page == null) page = new SpareUpdatePage(driver);
+        return page;
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  SEARCH + SWIPE
-    // ═══════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════
+    //  SETUP
+    // ═══════════════════════════════════════════════════════
 
-    @And("User enters newly created Spare Name")
-    public void userEntersNewlyCreatedSpareName() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(name, "Spare name not in context");
-        page().enterSearchText(name);
+    @Given("User has a Spare of its own to edit")
+    public void userHasASpareOfItsOwnToEdit() {
+        context.set(SAVED, createdSpare(page()));
+        context.set(SHARED, Boolean.FALSE);
+        context.set(ROW_CURRENT, null);
+        context.set(ROW_PREVIOUS, null);
     }
 
-    @Then("system should display matching Spare results")
-    public void systemShouldDisplayMatchingSpareResults() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(page().getRecordByName(name), "No results for: " + name);
-    }
-
-    @Then("system should display matching Spare records")
-    public void systemShouldDisplayMatchingSpareRecords() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(page().getRecordByName(name), "No Spare results for: " + name);
-    }
-
-    @And("User verifies Spare appears in list")
-    public void userVerifiesSpareAppearsInList() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(page().getRecordByName(name), "Spare not found: " + name);
-    }
+    // ═══════════════════════════════════════════════════════
+    //  SWIPE + EDIT
+    // ═══════════════════════════════════════════════════════
 
     @When("User swipes Spare record from right to left")
     public void userSwipesSpareRecordFromRightToLeft() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        WebElement spareRecord = page().getRecordByName(name);
-        page().swipeRecordRightToLeft(spareRecord);
+        page().swipeRecordRightToLeft(saved(context, Field.NAME), currentRowId(context));
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  OPEN EDIT POPUP
-    // ═══════════════════════════════════════════════════════════
-
-    @And("User opens Edit Spare popup")
-    public void userOpensEditSparePopup() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(name, "Spare name not in context");
-        page().searchSwipeAndOpenEdit(name);
+    @Then("Edit should be offered on the swiped Spare row")
+    public void editShouldBeOfferedOnTheSwipedRow() {
+        Assert.assertTrue(page().isRowEditShown(), "The swiped row does not offer Edit");
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  UPDATE FIELD INPUTS
-    // ═══════════════════════════════════════════════════════════
-
-    @And("User updates Spare Name")
-    public void userUpdatesSpарeName() {
-        String newName = DataGenerator.randomSpareName();
-        context.set(ScenarioContext.SPARE_NAME, newName);
-        GlobalTestData.set(GlobalTestData.SPARE_NAME, newName);
-        page().enterSpareName(newName);
+    @And("Delete should be offered on the swiped Spare row")
+    public void deleteShouldBeOfferedOnTheSwipedRow() {
+        Assert.assertTrue(page().isRowDeleteShown(), "The swiped row does not offer Delete");
     }
 
-    @And("User updates Spare Code")
-    public void userUpdatesSpareCode() {
-        page().enterSpareCode(DataGenerator.randomSpareCode());
+    @When("User clicks Edit on the swiped Spare record")
+    public void userClicksEditOnTheSwipedSpareRecord() {
+        page().clickEditOnSwipedRow();
+        startForm(context, values(context, SAVED));
     }
 
-    @And("User updates UOM")
-    public void userUpdatesUOM() {
-        page().selectUOM();
+    @When("User retypes the saved Spare Name")
+    public void userRetypesTheSavedSpareName() {
+        typeExact(page(), context, Field.NAME, saved(context, Field.NAME));
     }
 
-    @And("User updates Current Stock")
-    public void userUpdatesCurrentStock() {
-        page().enterCurrentStock(DataGenerator.randomStockValue());
+    @And("^(Spare Name|Spare Code|UOM|Description) field should be editable in Edit$")
+    public void fieldShouldBeEditableInEdit(String field) {
+        Assert.assertTrue(page().isEditable(Field.of(field)), field + " cannot be changed in Edit Spare");
     }
 
-    @And("User updates Description")
-    public void userUpdatesDescription() {
-        page().enterDescription(DataGenerator.randomDescription());
+    @And("Current Stock field should be read-only in Edit")
+    public void currentStockFieldShouldBeReadOnlyInEdit() {
+        Assert.assertTrue(page().isReadOnly(Field.CURRENT_STOCK),
+                "Current Stock is editable in Edit Spare — the stock changes only through Stock Update");
     }
 
-    @When("User clears Spare Name field")
-    public void userClearsSpareNameField() {
-        page().clearSpareName();
+    // ═══════════════════════════════════════════════════════
+    //  SAVE
+    // ═══════════════════════════════════════════════════════
+
+    @When("User clicks Save button in Spare popup")
+    public void userClicksSaveButtonInSparePopup() {
+        forgetSharedIfChanging();
+        page().clickSubmitButton();
     }
 
-    @When("User clears Spare Code field")
-    public void userClearsSpareCodeField() {
-        page().clearSpareCode();
+    @When("User clicks Save button multiple times quickly in Spare popup")
+    public void userClicksSaveButtonMultipleTimesQuicklyInSparePopup() {
+        forgetSharedIfChanging();
+        page().clickSubmitButtonMultipleTimes();
     }
-
-    // ═══════════════════════════════════════════════════════════
-    //  UPDATE SUCCESS
-    // ═══════════════════════════════════════════════════════════
 
     @Then("Spare should be updated successfully")
     public void spareShouldBeUpdatedSuccessfully() {
         Assert.assertTrue(page().waitForUpdateSuccess(30),
-                "Spare update failed — not on list screen");
-    }
-
-    @And("updated Spare should be visible in list")
-    public void updatedSpareShouldBeVisibleInList() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        page().clickSearchIcon(); page().tapSearchInput(); page().clearSearchField();
-        page().enterSearchText(name);
-        Assert.assertNotNull(page().getRecordByName(name), "Updated Spare not found: " + name);
-    }
-
-    @Then("system should trim spaces and update Spare successfully")
-    public void systemShouldTrimSpacesAndUpdateSpareSuccessfully() {
-        Assert.assertTrue(page().waitForUpdateSuccess(30), "Spare not updated after space trim");
-    }
-
-    @Then("updated Spare should be reflected in list")
-    public void updatedSpareShouldBeReflectedInList() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertTrue(page().verifyUpdatedRecordInList(name),
-                "Updated Spare not found in list: " + name);
-        GlobalEntityStore.setLatestName(GlobalEntityStore.SPARE, name);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  EDIT POPUP FIELD ASSERTIONS
-    // ═══════════════════════════════════════════════════════════
-
-    @And("Spare ID should be visible and non-editable")
-    public void spareIdShouldBeVisibleAndNonEditable() {
-        Assert.assertTrue(page().isSpareIdVisible(), "Spare ID not visible");
-    }
-
-    @And("Spare Name should be pre-filled and editable")
-    public void spareNameShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Spare Name not pre-filled in Edit popup");
-    }
-
-    @And("Spare Code should be pre-filled and editable")
-    public void spareCodeShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isSpareCodeFieldVisible(), "Spare Code not pre-filled in Edit popup");
-    }
-
-    @And("UOM should be pre-filled and editable")
-    public void uomShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isUOMFieldVisible(), "UOM not pre-filled in Edit popup");
-    }
-
-    @And("Current Stock should be visible and non-editable")
-    public void currentStockShouldBeVisibleAndNonEditable() {
-        Assert.assertTrue(page().isCurrentStockFieldVisible(), "Current Stock not visible in Edit popup");
-        Assert.assertFalse(page().isCurrentStockEditable(), "Current Stock should be non-editable in Edit popup");
-    }
-
-    @And("Description should be pre-filled and editable")
-    public void descriptionShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Description field pre-filled and editable in Edit popup");
-    }
-
-    @Then("Current Stock field should be disabled in Edit Spare popup")
-    public void currentStockFieldShouldBeDisabledInEditSparePopup() {
-        Assert.assertFalse(page().isCurrentStockEditable(),
-                "Current Stock should be disabled in Edit popup");
-    }
-
-    @And("User should not be able to modify Current Stock value")
-    public void userShouldNotBeAbleToModifyCurrentStockValue() {
-        Assert.assertFalse(page().isCurrentStockEditable(),
-                "Current Stock should not be modifiable");
-    }
-
-    @Then("all Spare Edit fields should be aligned properly")
-    public void allSpareEditFieldsShouldBeAlignedProperly() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Spare Name not visible in Edit popup");
-        Assert.assertTrue(page().isSpareCodeFieldVisible(), "Spare Code not visible in Edit popup");
-    }
-
-    @And("editable Spare fields should be enabled")
-    public void editableSpareFieldsShouldBeEnabled() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Spare Name field not enabled");
-    }
-
-    @And("Current Stock should be disabled in Edit Spare popup")
-    public void currentStockShouldBeDisabledInEditSparePopup() {
-        Assert.assertFalse(page().isCurrentStockEditable(), "Current Stock not disabled in Edit popup");
-    }
-
-    @Then("all pre-filled Spare fields should display correct existing values")
-    public void allPreFilledSpareFieldsShouldDisplayCorrectExistingValues() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Pre-filled fields not visible");
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  STATUS
-    // ═══════════════════════════════════════════════════════════
-
-    @Then("updated status should be displayed in Spare Edit popup")
-    public void updatedStatusShouldBeDisplayedInSpareEditPopup() {
-        System.out.println("[INFO] Updated status reflected in Spare Edit popup");
-    }
-
-    @Then("status should remain unchanged in Spare Edit popup")
-    public void statusShouldRemainUnchangedInSpareEditPopup() {
-        System.out.println("[INFO] Status unchanged in Spare Edit popup after cancel");
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  EDGE CASES
-    // ═══════════════════════════════════════════════════════════
-
-    @When("User clicks Save button multiple times quickly in Spare popup")
-    public void userClicksSaveButtonMultipleTimesQuicklyInSparePopup() {
-        try { driver.hideKeyboard(); } catch (Exception ignored) { /* intentional */ }
-        org.openqa.selenium.By saveUIA = io.appium.java_client.AppiumBy.androidUIAutomator(
-                "new UiSelector().description(\"Save\")");
-        try { driver.findElement(saveUIA).click(); } catch (Exception ignored) { /* intentional */ }
-        try { driver.findElement(saveUIA).click(); } catch (Exception ignored) { /* intentional */ }
-    }
-
-    @Then("system should prevent duplicate Spare update")
-    public void systemShouldPreventDuplicateSpareUpdate() {
-        boolean success = page().waitForUpdateSuccess(30);
-        if (!success) {
-            success = !page().isEditSparePopupDisplayed();
+                "Spare was not updated — the Edit popup is still open or the list never returned");
+        Map<Field, String> savedNow = new EnumMap<>(values(context, PENDING));
+        context.set(SAVED, savedNow);
+        if (Boolean.TRUE.equals(context.get(SHARED))) {
+            SHARED_VALUES.clear();
+            SHARED_VALUES.putAll(savedNow);
+            GlobalEntityStore.setLatestName(GlobalEntityStore.SPARE, savedNow.get(Field.NAME));
         }
-        Assert.assertTrue(success, "Duplicate Spare update may have occurred");
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        if (name != null) GlobalEntityStore.setLatestName(GlobalEntityStore.SPARE, name);
     }
 
-    @When("User swipes Spare record from right to left multiple times quickly")
-    public void userSwipesSpareRecordFromRightToLeftMultipleTimesQuickly() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        WebElement spareRecord = page().getRecordByName(name);
-        page().swipeRecordRightToLeft(spareRecord);
-        try { page().swipeRecordRightToLeft(spareRecord); } catch (Exception ignored) { /* intentional */ }
+    // ═══════════════════════════════════════════════════════
+    //  THE ROW BEFORE AND AFTER
+    // ═══════════════════════════════════════════════════════
+
+    @And("Spare row should keep the ID it had before")
+    public void spareRowShouldKeepTheIdItHadBefore() {
+        Assert.assertEquals(row(context, ROW_CURRENT, "current").id(), row(context, ROW_PREVIOUS, "earlier").id(),
+                "The Spare found now is a different record from the one opened");
     }
 
-    @Then("only one Edit option should be visible")
-    public void onlyOneEditOptionShouldBeVisible() {
-        Assert.assertTrue(page().isEditButtonVisible(), "Edit option not visible after swipe");
+    @And("the renamed Spare should keep the ID it had before")
+    public void theRenamedSpareShouldKeepTheIdItHadBefore() {
+        String name = saved(context, Field.NAME);
+        String id = row(context, ROW_CURRENT, "renamed").id();
+        List<SpareRow> named = page().renderedRows().stream().filter(s -> name.equals(s.name())).toList();
+        Assert.assertTrue(named.stream().anyMatch(s -> id.equals(s.id())),
+                "No Spare named '" + name + "' carries the renamed spare's ID " + id + ": " + named);
     }
 
-    @Then("changes should not be saved in Spare")
-    public void changesShouldNotBeSavedInSpare() {
-        System.out.println("[INFO] Spare Edit popup closed without saving — no changes persisted");
+    // ═══════════════════════════════════════════════════════
+    //  VALUES LOADED IN EDIT
+    // ═══════════════════════════════════════════════════════
+
+    @When("User notes the values in the Spare popup")
+    public void userNotesTheValuesInTheSparePopup() {
+        Map<Field, String> noted = new EnumMap<>(Field.class);
+        for (Field f : Field.values()) noted.put(f, page().value(f));
+        Assert.assertFalse(noted.get(Field.NAME).isEmpty(), "The popup shows no Spare Name to note");
+        context.set(NOTED, noted);
+    }
+
+    /** "Spare Name field should show the noted Spare Name": the value Edit showed for the same field. */
+    @And("^(Spare Name|Spare Code|UOM|Current Stock|Description) field should show the noted "
+            + "(Spare Name|Spare Code|UOM|Current Stock|Description)$")
+    @SuppressWarnings("unchecked")
+    public void fieldShouldShowTheNoted(String field, String notedField) {
+        Assert.assertEquals(field, notedField, "A step must compare a field with its own noted value");
+        Object noted = context.get(NOTED);
+        Assert.assertNotNull(noted, "The popup's values were never noted in this scenario");
+        Field f = Field.of(field);
+        Assert.assertEquals(page().value(f), ((Map<Field, String>) noted).get(f), field + " in the popup vs the value noted in Edit");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  HELPERS
+    // ═══════════════════════════════════════════════════════
+
+    /**
+     * A save that can change the shared spare forgets it until the save is confirmed. One the app refuses (a blank
+     * Name or Code, a Code over 20 characters) cannot change it, so the next scenario keeps using it.
+     */
+    private void forgetSharedIfChanging() {
+        Map<Field, String> pending = values(context, PENDING);
+        boolean couldSave = !pending.get(Field.NAME).isEmpty() && !pending.get(Field.CODE).isEmpty()
+                && pending.get(Field.CODE).length() <= 20;
+        if (couldSave && Boolean.TRUE.equals(context.get(SHARED)) && !pending.equals(values(context, SAVED))) {
+            GlobalEntityStore.clear(GlobalEntityStore.SPARE);
+            SHARED_VALUES.clear();
+        }
     }
 }

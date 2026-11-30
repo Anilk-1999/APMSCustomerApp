@@ -10,13 +10,13 @@ import io.appium.java_client.android.AndroidDriver;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import pageObject.UsersPage;
+import pageObject.configurations.users.UserCreatePage;
 import utilities.TestRandomDataGenerator;
 
 public class UsersTest {
 
     AndroidDriver driver;
-    UsersPage usersPage;
+    UserCreatePage usersPage;
     AppHooks hooks;
 
     public UsersTest(AppHooks hooks) {
@@ -25,7 +25,7 @@ public class UsersTest {
 
     @When("click on profile icon")
     public void click_on_profile_icon() {
-        usersPage = new UsersPage(driver);
+        usersPage = new UserCreatePage(driver);
         usersPage.clickOnProfileIcon();
     }
 
@@ -145,7 +145,6 @@ public void enter_all_the_following_user_details(io.cucumber.datatable.DataTable
     usersPage.enterAddress2(address2);
     usersPage.enterPinCode(pinCode);
     usersPage.selectRole(roles);
-    usersPage.teamSelection("Maintenance");
 
     // Log the generated data
     System.out.println("Generated User Data:");

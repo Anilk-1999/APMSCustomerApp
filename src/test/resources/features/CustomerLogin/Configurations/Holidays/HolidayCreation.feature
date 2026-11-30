@@ -1,204 +1,468 @@
-@regression @smoke @create @p1
+@regression @create
 Feature: Create Holiday via Configuration Module
 
   Background:
+    When User clicks on profile icon
+    When User clicks on "Configurations" section
+    When User clicks on "Holidays" feature
+
+  # ---------- Navigation ----------
+
+  @navigation @p1 @smoke @sanity
+  Scenario: Navigate to Holidays list screen and verify the list
     When User clicks on profile icon
     Then verify that the "Account Preferences" screen is displayed
     When User clicks on "Configurations" section
     Then verify the "Unit" section is displayed
     When User clicks on "Holidays" feature
     Then verify user navigates to "Holidays" list screen
-
-  # =========================================================
-  # 🔁 NAVIGATION FLOW
-  # =========================================================
-
-  @smoke @p1
-  Scenario: Navigate to Holidays list screen
     Then Holidays list should be displayed
-    And Add "+" button should be visible
+    And Holidays header should show the number of Holidays
+    And every rendered Holiday row should show an id, a name, a status, a date and a Holiday Type
+    And Add "+" button should be visible in Holidays list
+    And Search button should be visible in Holidays list
+    And Sort button should be visible in Holidays list
+    And Filter button should be visible in Holidays list
 
-  # =========================================================
-  # ➕ OPEN ADD HOLIDAY POPUP
-  # =========================================================
+  # ---------- Open the Add New Holiday popup ----------
 
-  @smoke @p1
-  Scenario: Open Add New Holiday popup
-    When User clicks on "+ Add" button
+  @navigation @p1 @sanity
+  Scenario: Open Add New Holiday popup and verify all fields
+    When User clicks on "+ Add" button in Holidays list screen
     Then "Add New Holiday" popup should be displayed
-    And Holiday Name field should be visible
-    And Holiday Date field should be visible
-    And "Is National Holiday" label with toggle button should be visible
-    And Submit button should be visible
-    And Close "X" button should be visible
-
-  # =========================================================
-  # 🧪 POSITIVE SCENARIOS
-  # =========================================================
-
-  @smoke @regression @p1
-  Scenario: Create Holiday with mandatory fields only
-    When User enters valid Holiday Name
-    And User clicks on Holiday Date field
-    Then Select Date popup should be displayed
-    And calendar should be visible
-    And "OK" button should be visible
-    And Close "X" button should be visible in date popup
-
-    When User selects a valid unique Holiday Date
-    And User clicks "OK"
-    Then selected date should be displayed in Holiday Date field
-
-    When User clicks Submit button
-    Then Holiday should be created successfully
-    And newly created Holiday should be visible in Holidays list screen
-
-  @regression @p1
-  Scenario: Create Holiday with National Holiday enabled
-    When User enters valid Holiday Name
-    And User selects a valid unique Holiday Date
-    And User enables "Is National Holiday" toggle
-    And User clicks Submit button
-    Then Holiday should be created successfully
-    And Holiday should be marked as National Holiday
-
-  @regression @p2
-  Scenario: Create Holiday with trimmed Holiday Name
-    When User enters Holiday Name with leading and trailing spaces
-    And User selects a valid unique Holiday Date
-    And User clicks Submit button
-    Then system should trim spaces and create Holiday successfully
-
-  # =========================================================
-  # ❌ NEGATIVE SCENARIOS
-  # =========================================================
-
-  @negative @regression @p1
-  Scenario: Create Holiday without Holiday Name
-    When User leaves Holiday Name empty
-    And User selects a valid unique Holiday Date
-    And User clicks Submit button
-    Then "Holiday Name is required" should be displayed
-
-  @negative @regression @p1
-  Scenario: Create Holiday without Holiday Date
-    When User enters valid Holiday Name
-    And User does not select Holiday Date
-    And User clicks Submit button
-    Then "Holiday Date is required" should be displayed
-
-  @negative @regression @p2
-  Scenario: Create Holiday with duplicate Holiday Date
-    When User enters valid Holiday Name
-    And User selects an already existing Holiday Date
-    And User clicks Submit button
-    Then "Holiday Date already exists" should be displayed
-
-  @negative @regression @p2
-  Scenario: Create Holiday with only spaces in Holiday Name
-    When User enters only spaces in Holiday Name
-    And User selects a valid unique Holiday Date
-    And User clicks Submit button
-    Then "Holiday Name is required" should be displayed
-
-  @negative @regression @p2
-  Scenario: Create Holiday with invalid characters
-    When User enters only special characters in Holiday Name
-    And User selects a valid unique Holiday Date
-    And User clicks Submit button
-    Then validation error should be displayed
-
-  @negative @regression @p2
-  Scenario: Close date popup without selecting date
-    When User clicks on Holiday Date field
-    And User closes date popup using "X"
-    Then Holiday Date field should remain empty
-
-  # =========================================================
-  # ⚠️ EDGE CASE SCENARIOS
-  # =========================================================
-
-  @sanity @p3
-  Scenario: Rapid multiple Submit clicks
-    When User enters valid Holiday data
-    And User clicks Submit button multiple times
-    Then system should prevent duplicate Holiday creation
-
-  @sanity @p3
-  Scenario: Rapid toggle clicks
-    When User toggles "Is National Holiday" multiple times
-    Then final toggle state should be maintained correctly
-
-  @sanity @p3
-  Scenario: Rapid date field clicks
-    When User clicks Holiday Date field multiple times
-    Then only one date picker popup should be displayed
-
-  @negative @p3
-  Scenario: Network failure during creation
-    When User clicks Submit button without internet
-    Then system should display error message
-
-  @negative @p3
-  Scenario: Session timeout during creation
-    When session expires while creating Holiday
-    Then User should be redirected to login screen
-
-  @regression @p2
-  Scenario: Close popup without saving
-    When User enters Holiday details
-    And User clicks "X"
-    Then popup should close without saving data
-
-  @sanity @p3
-  Scenario: Reopen popup after close
-    When User reopens Add Holiday popup
-    Then all fields should be reset
-
-  # =========================================================
-  # 📱 UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify Add Holiday popup UI
-    Then all fields should be aligned properly
-    And labels should be clearly visible
-    And toggle should be functional
-    And Submit button should be enabled only after mandatory fields
-
-  @regression @p2
-  Scenario: Verify Date Picker UI
-    When User opens Holiday Date picker
-    Then calendar should be visible
-    And "OK" button should be visible
-    And Close "X" button should be visible
-
-  @regression @p2
-  Scenario: Verify Holiday Date format
-    When User selects a date
-    Then date should be displayed in correct format
-
-  @regression @p2
-  Scenario: Verify Close button functionality
-    When User clicks "X"
-    Then popup should be closed
+    And Holiday Name field should show the hint "Holiday Name *"
+    And Holiday Name field should be empty
+    And Holiday Date field should show the hint "Holiday Date *"
+    And Holiday Date field should remain empty
+    And National Holiday switch should be labelled "Is National Holiday"
+    And Holiday popup button should read "Submit"
+    And Close "X" button should be visible in Holiday popup
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    And module list should be in normal state
     And User should return to Holidays list screen
 
-  # =========================================================
-  # 🔍 FIELD VALIDATION SCENARIOS
-  # =========================================================
+  # ---------- Positive ----------
 
-  @regression @p3
-  Scenario Outline: Validate Holiday Name field
-    And User selects valid date
-    And User clicks Submit button
-    Then "<error>" should be displayed
+  @regression @positive @p1 @smoke @sanity
+  Scenario: Create Holiday with mandatory fields only
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday date picker should be closed
+    And Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    And Holidays count should increase by 1
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    And Holiday row should show the selected Holiday Date
+    And Holiday row should show Status "Active"
+    And Holiday row should show Holiday Type "State"
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
 
-    Examples:
-      | input | error                    |
-      |       | Holiday Name is required |
+  @regression @positive @p1 @sanity @e2e
+  Scenario: Create Holiday with National Holiday switched on
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User taps the National Holiday switch
+    And User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    And Holiday row should show Holiday Type "National"
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
 
-  @regression @p3
-  Scenario: Validate Holiday Date uniqueness
-    When User selects duplicate Holiday Date
-    Then duplicate validation should be displayed
+  @regression @positive @p2
+  Scenario: Create Holiday with National Holiday switched on and back off
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User taps the National Holiday switch
+    And User taps the National Holiday switch
+    And User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    And Holiday row should show Holiday Type "State"
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @regression @appdefect @positive @p2
+  Scenario: Create Holiday with leading and trailing spaces in Holiday Name
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters Holiday Name with leading and trailing spaces
+    And User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    When User clicks on the Holiday record
+    Then "View Holiday" popup should be displayed
+    And Holiday Name in the popup should equal the entered Holiday Name
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @regression @positive @p2
+  Scenario: Create Holiday with special characters in Holiday Name
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters Holiday Name with special characters
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    When User clicks on the Holiday record
+    Then "View Holiday" popup should be displayed
+    And Holiday Name in the popup should equal the entered Holiday Name
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @regression @positive @p2
+  Scenario: Create Holiday with a 50-character Holiday Name
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters a Holiday Name of 50 characters
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @regression @positive @p2
+  Scenario: Create a second Holiday on a date that already has one
+    Given another Holiday already exists on a known date
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    And User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects the date of the other Holiday
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday should be created successfully
+    And Holidays count should increase by 1
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And User verifies Holiday appears in list
+    And Holiday row should show the selected Holiday Date
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  # ---------- Negative ----------
+
+  @regression @negative @p1
+  Scenario: Create Holiday without Holiday Name
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday Name field should show "This field is required"
+    And Holiday Date field should not show an error
+    And Holiday popup should still be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And Holidays count should be unchanged
+    And User should return to Holidays list screen
+
+  @regression @negative @p1
+  Scenario: Create Holiday without Holiday Date
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    And Holiday Date field should remain empty
+    When User clicks Submit button in Holiday popup
+    Then Holiday Date field should show "This field is required"
+    And Holiday Name field should not show an error
+    And Holiday popup should still be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And Holidays count should be unchanged
+    And User should return to Holidays list screen
+
+  @regression @negative @p1
+  Scenario: Submit an empty Add New Holiday popup
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User clicks Submit button in Holiday popup
+    Then Holiday Name field should show "This field is required"
+    And Holiday Date field should show "This field is required"
+    And Holiday popup should still be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    And Holidays count should be unchanged
+    And User should return to Holidays list screen
+
+  @regression @negative @p2
+  Scenario: Create Holiday with only spaces in Holiday Name
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters only spaces in Holiday Name
+    And User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button in Holiday popup
+    Then Holiday Name field should show "This field is required"
+    And Holiday popup should still be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And Holidays count should be unchanged
+    And User should return to Holidays list screen
+
+  @regression @negative @p2
+  Scenario: Holiday Name accepts at most 50 characters
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User types 51 characters into Holiday Name
+    Then Holiday Name field should hold exactly 50 characters
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen
+
+  # ---------- Date picker ----------
+
+  @regression @negative @p2
+  Scenario: Date picker opens on today and refuses past dates
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    And date picker should open on today's date
+    And calendar grid should be visible in date picker
+    And date picker OK button should be visible
+    And date picker Cancel button should be visible
+    And today should be selectable in the date picker
+    And yesterday should not be selectable in the date picker
+    When User clicks date picker Cancel button
+    Then Holiday date picker should be closed
+    And Holiday Date field should remain empty
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen
+
+  @regression @negative @p2
+  Scenario: Close date picker without selecting a date
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    And User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker Cancel button
+    Then Holiday date picker should be closed
+    And Holiday Date field should remain empty
+    And "Add New Holiday" popup should be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen
+
+  # ---------- Edge cases ----------
+
+  @edge @p2
+  Scenario: Rapid multiple Submit clicks
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    And User clicks Holiday Date field
+    Then Holiday date picker should be displayed
+    When User selects a future Holiday Date
+    And User clicks date picker OK button
+    Then Holiday Date field should show the selected date
+    When User clicks Submit button multiple times
+    Then Holiday should be created successfully
+    And Holidays count should increase by 1
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then system should display matching Holidays
+    And exactly one Holiday should be listed with the entered Holiday Name
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @edge @p3
+  Scenario: Rapid Holiday Date field clicks
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User clicks Holiday Date field multiple times quickly
+    Then only one Holiday date picker should be displayed
+    When User clicks date picker Cancel button
+    Then Holiday date picker should be closed
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen
+
+  # ---------- Close behaviour ----------
+
+  @regression @edge @p2
+  Scenario: Close popup after typing a name asks for confirmation and discards it
+    When User notes the Holidays count
+    And User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And Holidays count should be unchanged
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Holiday Name
+    And User waits for search results to load
+    Then no Holiday should be listed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Holidays list screen
+
+  @regression @edge @p2
+  Scenario: Dismissing the exit confirmation keeps the typed Holiday Name
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User enters valid Holiday Name
+    Then Holiday Name field should contain the entered Holiday Name
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User dismisses the Confirmation Alert
+    Then the Confirmation Alert should be closed
+    And "Add New Holiday" popup should be displayed
+    And Holiday Name field should contain the entered Holiday Name
+    When User clicks Close "X" button in Holiday popup
+    Then exit Confirmation Alert should be displayed
+    When User clicks "Yes, Exit" on the Confirmation Alert
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen
+
+  @edge @p3
+  Scenario: Closing an untouched popup needs no confirmation and reopens empty
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    When User clicks on "+ Add" button in Holidays list screen
+    Then "Add New Holiday" popup should be displayed
+    And Holiday Name field should be empty
+    And Holiday Date field should remain empty
+    When User clicks Close "X" button in Holiday popup
+    Then Holiday popup should be closed
+    And User should return to Holidays list screen

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APMS QA Report</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --line: #e3e7ee; --ink: #0f1b2d; --ink2: #475467; --muted: #8a94a6;
+    --nav: #0f1b2d; --nav2: #1c2a40; --navInk: #c3cee0;
+    --blue: #1d6fe0; --pass: #1f7a3a; --passSoft: #a7d3b3; --fail: #d0312d; --broken: #c98a10; --skip: #7b8698;
+    --flaky: #7c4dcc; --setup: #2f6fd1;
+    --failBg: #fdecec; --brokenBg: #fdf3e1; --infraBg: #eef1f5; --flakyBg: #f2edfb; --setupBg: #e9f1fd;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .shell { display: flex; min-height: 100vh; }
+
+  aside { width: 212px; flex: none; background: var(--nav); color: var(--navInk); padding: 18px 12px;
+          display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; gap: 10px; align-items: center; padding: 2px 8px 20px; }
+  .brand .logo { width: 30px; height: 30px; border: 2px solid #5aa0ff; border-radius: 7px; display: grid; place-items: center; }
+  .brand b { color: #fff; font-size: 15px; display: block; line-height: 1.2; }
+  .brand small { font-size: 11px; color: #8b98ad; }
+  nav a { display: flex; gap: 11px; align-items: center; padding: 9px 10px; border-radius: 7px; color: var(--navInk); font-size: 13.5px; margin-bottom: 2px; }
+  nav a:hover { background: var(--nav2); text-decoration: none; }
+  nav a.on { background: var(--nav2); color: #fff; }
+  nav svg { width: 16px; height: 16px; flex: none; }
+  nav .ext { margin-left: auto; font-size: 11px; color: #6f7d94; }
+  .foot { margin-top: auto; border-top: 1px solid #23324a; padding: 14px 8px 2px; font-size: 11.5px; color: #8b98ad; line-height: 1.7; }
+  .foot b { color: #fff; }
+
+  main { flex: 1; min-width: 0; padding: 26px 32px 48px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .crumbs { font-size: 12px; color: var(--muted); }
+  .crumbs a { color: var(--ink2); }
+  h1 { font-size: 24px; margin: 4px 0 3px; letter-spacing: -0.2px; }
+  .sub { color: var(--ink2); font-size: 13px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .head .actions { display: flex; gap: 8px; flex: none; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+         font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; cursor: pointer; }
+  .btn:hover { text-decoration: none; border-color: #c9d1dd; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 10px; padding: 11px 14px 12px; }
+  .kpi small { font-size: 11.5px; color: var(--muted); }
+  .kpi b { display: block; font-size: 25px; margin-top: 1px; letter-spacing: -0.3px; }
+  .kpi .delta { font-size: 11.5px; color: var(--pass); }
+  .kpi .delta.down { color: var(--fail); }
+  .kpi.pass { border-top-color: var(--pass); } .kpi.pass b { color: var(--pass); }
+  .kpi.fail { border-top-color: var(--fail); } .kpi.fail b { color: var(--fail); }
+  .kpi.broken { border-top-color: var(--broken); } .kpi.broken b { color: var(--broken); }
+  .kpi.skip { border-top-color: var(--skip); } .kpi.skip b { color: var(--skip); }
+  .kpi.rate b { color: var(--pass); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .grid2 .card { margin-bottom: 0; }
+  .card h3 { margin: 0 0 14px; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .card h3 a { font-size: 12px; font-weight: 500; }
+
+  .status { display: flex; gap: 26px; align-items: center; }
+  .legend { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .legend li { display: flex; align-items: center; gap: 9px; margin: 7px 0; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .dot.dash { border: 1.5px dashed var(--flaky); background: transparent; }
+
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 168px; padding-top: 18px; }
+  .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .bars .v { font-size: 10.5px; color: var(--ink2); margin-bottom: 3px; }
+  .bars .bar { width: 100%; max-width: 46px; background: var(--passSoft); border-radius: 3px 3px 0 0; }
+  .bars .col.last .bar { background: var(--pass); }
+  .bars .col.last .v, .bars .col.last .x { color: var(--ink); font-weight: 600; }
+  .bars .x { font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+
+  .suite { margin-bottom: 15px; }
+  .suite:last-child { margin-bottom: 2px; }
+  .suite .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 5px; }
+  .suite .row b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suite .row span { color: var(--ink2); white-space: nowrap; }
+  .stack { display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: #edf0f4; }
+  .stack i { display: block; height: 100%; }
+
+  .cats a.cat { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 8px;
+                margin-bottom: 8px; color: var(--ink); font-weight: 600; font-size: 13px; }
+  .cats a.cat:hover { text-decoration: none; filter: brightness(0.98); }
+  .cats a.cat b { font-size: 15px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 0 10px 9px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 10px 10px 0; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td a { text-decoration: underline; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fff; }
+  .pill.failed { background: var(--fail); } .pill.broken { background: var(--broken); } .pill.new { background: #eef4ff; color: var(--blue); }
+
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 7px 14px; font-size: 13px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+
+  .catgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 16px; }
+  .catcard { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .catcard header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .catcard h4 { margin: 0; font-size: 15px; }
+  .catcard .n { font-size: 20px; font-weight: 700; }
+  .catcard .rule { font: 11.5px/1.5 var(--mono); color: var(--ink2); margin: 8px 0 6px; overflow-wrap: anywhere; }
+  .catcard .act { font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+  .catcard ul { list-style: none; margin: 0; padding: 0; }
+  .catcard li { margin: 0 0 9px; font-size: 13px; }
+  .catcard li a { text-decoration: underline; }
+  .catcard li small { display: block; color: var(--muted); font-size: 11.5px; text-decoration: none; }
+  .more { font-size: 12.5px; font-weight: 500; cursor: pointer; }
+  pre.code { background: #111827; color: #d1d9e6; border-radius: 8px; padding: 14px 16px; font: 12px/1.6 var(--mono);
+             white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; max-height: 360px; overflow: auto; }
+
+  .k-product { border-top-color: var(--fail); } .k-product .n { color: var(--fail); }
+  .k-test { border-top-color: var(--broken); } .k-test .n { color: var(--broken); }
+  .k-infra { border-top-color: #98a2b3; } .k-infra .n { color: #475467; }
+  .k-flaky { border-top-color: var(--flaky); } .k-flaky .n { color: var(--flaky); }
+  .k-setup { border-top-color: var(--setup); } .k-setup .n { color: var(--setup); }
+  .b-product { background: var(--failBg); } .b-product b { color: var(--fail); }
+  .b-test { background: var(--brokenBg); } .b-test b { color: var(--broken); }
+  .b-infra { background: var(--infraBg); } .b-infra b { color: #475467; }
+  .b-flaky { background: var(--flakyBg); } .b-flaky b { color: var(--flaky); }
+  .b-setup { background: var(--setupBg); } .b-setup b { color: var(--setup); }
+
+  .modal { position: fixed; inset: 0; background: rgba(15, 27, 45, 0.45); display: none; align-items: flex-start; justify-content: center;
+           padding: 40px 16px; overflow: auto; z-index: 10; }
+  .modal.open { display: flex; }
+  .sheet { background: #fff; border-radius: 12px; max-width: 920px; width: 100%; padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .sheet header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+  .sheet h2 { font-size: 17px; margin: 0 0 4px; }
+  .sheet .close { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
+  .sheet .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink2); margin: 6px 0 14px; }
+  .sheet .detail { display: grid; grid-template-columns: 1fr 260px; gap: 18px; align-items: start; }
+  .sheet pre.msg { background: #fbf2f2; border: 1px solid #f1d4d4; color: #5c1d1b; border-radius: 8px; padding: 12px 14px; margin: 0;
+                   font: 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
+  .sheet img { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  .sheet .noshot { border: 1px dashed var(--line); border-radius: 8px; padding: 30px 12px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+  @media (max-width: 1000px) {
+    .kpis { grid-template-columns: repeat(3, 1fr); }
+    .grid2, .catgrid { grid-template-columns: 1fr; }
+    .sheet .detail { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    aside { display: none; }
+    main { padding: 18px 16px 40px; }
+    .head { flex-direction: column; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#5aa0ff" stroke-width="2"><path d="M3.5 8.5l3 3 6-7"/></svg></div>
+      <div><b>APMS QA</b><small>Allure Report</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script id="apms-data" type="application/json">__APMS_REPORT_DATA__</script>
+<script>const SHOTS = __APMS_REPORT_SHOTS__;</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("apms-data").textContent);
+  const T = D.totals, ENV = D.environment || {}, EX = D.executor || {};
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (n, d) => (d ? Math.round((1000 * n) / d) / 10 : 0);
+  const pad = (n) => String(n).padStart(2, "0");
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (ms) => { const d = new Date(ms); return pad(d.getDate()) + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+  const hm = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  const dur = (ms) => {
+    const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? h + "h " + m + "m" : m ? m + "m " + pad(r) + "s" : r + "s";
+  };
+  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+  // The project's categories.json names, shortened for the cards, with what the reader should do about each kind.
+  const KINDS = [
+    { re: /device|appium|connection/i, key: "infra", title: "Infrastructure", hint: "device or Appium connection lost", action: "Action: restart the emulator / Appium and rerun - not an app bug" },
+    { re: /network/i, key: "infra", title: "Network", hint: "the server or network did not answer", action: "Action: check the server and the network, then rerun" },
+    { re: /setup|test data/i, key: "setup", title: "Test setup / data", hint: "a precondition or test data was missing", action: "Action: fix the test data or the scenario's setup steps" },
+    { re: /check failed|did not show/i, key: "product", title: "Product defects", hint: "the app showed something other than expected", action: "Action: check against the requirement, then raise a bug for the dev team with the screenshot" },
+    { re: /element not found/i, key: "test", title: "Element not found", hint: "a screen or control did not appear", action: "Action: look at the screenshot - a missing screen is an app bug, a renamed control is a locator fix" },
+    { re: /timed out/i, key: "test", title: "Timed out", hint: "the app did not answer in time", action: "Action: check app and server speed, then the wait" },
+    { re: /./, key: "test", title: null, hint: "read the message", action: "Action: read the message - usually an automation fix" }
+  ];
+  const kindOf = (name) => { const k = KINDS.find((x) => x.re.test(name || "")); return Object.assign({}, k, { title: k.title || name }); };
+
+  const categories = (() => {
+    const order = (D.rules || []).map((r) => r.name);
+    const byName = {};
+    (D.failures || []).forEach((f) => { (byName[f.category] = byName[f.category] || []).push(f); });
+    // Product defects first, then what the automation team checks, then setup and infrastructure: triage order.
+    const rank = { product: 0, test: 1, setup: 2, infra: 3 };
+    const list = Object.keys(byName).map((name) => {
+      const rule = (D.rules || []).find((r) => r.name === name) || {};
+      return Object.assign(kindOf(name), { name, rule, tests: byName[name] });
+    }).sort((a, b) => (rank[a.key] - rank[b.key]) || ((order.indexOf(a.name) + 1 || 99) - (order.indexOf(b.name) + 1 || 99)));
+    if ((D.flakyTests || []).length) {
+      list.push({ name: "Flaky", key: "flaky", title: "Flaky tests", hint: "passed only after a retry", rule: { matchedStatuses: ["passed"] },
+                  action: "Action: passed only on a retry - find the cause before it hides a real bug", tests: D.flakyTests, flaky: true });
+    }
+    return list;
+  })();
+
+  const ICONS = {
+    overview: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>',
+    suites: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h8"/></svg>',
+    behaviors: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="8" r="1.6"/><circle cx="4" cy="12" r="1.6"/><path d="M5.6 4h3a2 2 0 0 1 2 2v.4M5.6 12h3a2 2 0 0 0 2-2v-.4"/></svg>',
+    categories: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.2"/></svg>',
+    graphs: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14h12M4 11V7M8 11V3M12 11V8"/></svg>'
+  };
+
+  function renderNav(screen) {
+    const item = (id, href, label, ext) =>
+      '<a href="' + href + '" class="' + (screen === id ? "on" : "") + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+      ICONS[id] + "<span>" + label + "</span>" + (ext ? '<span class="ext" title="Opens the Allure report">&#8599;</span>' : "") + "</a>";
+    $("nav").innerHTML = item("overview", "#overview", "Overview") + item("suites", esc(D.allure) + "#suites", "Suites", true) +
+      item("behaviors", esc(D.allure) + "#behaviors", "Behaviors", true) + item("categories", "#categories", "Categories") +
+      item("graphs", esc(D.allure) + "#graph", "Graphs &amp; Timeline", true);
+    $("foot").innerHTML = "Run <b>#" + D.run + "</b><br>" + (ENV.Branch ? "Branch " + esc(ENV.Branch) + "<br>" : "") + "Allure 2.46 &middot; Cucumber";
+  }
+
+  function donut() {
+    const parts = [["passed", T.passed, "var(--pass)"], ["failed", T.failed, "var(--fail)"], ["broken", T.broken, "var(--broken)"], ["skipped", T.skipped, "var(--skip)"]];
+    const r = 52, c = 2 * Math.PI * r;
+    const shown = parts.filter(([, n]) => n > 0).length;
+    let at = 0, rings = "";
+    parts.forEach(([, n, color]) => {
+      if (!n || !T.total) return;
+      const len = (c * n) / T.total, gap = shown > 1 && len > 3 ? 1.5 : 0;
+      rings += '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-dasharray="' +
+        (len - gap) + " " + (c - len + gap) + '" stroke-dashoffset="' + -at + '" transform="rotate(-90 70 70)"/>';
+      at += len;
+    });
+    return '<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="' + T.passRate + '% passed">' +
+      '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#edf0f4" stroke-width="16"/>' + rings +
+      '<text x="70" y="70" text-anchor="middle" font-size="22" font-weight="700" fill="#0f1b2d">' + T.passRate + "%</text>" +
+      '<text x="70" y="89" text-anchor="middle" font-size="11" fill="#8a94a6">passed</text></svg>';
+  }
+
+  function overview() {
+    const prev = D.previous, delta = prev ? Math.round((T.passRate - prev.passRate) * 10) / 10 : null;
+    const tags = [D.kind, ENV.Android ? "Android " + ENV.Android : "", ENV.AppEnvironment ? "Server " + ENV.AppEnvironment : ""].filter(Boolean);
+    const failures = D.failures || [];
+    const newOnes = prev ? failures.filter((f) => f.isNew) : failures;
+    let h = "";
+    h += '<div class="head"><div><div class="crumbs">' + esc(tags.join(" · ")) + "</div>" +
+      "<h1>" + esc(D.title) + " – Run #" + D.run + "</h1>" +
+      '<div class="sub">' + day(D.started) + ", " + hm(D.started) + " → " + hm(D.stopped) + " · Duration " + dur(D.stopped - D.started) +
+      (ENV.Device ? " · " + esc(ENV.Device) : "") + "</div></div>" +
+      '<div class="actions"><a class="btn" href="#env" onclick="document.getElementById(\'env\').scrollIntoView({behavior:\'smooth\'});return false">Environment</a>' +
+      '<a class="btn primary" href="#trend" onclick="document.getElementById(\'trend\').scrollIntoView({behavior:\'smooth\'});return false">View trends</a></div></div>';
+
+    h += '<div class="kpis">' +
+      '<div class="kpi"><small>Total tests</small><b>' + T.total + "</b></div>" +
+      '<div class="kpi pass"><small>Passed</small><b>' + T.passed + "</b></div>" +
+      '<div class="kpi fail"><small>Failed</small><b>' + T.failed + "</b></div>" +
+      '<div class="kpi broken"><small>Broken</small><b>' + T.broken + "</b></div>" +
+      '<div class="kpi skip"><small>Skipped</small><b>' + T.skipped + "</b></div>" +
+      '<div class="kpi rate"><small>Pass rate</small><b>' + T.passRate + "%</b>" +
+      (delta === null ? '<span class="delta" style="color:var(--muted)">first run on record</span>'
+        : '<span class="delta' + (delta < 0 ? " down" : "") + '">' + (delta >= 0 ? "+" : "") + delta + " vs #" + prev.run + "</span>") + "</div></div>";
+
+    h += '<div class="grid2"><div class="card"><h3>Execution status</h3><div class="status">' + donut() + '<ul class="legend">' +
+      '<li><span class="dot" style="background:var(--pass)"></span>Passed ' + T.passed + "</li>" +
+      '<li><span class="dot" style="background:var(--fail)"></span>Failed ' + T.failed + " (assertion)</li>" +
+      '<li><span class="dot" style="background:var(--broken)"></span>Broken ' + T.broken + " (exception)</li>" +
+      '<li><span class="dot" style="background:var(--skip)"></span>Skipped ' + T.skipped + "</li>" +
+      '<li><span class="dot dash"></span>Flaky ' + T.flaky + " (passed on retry)</li></ul></div></div>";
+
+    const trend = D.trend || [];
+    h += '<div class="card" id="trend"><h3>Pass-rate trend · last ' + trend.length + ' run' + (trend.length === 1 ? "" : "s") +
+      '<a href="' + esc(D.allure) + '#graph" target="_blank" rel="noopener">All graphs</a></h3><div class="bars">' +
+      trend.map((t, i) => '<div class="col' + (i === trend.length - 1 ? " last" : "") + '" title="Run #' + t.run + ": " + t.passRate + "% of " + t.total + ' tests">' +
+        '<span class="v">' + t.passRate + '</span><div class="bar" style="height:' + Math.max(2, t.passRate) * 0.86 + '%"></div><span class="x">#' + t.run + "</span></div>").join("") +
+      "</div></div></div>";
+
+    h += '<div class="grid2"><div class="card"><h3>Suites by feature<a href="' + esc(D.allure) + '#suites" target="_blank" rel="noopener">Open suites</a></h3>' +
+      (D.features || []).map((f) => {
+        const w = (n) => (f.total ? (100 * n) / f.total : 0);
+        return '<div class="suite"><div class="row"><b title="' + esc(f.name) + '">' + esc(f.name) + "</b><span>" + f.total + " test" + (f.total === 1 ? "" : "s") +
+          " · " + pct(f.passed, f.total) + '%</span></div><div class="stack">' +
+          '<i style="width:' + w(f.passed) + '%;background:var(--pass)"></i><i style="width:' + w(f.failed) + '%;background:var(--fail)"></i>' +
+          '<i style="width:' + w(f.broken) + '%;background:var(--broken)"></i><i style="width:' + w(f.skipped) + '%;background:var(--skip)"></i></div></div>';
+      }).join("") + "</div>";
+
+    h += '<div class="card cats"><h3>Failure categories<a href="#categories">Triage</a></h3>' +
+      (categories.length ? categories.map((c) => '<a class="cat b-' + c.key + '" href="#categories">' + esc(c.title) + "<b>" + c.tests.length + "</b></a>").join("")
+        : '<div class="empty">Nothing to triage - every scenario passed.</div>') + "</div></div>";
+
+    h += '<div class="card"><h3>' + (prev ? "New failures in this run" : "Failures in this run") +
+      (failures.length ? '<a href="#categories">See all ' + failures.length + "</a>" : "") + "</h3>" +
+      (newOnes.length
+        ? "<table><thead><tr><th>Status</th><th>Test case</th><th>Feature</th><th>Priority</th><th>Duration</th></tr></thead><tbody>" +
+          newOnes.slice(0, 8).map((f) => '<tr><td><span class="pill ' + f.status + '">' + cap(f.status) + "</span></td>" +
+            '<td><a href="#test/' + esc(f.id) + '">' + esc(f.name) + "</a></td><td>" + esc(f.feature) + "</td><td>" + esc(cap(f.priority)) +
+            "</td><td>" + dur(f.duration) + "</td></tr>").join("") + "</tbody></table>" +
+          (newOnes.length > 8 ? '<div style="margin-top:10px"><a href="#categories">+ ' + (newOnes.length - 8) + " more</a></div>" : "")
+        : '<div class="empty">' + (failures.length ? "No new failures - every failing test also failed in the previous run." : "No failures in this run.") + "</div>") +
+      "</div>";
+
+    const skip = { Branch: 1, Commit: 1, Selection: 1, Host: 1 };
+    const envRows = Object.keys(ENV).filter((k) => !skip[k]).map((k) => "<dt>" + esc(k) + "</dt><dd>" + esc(ENV[k]) + "</dd>").join("");
+    const exRows = [["Host", EX.name], ["Run", "#" + D.run + (D.kind ? " · " + D.kind : "")], ["Selection", ENV.Selection],
+      ["Branch", ENV.Branch], ["Commit", ENV.Commit], ["Allure report", '<a href="' + esc(D.allure) + '" target="_blank" rel="noopener">Steps, screenshots, history &#8599;</a>']]
+      .filter((r) => r[1]).map((r) => "<dt>" + r[0] + "</dt><dd>" + (r[0] === "Allure report" ? r[1] : esc(r[1])) + "</dd>").join("");
+    h += '<div class="grid2"><div class="card" id="env"><h3>Environment</h3><dl class="kv">' + (envRows || '<dd class="empty">Not recorded</dd>') + "</dl></div>" +
+      '<div class="card"><h3>Executor</h3><dl class="kv">' + exRows + "</dl></div></div>";
+    return h;
+  }
+
+  function ruleLine(c) {
+    const st = (c.rule.matchedStatuses || []).join(", ");
+    return "Status: " + (st || "any") + " · " + c.hint;
+  }
+
+  function categoriesScreen() {
+    const failures = D.failures || [];
+    let h = '<div class="crumbs"><a href="#overview">Overview</a> / Categories</div><h1>Failure categories</h1>' +
+      '<div class="sub">' + failures.length + " non-passing test" + (failures.length === 1 ? "" : "s") +
+      " auto-sorted by categories.json rules, so triage starts with real product bugs. Select a test for its message and screenshot.</div>";
+    if (!categories.length) return h + '<div class="card" style="margin-top:18px"><div class="empty">Nothing to triage - every scenario passed.</div></div>';
+    h += '<div class="catgrid">' + categories.map((c, ci) => {
+      const items = c.tests.map((t, i) => '<li' + (i >= 3 ? ' data-more="' + ci + '" hidden' : "") + '><a href="#test/' + esc(t.id) + '">' + esc(t.name) + "</a>" +
+        "<small>" + esc(t.feature || "") + (t.duration ? " · " + dur(t.duration) : "") + (t.isNew ? " · new" : "") + "</small></li>").join("");
+      return '<div class="catcard k-' + c.key + '"><header><h4>' + esc(c.title) + '</h4><span class="n">' + c.tests.length + "</span></header>" +
+        '<div class="rule">' + esc(ruleLine(c)) + '</div><div class="act">' + esc(c.action) + "</div><ul>" + items + "</ul>" +
+        (c.tests.length > 3 ? '<a class="more" data-toggle="' + ci + '">+ ' + (c.tests.length - 3) + " more</a>" : "") + "</div>";
+    }).join("") + "</div>";
+    // One line per rule, as the rules read; long patterns are cut here and kept whole in the file itself.
+    const shorten = (v) => (typeof v === "string" && v.length > 110 ? v.slice(0, 110) + "…" : v);
+    const lines = (D.rules || []).map((r) => "  " + JSON.stringify(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, shorten(v)]))));
+    h += '<div class="card"><h3>Rule source · categories.json<span style="font-size:12px;font-weight:400;color:var(--muted)">' +
+      "src/test/resources/allure/categories.json</span></h3><pre class=\"code\">" + esc("[\n" + lines.join(",\n") + "\n]") + "</pre></div>";
+    return h;
+  }
+
+  function openTest(id) {
+    const f = (D.failures || []).find((x) => x.id === id) || (D.flakyTests || []).find((x) => x.id === id);
+    if (!f) return;
+    const kind = f.category ? kindOf(f.category) : { title: "Flaky", action: "" };
+    const shot = SHOTS[id];
+    $("sheet").innerHTML = '<header><div><div class="crumbs">' + esc(kind.title) + (f.isNew ? " · new in this run" : f.before ? " · also " + esc(f.before) + " before" : "") +
+      "</div><h2>" + esc(f.name) + '</h2></div><button class="close" aria-label="Close" data-close>&times;</button></header>' +
+      '<div class="meta">' + (f.status ? '<span><span class="pill ' + f.status + '">' + cap(f.status) + "</span></span>" : "") +
+      "<span>Feature: " + esc(f.feature || "-") + "</span>" + (f.priority ? "<span>Priority: " + esc(cap(f.priority)) + "</span>" : "") +
+      "<span>Duration: " + dur(f.duration || 0) + '</span><a href="' + esc(D.allure) + '" target="_blank" rel="noopener">Steps in Allure &#8599;</a></div>' +
+      '<div class="detail"><pre class="msg">' + esc(f.message || "Passed on a retry - see the earlier attempt in Allure.") + "</pre>" +
+      (shot ? '<a href="' + shot + '" target="_blank" rel="noopener"><img src="' + shot + '" alt="Screen when the step failed"></a>' : '<div class="noshot">No screenshot was attached</div>') +
+      "</div>" + (kind.action ? '<p class="act" style="margin:14px 0 0;font-size:13px;font-weight:600">' + esc(kind.action) + "</p>" : "");
+    $("modal").classList.add("open");
+  }
+
+  // A test opens over whichever screen it was picked on, and closing it returns there.
+  function closeTest() { location.hash = "#" + ($("view").dataset.screen || "overview"); }
+
+  function route() {
+    const hash = location.hash.replace(/^#/, "");
+    const test = hash.startsWith("test/") ? decodeURIComponent(hash.slice(5)) : null;
+    const screen = test ? $("view").dataset.screen || "categories" : hash === "categories" ? "categories" : "overview";
+    if (!test) $("modal").classList.remove("open");
+    if ($("view").dataset.screen !== screen) {
+      $("view").innerHTML = screen === "categories" ? categoriesScreen() : overview();
+      $("view").dataset.screen = screen;
+      renderNav(screen);
+      window.scrollTo(0, 0);
+    }
+    if (test) openTest(test);
+  }
+
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-toggle]");
+    if (toggle) {
+      const hidden = document.querySelectorAll('[data-more="' + toggle.dataset.toggle + '"]');
+      const show = hidden.length && hidden[0].hidden;
+      hidden.forEach((li) => (li.hidden = !show));
+      toggle.textContent = show ? "Show fewer" : "+ " + hidden.length + " more";
+    }
+    if (e.target === $("modal") || e.target.closest("[data-close]")) closeTest();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("modal").classList.contains("open")) closeTest(); });
+  window.addEventListener("hashchange", route);
+  document.title = D.title + " – Run #" + D.run;
+  route();
+})();
+</script>
+</body>
+</html>

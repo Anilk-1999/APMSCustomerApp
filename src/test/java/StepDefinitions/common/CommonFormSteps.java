@@ -1,5 +1,7 @@
 package StepDefinitions.common;
 
+import utilities.Locators;
+
 import hooks.AppHooks;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
@@ -8,10 +10,11 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import utilities.ScenarioContext;
-import utilities.WaitHelper;
+import utilities.ActionHelper;
+import utilities.ElementUtils;
+import utilities.KeyboardUtils;
 
 import java.time.Duration;
 import java.util.List;
@@ -29,50 +32,59 @@ import java.util.List;
  */
 public class CommonFormSteps {
 
+    /** Fields on an editable screen. */
+    private static final By EDITABLE_FIELDS = AppiumBy.androidUIAutomator(
+            "new UiSelector().className(\"android.widget.EditText\")");
+    /** Fields on a read-only screen — same hints, drawn as plain Views. */
+    private static final By HINTED_FIELDS = AppiumBy.xpath("//*[string-length(@hint)>0]");
+
     private final AndroidDriver driver;
     private final ScenarioContext context;
-    private final WaitHelper waitHelper;
+    private final ElementUtils elementUtils;
 
     // Cached search EditText — reused across tap/clear/type steps to avoid 3 Appium lookups
     private WebElement cachedSearchInput;
+
+    // What the search outline actually typed, and which record it should match. Set by
+    // "User enters {string} in search field" so "system should return {string}" can assert
+    // a real expected-vs-actual outcome instead of printing the expectation.
+    private String lastSearchTerm;
+    private String expectedRecordName;
+
+    /** Record-name keys, one per module — the first one set identifies the record under test. */
+    private static final String[] RECORD_NAME_KEYS = {
+            ScenarioContext.ACTIVITY_NAME,       ScenarioContext.ACTIVITY_GROUP_NAME,
+            ScenarioContext.HOLIDAY_NAME,        ScenarioContext.SCRAP_NAME,
+            ScenarioContext.SHIFT_NAME,          ScenarioContext.MACHINE_NAME,
+            ScenarioContext.PRODUCT_NAME,        ScenarioContext.PRODUCT_GROUP_NAME,
+            ScenarioContext.RAW_MATERIAL_NAME,   ScenarioContext.SPARE_NAME,
+            ScenarioContext.REASON_NAME,         ScenarioContext.USER_NAME,
+            ScenarioContext.OPERATOR_NAME
+    };
 
     @SuppressWarnings("unused")
     public CommonFormSteps(AppHooks hooks, ScenarioContext context) {
         this.driver     = AppHooks.getDriver();
         this.context    = context;
-        this.waitHelper = new WaitHelper(driver);
+        this.elementUtils = new ElementUtils(driver);
     }
 
     // ── Helper: find visible element safely ───────────────────────────────────
 
     private WebElement find(String xpath) {
         By locator = AppiumBy.xpath(xpath);
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        try {
-            return new WebDriverWait(driver, Duration.ofSeconds(10))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(locator);
-                        return els.isEmpty() ? null : els.get(0);
-                    });
-        } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        }
+        return elementUtils.require(locator.toString(), 10, d -> {
+            List<WebElement> els = d.findElements(locator);
+            return els.isEmpty() ? null : els.get(0);
+        });
     }
 
     private WebElement findByAccessibility(String contentDesc) {
         By locator = AppiumBy.accessibilityId(contentDesc);
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        try {
-            return new WebDriverWait(driver, Duration.ofSeconds(10))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(locator);
-                        return els.isEmpty() ? null : els.get(0);
-                    });
-        } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        }
+        return elementUtils.require(locator.toString(), 10, d -> {
+            List<WebElement> els = d.findElements(locator);
+            return els.isEmpty() ? null : els.get(0);
+        });
     }
 
     private boolean isPresent(String xpath) {
@@ -93,6 +105,28 @@ public class CommonFormSteps {
         }
     }
 
+    /** What the screen is showing, so a failed popup assertion says where it actually was. */
+    private String onScreen() {
+        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
+        StringBuilder seen = new StringBuilder();
+        try {
+            int shown = 0;
+            for (org.openqa.selenium.WebElement node
+                    : driver.findElements(utilities.Locators.descriptionMatching(".+"))) {
+                try {
+                    String desc = node.getAttribute("content-desc");
+                    if (desc == null || desc.isBlank() || desc.equals("null")) continue;
+                    if (shown++ > 14) break;
+                    if (seen.length() > 0) seen.append(" | ");
+                    seen.append(desc.replace('\n', '/'));
+                } catch (Exception gone) { /* the rest still describe the screen */ }
+            }
+        } catch (Exception unreadable) {
+            return "<screen unreadable>";
+        }
+        return seen.toString();
+    }
+
     private boolean isPresentByAccessibility(String contentDesc) {
         driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         try {
@@ -100,6 +134,19 @@ public class CommonFormSteps {
         } finally {
             driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         }
+    }
+
+    /** Polls for any locator, returning as soon as it appears. */
+    private boolean waitForPresence(By locator, int timeoutSecs) {
+        return elementUtils.waitForPresence(locator, timeoutSecs, ElementUtils.POLL_FAST);
+    }
+
+    /**
+     * Polling variant: returns as soon as the element appears, false only after the full budget.
+     * Use whenever the element follows an animation — a swipe revealing row actions, a popup rendering.
+     */
+    private boolean waitForAccessibility(String contentDesc, int timeoutSecs) {
+        return elementUtils.waitForPresence(AppiumBy.accessibilityId(contentDesc), timeoutSecs, ElementUtils.POLL_FAST);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -121,41 +168,36 @@ public class CommonFormSteps {
 
     @Then("{string} popup should be displayed")
     public void popupShouldBeDisplayed(String popupName) {
-        // Use zero implicit wait + WebDriverWait so each poll returns instantly when absent,
-        // giving up to 15 s total for the Flutter popup to render after a button click.
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean found;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
-                    .pollingEvery(java.time.Duration.ofMillis(500))
-                    .until(d -> {
-                        try {
-                            d.findElement(AppiumBy.androidUIAutomator(
-                                    "new UiSelector().descriptionContains(\"" + popupName + "\")"));
-                            return Boolean.TRUE;
-                        } catch (Exception e1) {
-                            try {
-                                d.findElement(AppiumBy.xpath(
-                                        "//*[contains(@content-desc,'" + popupName + "') or contains(@text,'" + popupName + "')]"));
-                                return Boolean.TRUE;
-                            } catch (Exception e2) { return null; }
-                        }
-                    });
-            found = true;
-        } catch (Exception e) {
-            found = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
-        // "Confirmation Alert" is skipped by Flutter when net status change = zero (e.g. Active→Inactive→Active).
-        // In that case the popup closes cleanly to the list — treat being on the list screen as success.
-        if (!found && "Confirmation Alert".equals(popupName)) {
-            found = isPresentByAccessibility("+ Add")
-                    || isPresentByAccessibility("Search")
-                    || isPresentByAccessibility("Filter")
-                    || isPresent("//android.widget.EditText");
-        }
-        Assert.assertTrue(found, "\"" + popupName + "\" popup is not displayed");
+        // ONE poll for BOTH signals, returning the instant either matches. Previously the title was
+        // polled for 30 s and only then the signature for another 10 s, so a popup whose title node
+        // never renders cost 40 s before passing — pure dead time on every popup.
+        boolean found = elementUtils.waitUntilTrue(popupName + " popup", 20, ElementUtils.POLL_STD, () -> {
+            try { return titleVisible(popupName); } catch (Exception notYet) { return false; }
+        });
+
+        // There was a fallback here: when the Confirmation Alert did not appear, this step passed
+        // anyway if "+ Add", "Search", "Filter" or "Sort" was on screen. Those four are the LIST
+        // screen's own bottom bar, so the step passed both when the popup opened AND when the form
+        // simply closed to the list without one — the only outcome it exists to catch. It could
+        // not fail.
+        //
+        // It hid the failure rather than preventing it: the scenario carried on to tap "Yes, Exit"
+        // and died there instead, twenty seconds later, pointing at a missing button rather than
+        // at a popup that was never raised.
+        //
+        // Where the app legitimately closes without asking — a form with nothing in it — that is a
+        // different outcome and belongs in its own step, as UserCreation.feature already has in
+        // "Close Add New User screen without any data should not show Confirmation Alert".
+        Assert.assertTrue(found,
+                "\"" + popupName + "\" popup is not displayed. On screen: " + onScreen());
+    }
+
+    /** The popup's own title node. */
+    private boolean titleVisible(String popupName) {
+        if (!driver.findElements(AppiumBy.androidUIAutomator(
+                "new UiSelector().descriptionContains(\"" + popupName + "\")")).isEmpty()) return true;
+        return !driver.findElements(AppiumBy.xpath(
+                "//*[contains(@content-desc,'" + popupName + "') or contains(@text,'" + popupName + "')]")).isEmpty();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -164,12 +206,12 @@ public class CommonFormSteps {
 
     @And("Submit button should be visible")
     public void submitButtonShouldBeVisible() {
-        Assert.assertTrue(isPresentByAccessibility("Submit"), "Submit button not visible");
+        Assert.assertTrue(waitForAccessibility("Submit", 15), "Submit button not visible");
     }
 
     @And("Save button should be visible")
     public void saveButtonShouldBeVisible() {
-        Assert.assertTrue(isPresentByAccessibility("Save"), "Save button not visible");
+        Assert.assertTrue(waitForAccessibility("Save", 15), "Save button not visible");
     }
 
     /**
@@ -185,7 +227,6 @@ public class CommonFormSteps {
     @And("Close {string} button should be visible")
     public void closeButtonShouldBeVisible(String label) {
         // Flutter popup X button renders as android.view.View (not android.widget.Button).
-        // Set implicit wait to 0 so each probe returns quickly — without this each failing
         // driver.findElement call blocks for the full 10s implicit wait (7 calls × 10s = 70s).
         driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         boolean found;
@@ -227,21 +268,69 @@ public class CommonFormSteps {
 
     @And("User clicks Submit button")
     public void userClicksSubmitButton() {
-        findByAccessibility("Submit").click();
+        tapAction("Submit");
     }
 
     @And("User clicks Save button")
     public void userClicksSaveButton() {
-        // Dismiss keyboard without pressing Android back (which would close the popup).
-        try { ((io.appium.java_client.android.AndroidDriver) driver).hideKeyboard(); }
-        catch (Exception ignored) {}
-        // Wait up to 5 s for Save button — keyboard close animation may delay its appearance.
-        new org.openqa.selenium.support.ui.WebDriverWait(driver, Duration.ofSeconds(5))
-            .pollingEvery(Duration.ofMillis(300))
-            .until(d -> {
-                List<WebElement> els = d.findElements(AppiumBy.accessibilityId("Save"));
-                return els.isEmpty() ? null : els.get(0);
-            }).click();
+        tapAction("Save");
+    }
+
+    /**
+     * Taps a form's primary action and makes sure the tap actually happened.
+     *
+     * Three things this has to get right, each of which it used to get wrong:
+     * the keyboard must be put away first, because the last field typed into leaves it open and
+     * Submit sits underneath it — the tap then lands on the keyboard and the form is never
+     * submitted; it must not be closed with driver.hideKeyboard() (a BACK press that closes the
+     * popup) nor with the IME "done" action (which advances focus and OPENS the next dropdown
+     * right over Submit); and the tap must be retried against a freshly found element,
+     * because a bare click() on a stale handle is dropped by Flutter without raising anything.
+     */
+    private void tapAction(String label) {
+        new KeyboardUtils(driver).hideKeyboardOnly();
+        WebElement button;
+        try {
+            button = findByAccessibility(label);
+        } catch (org.openqa.selenium.TimeoutException neverAppeared) {
+            // The bare timeout says only that a wait expired. Which screen we ended up on is what
+            // actually explains it — most often the popup closed earlier than the scenario thought.
+            throw new org.openqa.selenium.NoSuchElementException(
+                    "No " + label + " button appeared, so the form was never submitted. On screen: "
+                            + new pageObject.BasePage(driver) {}.visibleMessages(), neverAppeared);
+        }
+        if (button == null) {
+            throw new org.openqa.selenium.NoSuchElementException(
+                    "No " + label + " button on screen, so the form was never submitted.");
+        }
+        // A coordinate tap at the button's own centre. Submit carries no resource-id, only the
+        // content-desc it is found by, and an elementId-anchored clickGesture on it is dropped —
+        // while a tap at the very same point works. Measured: box centre (360,1422), painted bar
+        // centre (360,1442), both inside the bar.
+        org.openqa.selenium.Point at = button.getLocation();
+        org.openqa.selenium.Dimension size = button.getSize();
+        int x = at.getX() + size.getWidth() / 2;
+        int y = at.getY() + size.getHeight() / 2;
+
+        // APP DEFECT: inside a Flutter popup the tree reports the layout from BEFORE the popup was
+        // last resized. Adding a row — a Shift break, a subscription machine — resizes it, so the
+        // action bar's reported box is left where the bar USED to be, which by then is where the
+        // new row is painted. Submitting a Shift that had a break opened the break for editing
+        // instead of saving: "On screen: Edit Break | Save".
+        //
+        // The bar can be found independently by its paint, so the two can be compared. While they
+        // overlap the box is still good enough to tap; once they are more than half a button apart
+        // the box is known-wrong and the painted position is the only one that lands.
+        ActionHelper actions = new ActionHelper(driver);
+        org.openqa.selenium.Point painted = actions.findPaintedActionBar();
+        if (painted != null && Math.abs(painted.getY() - y) > Math.max(size.getHeight() / 2, 1)) {
+            System.out.println("[Form] " + label + " reports y=" + y + " but is painted at y="
+                    + painted.getY() + " — the popup resized and the tree did not follow; "
+                    + "tapping the painted bar.");
+            x = painted.getX();
+            y = painted.getY();
+        }
+        actions.tapAt(x, y);
     }
 
     /**
@@ -258,7 +347,7 @@ public class CommonFormSteps {
             btn = find("//android.widget.Button[@content-desc='" + buttonLabel
                     + "' or @text='" + buttonLabel + "']");
         }
-        waitHelper.waitForClickability(btn);
+        elementUtils.requireClickable(btn, 15);
         btn.click();
     }
 
@@ -272,32 +361,21 @@ public class CommonFormSteps {
         //   a) FAB / Search icon / Filter  — list screen, search bar closed
         //   b) EditText with no Submit/Save — list screen, search bar OPEN (keyboard hides Filter)
         //   c) "+ Add" UIAutomator        — alternate FAB label
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean onList;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(8))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> {
-                        if (!d.findElements(io.appium.java_client.AppiumBy.accessibilityId("+ Add")).isEmpty())    return Boolean.TRUE;
-                        if (!d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Search")).isEmpty())   return Boolean.TRUE;
-                        if (!d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Filter")).isEmpty())   return Boolean.TRUE;
-                        if (!d.findElements(io.appium.java_client.AppiumBy.androidUIAutomator(
-                                "new UiSelector().description(\"+ Add\")")).isEmpty())                             return Boolean.TRUE;
-                        // Keyboard visible blocks Filter/Sort — detect search bar via EditText + no popup buttons
-                        List<WebElement> edits = d.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
-                        if (!edits.isEmpty()) {
-                            boolean noSubmit = d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Submit")).isEmpty();
-                            boolean noSave   = d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Save")).isEmpty();
-                            if (noSubmit && noSave) return Boolean.TRUE;
-                        }
-                        return null;
-                    });
-            onList = true;
-        } catch (Exception e) {
-            onList = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        boolean onList = elementUtils.waitUntil("popup closed to list", 8, d -> {
+            if (!d.findElements(io.appium.java_client.AppiumBy.accessibilityId("+ Add")).isEmpty())    return Boolean.TRUE;
+            if (!d.findElements(Locators.BOTTOM_BAR_SEARCH).isEmpty())   return Boolean.TRUE;
+            if (!d.findElements(Locators.BOTTOM_BAR_FILTER).isEmpty())   return Boolean.TRUE;
+            if (!d.findElements(io.appium.java_client.AppiumBy.androidUIAutomator(
+                    "new UiSelector().description(\"+ Add\")")).isEmpty())                             return Boolean.TRUE;
+            // Keyboard visible blocks Filter/Sort — detect search bar via EditText + no popup buttons
+            List<WebElement> edits = d.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
+            if (!edits.isEmpty()) {
+                boolean noSubmit = d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Submit")).isEmpty();
+                boolean noSave   = d.findElements(io.appium.java_client.AppiumBy.accessibilityId("Save")).isEmpty();
+                if (noSubmit && noSave) return Boolean.TRUE;
+            }
+            return null;
+        }) != null;
         Assert.assertTrue(onList, "Popup did not close — still on popup or wrong screen");
     }
 
@@ -307,31 +385,84 @@ public class CommonFormSteps {
 
     @Then("system should display error message")
     public void systemShouldDisplayErrorMessage() {
-        System.out.println("[INFO] Network error scenario — device network should be disabled for real test");
+        Assert.assertTrue(waitForAnyErrorOnScreen(8),
+                "No error message appeared. On screen: " + whatIsOnScreen());
     }
 
     @Then("User should be redirected to login screen")
     public void userShouldBeRedirectedToLoginScreen() {
-        System.out.println("[INFO] Session timeout — verifying redirect to login");
+        Assert.assertTrue(
+                new pageObject.configurations.login.LoginPage(driver).isLoginScreenVisible(),
+                "Not on the login screen. On screen: " + whatIsOnScreen());
     }
 
     // ═══════════════════════════════════════════════════════════
     //  UI VALIDATION — GENERIC
     // ═══════════════════════════════════════════════════════════
 
+    // "Aligned" and "readable" cannot be judged visually from the tree, but they CAN be made
+    // failable: every field must exist, have a real size, and render inside the screen.
+
     @Then("all fields should be properly aligned")
     public void allFieldsShouldBeProperlyAligned() {
-        System.out.println("[INFO] UI alignment verified visually — all fields should be visible");
+        List<WebElement> fields = inputFields();
+        Assert.assertFalse(fields.isEmpty(), "No input fields found on screen to check alignment");
+        String bad = firstBadlyRenderedField(fields);
+        Assert.assertNull(bad, "Field renders outside the screen or has zero size: " + bad);
     }
 
     @And("labels should be clearly visible")
     public void labelsShouldBeClearlyVisible() {
-        System.out.println("[INFO] Labels clearly visible — verified by field presence assertions");
+        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
+        List<WebElement> labelled = driver.findElements(
+                AppiumBy.androidUIAutomator("new UiSelector().descriptionMatches(\".+\")"));
+        Assert.assertFalse(labelled.isEmpty(), "No labelled elements visible on screen");
     }
 
     @And("values should be readable")
     public void valuesShouldBeReadable() {
-        System.out.println("[INFO] Values readable — verified during popup open");
+        List<WebElement> fields = inputFields();
+        Assert.assertFalse(fields.isEmpty(), "No fields on screen whose values could be read");
+        String bad = firstBadlyRenderedField(fields);
+        Assert.assertNull(bad, "Value is not readable — field has zero size or is off-screen: " + bad);
+    }
+
+    /**
+     * The value-carrying fields currently on screen. Editable screens draw them as EditText;
+     * read-only screens (View Machine) draw the same fields as plain Views still carrying the hint,
+     * so an EditText-only sweep finds nothing there. Polls: these screens paint the header first.
+     */
+    private List<WebElement> inputFields() {
+        List<WebElement> fields = elementUtils.waitUntil("input fields", 12, d -> {
+            try {
+                List<WebElement> editable = d.findElements(EDITABLE_FIELDS);
+                if (!editable.isEmpty()) return editable;
+                List<WebElement> readOnly = d.findElements(HINTED_FIELDS);
+                return readOnly.isEmpty() ? null : readOnly;
+            } catch (Exception notYet) {
+                return null;
+            }
+        });
+        return fields == null ? List.of() : fields;
+    }
+
+    /**
+     * First field with zero size or horizontal overflow, or null when all are fine.
+     * Vertical overflow is not flagged — forms scroll, so it is expected.
+     */
+    private String firstBadlyRenderedField(List<WebElement> fields) {
+        org.openqa.selenium.Dimension screen = driver.manage().window().getSize();
+        for (WebElement field : fields) {
+            try {
+                org.openqa.selenium.Point at = field.getLocation();
+                org.openqa.selenium.Dimension size = field.getSize();
+                if (size.getWidth() <= 0 || size.getHeight() <= 0)
+                    return "hint=" + field.getAttribute("hint") + " size=" + size;
+                if (at.getX() < 0 || at.getX() + size.getWidth() > screen.getWidth())
+                    return "hint=" + field.getAttribute("hint") + " x=" + at.getX() + " w=" + size.getWidth();
+            } catch (Exception ignored) { /* element went stale mid-check — skip it */ }
+        }
+        return null;
     }
 
     @And("{string} button should be correctly positioned")
@@ -359,7 +490,7 @@ public class CommonFormSteps {
         cachedSearchInput = null; // reset cache on every new search open
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         try {
-            List<WebElement> bars    = driver.findElements(AppiumBy.xpath("//android.widget.EditText"));
+            List<WebElement> bars    = driver.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
             List<WebElement> submits = bars.isEmpty() ? List.of() : driver.findElements(AppiumBy.accessibilityId("Submit"));
             List<WebElement> saves   = bars.isEmpty() ? List.of() : driver.findElements(AppiumBy.accessibilityId("Save"));
             if (!bars.isEmpty() && submits.isEmpty() && saves.isEmpty()) {
@@ -367,12 +498,10 @@ public class CommonFormSteps {
                 return;
             }
             // Search bar not open yet — click the Search icon
-            WebElement searchBtn = new WebDriverWait(driver, Duration.ofSeconds(10))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(AppiumBy.accessibilityId("Search"));
-                        return els.isEmpty() ? null : els.get(0);
-                    });
+            WebElement searchBtn = elementUtils.require(Locators.BOTTOM_BAR_SEARCH.toString(), 10, d -> {
+                List<WebElement> els = d.findElements(Locators.BOTTOM_BAR_SEARCH);
+                return els.isEmpty() ? null : els.get(0);
+            });
             searchBtn.click();
         } finally {
             driver.manage().timeouts().implicitlyWait(Duration.ZERO);
@@ -384,52 +513,38 @@ public class CommonFormSteps {
         // Click to focus the EditText so sendKeys are accepted by the Flutter SearchAnchor.
         // Wait up to 20 s for the field to appear — Flutter may take time to rebuild after
         // a fresh operator creation in the same scenario's background step.
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         try {
-            cachedSearchInput = new WebDriverWait(driver, Duration.ofSeconds(20))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(AppiumBy.xpath("//android.widget.EditText"));
-                        return els.isEmpty() ? null : els.get(0);
-                    });
+            cachedSearchInput = elementUtils.require("search field", 20, d -> {
+                List<WebElement> els = d.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
+                return els.isEmpty() ? null : els.get(0);
+            });
             cachedSearchInput.click();
         } catch (Exception e) {
             if (cachedSearchInput != null) try { cachedSearchInput.click(); } catch (Exception ignored) {}
-        } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         }
     }
 
     @And("User clears existing text in search field")
     public void userClearsExistingTextInSearchField() {
         // Always refresh the reference — Flutter may have rebuilt the field after the click.
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         try {
-            cachedSearchInput = new WebDriverWait(driver, Duration.ofSeconds(20))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(AppiumBy.xpath("//android.widget.EditText"));
-                        return els.isEmpty() ? null : els.get(0);
-                    });
+            cachedSearchInput = elementUtils.require("search field", 20, d -> {
+                List<WebElement> els = d.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
+                return els.isEmpty() ? null : els.get(0);
+            });
             cachedSearchInput.clear();
         } catch (Exception e) {
             if (cachedSearchInput != null) try { cachedSearchInput.clear(); } catch (Exception ignored) {}
-        } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         }
     }
 
     @And("User waits for search results to load")
     public void userWaitsForSearchResultsToLoad() {
         // Wait up to 5 s for any record ID (#AGA, #SPA, #ACT, etc.) to appear.
-        // Silently continues on timeout — some searches legitimately return zero rows.
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> !d.findElements(
-                            io.appium.java_client.AppiumBy.androidUIAutomator(
-                                    "new UiSelector().descriptionMatches(\"#[A-Z].*\")")).isEmpty());
-        } catch (Exception ignored) { /* no results or slow load — let subsequent steps assert */ }
+        // Silently continues on timeout — some searches legitimately return zero rows, and the
+        // steps after this one assert.
+        elementUtils.waitForPresence(io.appium.java_client.AppiumBy.androidUIAutomator(
+                "new UiSelector().descriptionMatches(\"#[A-Z].*\")"), 5, ElementUtils.POLL_FAST);
     }
 
     @When("User enters {string} in search field")
@@ -437,27 +552,114 @@ public class CommonFormSteps {
         // Open search bar if not already visible
         driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         try {
-            List<WebElement> bars = driver.findElements(AppiumBy.xpath("//android.widget.EditText"));
+            List<WebElement> bars = driver.findElements(org.openqa.selenium.By.className("android.widget.EditText"));
             if (bars.isEmpty()) {
-                List<WebElement> icons = driver.findElements(AppiumBy.accessibilityId("Search"));
+                List<WebElement> icons = driver.findElements(Locators.BOTTOM_BAR_SEARCH);
                 if (!icons.isEmpty()) {
                     icons.get(0).click();
-                    new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
-                            .pollingEvery(java.time.Duration.ofMillis(300))
-                            .until(d -> !d.findElements(AppiumBy.xpath("//android.widget.EditText")).isEmpty());
+                    elementUtils.waitForPresence(org.openqa.selenium.By.className("android.widget.EditText"), 5, ElementUtils.POLL_FAST);
                 }
             }
         } catch (Exception ignored) { /* proceed — find() below will fail if bar still absent */ } finally {
             driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         }
         WebElement searchInput = find("//android.widget.EditText");
-        searchInput.clear();
-        searchInput.sendKeys(input);
+        // The outline passes a TOKEN ("exact name", "uppercase", ...), not a literal query, so
+        // resolve it against the record this scenario created before typing it.
+        lastSearchTerm = resolveSearchTerm(input);
+        new utilities.KeyboardUtils(driver).clearAndType(searchInput, lastSearchTerm);
+        System.out.println("[Search] token '" + input + "' -> typed '" + lastSearchTerm
+                + "' (expected record: " + expectedRecordName + ")");
+    }
+
+    /** Turns an outline token into a real query, remembering which record should match. */
+    private String resolveSearchTerm(String token) {
+        String name = resolveRecordName();
+        expectedRecordName = name;
+        if (name == null) return token;          // other callers pass a literal query
+        switch (token) {
+            case "exact name":   return name;
+            case "partial name": return name.substring(0, Math.max(3, name.length() / 2));
+            case "uppercase":    return name.toUpperCase();
+            case "invalid input":
+                expectedRecordName = name;        // must NOT appear
+                return "zzq" + System.currentTimeMillis();
+            case "special characters":
+                expectedRecordName = null;        // no expectation either way, must not crash
+                return "@#$%^&*";
+            default:             return token;
+        }
+    }
+
+    /** The name of the record this scenario created — whichever module it belongs to. */
+    private String resolveRecordName() {
+        for (String key : RECORD_NAME_KEYS) {
+            String value = context.getString(key);
+            if (value != null && !value.isBlank()) return value;
+        }
+        return null;
     }
 
     @Then("system should return {string}")
     public void systemShouldReturn(String expectedResult) {
-        System.out.println("[INFO] Search result expectation: " + expectedResult);
+        String searched = (lastSearchTerm == null) ? "<nothing>" : lastSearchTerm;
+        switch (expectedResult) {
+            case "record found":
+                // Full/uppercase name — that exact record must be among the results.
+                Assert.assertNotNull(expectedRecordName,
+                        "No record name in scenario context — cannot verify 'record found'");
+                Assert.assertTrue(recordVisible(expectedRecordName, 10),
+                        "Searched '" + searched + "' expecting record '" + expectedRecordName
+                                + "' in the results, but it was not listed");
+                break;
+            case "relevant results":
+                // A fragment matches many records, so the one this scenario created can legitimately
+                // sit below the fold. What must hold is that the fragment returned matching rows.
+                Assert.assertTrue(recordVisible(searched, 10),
+                        "Searched '" + searched + "' expecting matching results, but no row contained it");
+                break;
+            case "no results":
+                Assert.assertNotNull(expectedRecordName,
+                        "No record name in scenario context — cannot verify 'no results'");
+                Assert.assertTrue(recordGone(expectedRecordName, 10),
+                        "Searched '" + searched + "' expecting no results, but record '"
+                                + expectedRecordName + "' was still listed");
+                break;
+            case "safe handling":
+                // Results may legitimately be empty; what must hold is that the app survived and
+                // the list screen is still usable.
+                Assert.assertTrue(searchScreenStillUsable(),
+                        "Search screen was not usable after searching '" + searched + "'");
+                break;
+            default:
+                Assert.fail("Unsupported search expectation in feature file: " + expectedResult);
+        }
+    }
+
+    /**
+     * Polls until no row carries this name. Absence must be waited FOR, not sampled: checking
+     * reporting "still listed" for a filter that was about to apply.
+     */
+    private boolean recordGone(String name, int timeoutSecs) {
+        String selector = "new UiSelector().descriptionMatches(\"(?i).*"
+                + java.util.regex.Pattern.quote(name) + ".*\")";
+        return elementUtils.waitUntil("ABSENCE record row " + name, timeoutSecs,
+                d -> d.findElements(AppiumBy.androidUIAutomator(selector)).isEmpty() ? Boolean.TRUE : null) != null;
+    }
+
+    /** Case-insensitive poll for a record row carrying this name. */
+    private boolean recordVisible(String name, int timeoutSecs) {
+        String selector = "new UiSelector().descriptionMatches(\"(?i).*"
+                + java.util.regex.Pattern.quote(name) + ".*\")";
+        return elementUtils.waitForPresence(AppiumBy.androidUIAutomator(selector), timeoutSecs, ElementUtils.POLL_FAST);
+    }
+
+    /** The search field is still on screen and the app still responds — i.e. nothing crashed. */
+    private boolean searchScreenStillUsable() {
+        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
+        return !driver.findElements(org.openqa.selenium.By.className("android.widget.EditText")).isEmpty()
+                || !driver.findElements(utilities.Locators.BOTTOM_BAR_SEARCH).isEmpty()
+                || !driver.findElements(utilities.Locators.BOTTOM_BAR_ADD).isEmpty();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -466,14 +668,15 @@ public class CommonFormSteps {
 
     @Then("Edit option should be visible")
     public void editOptionShouldBeVisible() {
-        Assert.assertTrue(isPresentByAccessibility("Edit"),
+        // The row actions slide in after the swipe — poll instead of sampling once.
+        Assert.assertTrue(waitForAccessibility("Edit", 15),
                 "Edit button not visible after swipe right-to-left");
     }
 
     @When("User clicks on Edit button")
     public void userClicksOnEditButton() {
         WebElement editBtn = findByAccessibility("Edit");
-        waitHelper.waitForClickability(editBtn);
+        elementUtils.requireClickable(editBtn, 15);
         editBtn.click();
     }
 
@@ -489,20 +692,10 @@ public class CommonFormSteps {
 
     @And("User clicks on Status button")
     public void userClicksOnStatusButton() {
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        WebElement statusBtn;
-        try {
-            statusBtn = new org.openqa.selenium.support.ui.WebDriverWait(
-                    driver, java.time.Duration.ofSeconds(10))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> {
-                        java.util.List<WebElement> els = d.findElements(AppiumBy.xpath(
-                                "//android.view.View[@content-desc='Active' or @content-desc='Inactive']"));
-                        return els.isEmpty() ? null : els.get(0);
-                    });
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        WebElement statusBtn = elementUtils.require("Status button", 10, d -> {
+            java.util.List<WebElement> els = d.findElements(io.appium.java_client.AppiumBy.androidUIAutomator("new UiSelector().className(\"android.view.View\").descriptionMatches(\"Active|Inactive\")"));
+            return els.isEmpty() ? null : els.get(0);
+        });
         context.set(ScenarioContext.CURRENT_STATUS, statusBtn.getAttribute("content-desc"));
         statusBtn.click();
     }
@@ -511,30 +704,18 @@ public class CommonFormSteps {
     public void statusConfirmationPopupShouldBeDisplayed() {
         // Flutter renders action buttons as android.view.View, not android.widget.Button.
         // Poll for 10 s so the popup has time to animate in after the status button click.
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean found;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
-                    .pollingEvery(java.time.Duration.ofMillis(400))
-                    .until(d -> {
-                        try {
-                            d.findElement(AppiumBy.androidUIAutomator(
-                                    "new UiSelector().description(\"Yes, Change\")"));
-                            return Boolean.TRUE;
-                        } catch (Exception e1) {
-                            try {
-                                d.findElement(AppiumBy.xpath(
-                                        "//*[@content-desc='Yes, Change' or @text='Yes, Change']"));
-                                return Boolean.TRUE;
-                            } catch (Exception e2) { return null; }
-                        }
-                    });
-            found = true;
-        } catch (Exception e) {
-            found = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        boolean found = elementUtils.waitUntil("Yes, Change", 10, ElementUtils.POLL_STD, d -> {
+            try {
+                d.findElement(AppiumBy.androidUIAutomator(
+                        "new UiSelector().description(\"Yes, Change\")"));
+                return Boolean.TRUE;
+            } catch (Exception e1) {
+                try {
+                    d.findElement(io.appium.java_client.AppiumBy.accessibilityId("Yes, Change"));
+                    return Boolean.TRUE;
+                } catch (Exception e2) { return null; }
+            }
+        }) != null;
         Assert.assertTrue(found, "Status confirmation popup not displayed");
     }
 
@@ -543,66 +724,44 @@ public class CommonFormSteps {
         // Poll up to 8 s. In View popup ALL status changes require "Yes, Change" confirmation.
         // The feature file for Active→Inactive in View popup has no "User confirms change" step,
         // so we auto-click "Yes, Change" whenever it appears during polling.
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean found;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(8))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> {
-                        // Auto-confirm if the Yes, Change dialog is waiting
-                        List<WebElement> yesChange = d.findElements(
-                                io.appium.java_client.AppiumBy.androidUIAutomator(
-                                        "new UiSelector().description(\"Yes, Change\")"));
-                        if (!yesChange.isEmpty()) {
-                            try { yesChange.get(0).click(); } catch (Exception ignored) {}
-                        }
-                        return !d.findElements(io.appium.java_client.AppiumBy.xpath(
-                                "//android.view.View[@content-desc='Inactive']")).isEmpty() ? Boolean.TRUE : null;
-                    });
-            found = true;
-        } catch (Exception e) {
-            found = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        boolean found = elementUtils.waitUntil("status Inactive", 8, d -> {
+            // Auto-confirm if the Yes, Change dialog is waiting
+            List<WebElement> yesChange = d.findElements(
+                    io.appium.java_client.AppiumBy.androidUIAutomator(
+                            "new UiSelector().description(\"Yes, Change\")"));
+            if (!yesChange.isEmpty()) {
+                try { yesChange.get(0).click(); } catch (Exception ignored) {}
+            }
+            return !d.findElements(utilities.Locators.classWithDescription("android.view.View", "Inactive")).isEmpty() ? Boolean.TRUE : null;
+        }) != null;
         Assert.assertTrue(found, "Status was not changed to Inactive");
     }
 
     @Then("status should be changed to Active")
     public void statusShouldBeChangedToActive() {
         // Same auto-confirm pattern — View popup requires Yes, Change for both directions.
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean found;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(8))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> yesChange = d.findElements(
-                                io.appium.java_client.AppiumBy.androidUIAutomator(
-                                        "new UiSelector().description(\"Yes, Change\")"));
-                        if (!yesChange.isEmpty()) {
-                            try { yesChange.get(0).click(); } catch (Exception ignored) {}
-                        }
-                        return !d.findElements(io.appium.java_client.AppiumBy.xpath(
-                                "//android.view.View[@content-desc='Active']")).isEmpty() ? Boolean.TRUE : null;
-                    });
-            found = true;
-        } catch (Exception e) {
-            found = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        boolean found = elementUtils.waitUntil("status Active", 8, d -> {
+            List<WebElement> yesChange = d.findElements(
+                    io.appium.java_client.AppiumBy.androidUIAutomator(
+                            "new UiSelector().description(\"Yes, Change\")"));
+            if (!yesChange.isEmpty()) {
+                try { yesChange.get(0).click(); } catch (Exception ignored) {}
+            }
+            return !d.findElements(utilities.Locators.classWithDescription("android.view.View", "Active")).isEmpty() ? Boolean.TRUE : null;
+        }) != null;
         Assert.assertTrue(found, "Status was not changed to Active");
     }
 
     @Then("status should remain unchanged")
     public void statusShouldRemainUnchanged() {
         String expectedStatus = context.getString(ScenarioContext.CURRENT_STATUS);
-        if (expectedStatus != null) {
-            boolean found = isPresent(
-                    "//android.view.View[@content-desc='" + expectedStatus + "']");
-            Assert.assertTrue(found, "Status changed when it should have remained: " + expectedStatus);
-        }
+        if (expectedStatus == null) return;
+        // Poll briefly: dismissing the confirmation re-renders the popup, so the status control is
+        // momentarily absent from the tree and an instant check reports "changed" when it did not.
+        // Returns as soon as the expected status is back; a genuine change still fails.
+        boolean found = new utilities.ElementUtils(driver).waitForPresence(
+                io.appium.java_client.AppiumBy.accessibilityId(expectedStatus), 5);
+        Assert.assertTrue(found, "Status changed when it should have remained: " + expectedStatus);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -619,13 +778,17 @@ public class CommonFormSteps {
             Assert.assertTrue(noChangesToast || backOnList,
                     "Expected 'No changes' message or list screen, but found neither");
         } else {
-            System.out.println("[INFO] Expecting system message: " + message);
+            Assert.assertTrue(waitForMessageOnScreen(message, 8),
+                    "Expected the app to show \"" + message + "\" but it never appeared. "
+                    + "On screen: " + whatIsOnScreen());
         }
     }
 
     @Then("system should display {string}")
     public void systemShouldDisplay(String message) {
-        System.out.println("[INFO] Expecting system display message: " + message);
+        Assert.assertTrue(waitForMessageOnScreen(message, 8),
+                "Expected the app to display \"" + message + "\" but it never "
+                + "appeared. On screen: " + whatIsOnScreen());
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -683,7 +846,7 @@ public class CommonFormSteps {
     @When("User clicks on {string} option")
     public void userClicksOnOption(String option) {
         WebElement btn = findByAccessibility(option);
-        waitHelper.waitForClickability(btn);
+        elementUtils.requireClickable(btn, 15);
         btn.click();
     }
 
@@ -706,12 +869,14 @@ public class CommonFormSteps {
 
     @Then("error message should be displayed")
     public void errorMessageShouldBeDisplayed() {
-        System.out.println("[INFO] Error message expected — network/session failure scenario");
+        Assert.assertTrue(waitForAnyErrorOnScreen(8),
+                "No error message appeared. On screen: " + whatIsOnScreen());
     }
 
     @Then("proper error message should be shown")
     public void properErrorMessageShouldBeShown() {
-        System.out.println("[INFO] Proper error message expected — backend/API failure scenario");
+        Assert.assertTrue(waitForAnyErrorOnScreen(8),
+                "No error message appeared. On screen: " + whatIsOnScreen());
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -724,19 +889,10 @@ public class CommonFormSteps {
      */
     @When("User clicks search close X button")
     public void userClicksSearchCloseXButton() {
-        // After navigating back from a detail screen (e.g. View Operator), Flutter's animation
-        // takes a moment before the search bar EditText reappears on the list screen.
-        // Poll briefly (max 3 s) so clickSearchCloseXIfOpen() finds the bar on the first attempt
-        // rather than bailing out immediately and forcing a redundant second pass in the
-        // "search field should be closed" step.
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(3))
-                    .pollingEvery(Duration.ofMillis(200))
-                    .until(d -> !d.findElements(AppiumBy.xpath("//android.widget.EditText")).isEmpty()
-                            ? Boolean.TRUE : null);
-        } catch (Exception ignored) { /* search bar genuinely absent — clickSearchCloseXIfOpen will skip */ }
-        finally { driver.manage().timeouts().implicitlyWait(Duration.ZERO); }
+        // After navigating back from a detail screen the search bar EditText reappears a moment
+        // late, so poll up to 3 s for it rather than reading the list the instant we arrive. When the
+        // search bar is genuinely absent, clickSearchCloseXIfOpen skips.
+        elementUtils.waitForPresence(org.openqa.selenium.By.className("android.widget.EditText"), 3, Duration.ofMillis(200));
         new utilities.SearchUtils(driver).clickSearchCloseXIfOpen();
         cachedSearchInput = null;
     }
@@ -746,11 +902,14 @@ public class CommonFormSteps {
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
         try {
             java.util.List<org.openqa.selenium.WebElement> sheet = driver.findElements(
-                    AppiumBy.xpath("//android.view.View[@content-desc='Action Menus']"));
+                    io.appium.java_client.AppiumBy.accessibilityId("Action Menus"));
             if (!sheet.isEmpty()) {
-                ((AndroidDriver) driver).pressKey(
-                        new io.appium.java_client.android.nativekey.KeyEvent(
-                                io.appium.java_client.android.nativekey.AndroidKey.BACK));
+                // Dismiss by tapping the scrim OUTSIDE the sheet — system back is banned
+                org.openqa.selenium.Dimension size = driver.manage().window().getSize();
+                java.util.Map<String, Object> args = new java.util.HashMap<>();
+                args.put("x", size.getWidth() / 2);
+                args.put("y", (int) (size.getHeight() * 0.16)   /* below notification-banner + unit-selector band */);
+                driver.executeScript("mobile: clickGesture", args);
             }
         } catch (Exception ignored) { // NOSONAR
         } finally {
@@ -758,21 +917,100 @@ public class CommonFormSteps {
         }
     }
 
-    /** Verifies the search field is closed. Retries the X-button close if the bar is still open. */
+    /** PURE assertion — verifies the X-button action actually closed the search field. It does NOT
+     *  retry the close (that would mask a failing X button); the close happens in the When step. */
     @Then("search field should be closed")
     public void searchFieldShouldBeClosed() {
-        utilities.SearchUtils searchUtils = new utilities.SearchUtils(driver);
-        searchUtils.ensureSearchClosed();
-        Assert.assertFalse(searchUtils.isSearchOpen(),
-                "Search field is still open after clicking X button");
+        Assert.assertFalse(new utilities.SearchUtils(driver).isSearchOpen(),
+                "Search field is still open after clicking the X button");
     }
 
     /** Verifies the module list is in normal state: FAB, Filter, or Search button visible. */
     @Then("module list should be in normal state")
     public void moduleListShouldBeInNormalState() {
-        boolean normalState = new utilities.SearchUtils(driver).verifyModuleListNormalState();
+        utilities.SearchUtils search = new utilities.SearchUtils(driver);
+        boolean normalState = search.verifyModuleListNormalState();
         Assert.assertTrue(normalState,
-                "Module list not in normal state — FAB/Filter/Search button not visible");
+                "Module list not in normal state — no FAB/Filter/Sort/Search control appeared."
+                        + " searchOpen=" + search.isSearchOpen()
+                        + " keyboardUp=" + isKeyboardUp()
+                        + " bottomBarIds=" + countOf("new UiSelector().resourceIdMatches(\"bottomBarConf_.*\")")
+                        + " confIds=" + countOf("new UiSelector().resourceIdMatches(\".*Conf_.*Btn\")")
+                        + ". On screen: " + whatIsOnScreen());
+    }
+
+    /**
+     * The labelled controls currently rendered, for failure messages. "Not in normal state" on its
+     * own cannot distinguish a lingering popup from a list that simply had not finished painting.
+     */
+    private boolean isKeyboardUp() {
+        try { return driver.isKeyboardShown(); } catch (Exception unknown) { return false; }
+    }
+
+    private int countOf(String uiSelector) {
+        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        try { return driver.findElements(AppiumBy.androidUIAutomator(uiSelector)).size(); }
+        catch (Exception gone) { return -1; }
+    }
+
+    /** True once a node on screen carries the expected message in its text or content-desc. */
+    private boolean waitForMessageOnScreen(String message, int timeoutSecs) {
+        return waitForScreenText(message.toLowerCase(), timeoutSecs);
+    }
+
+    /**
+     * True once ANY error-shaped message is on screen.
+     * The scenarios that use this never name the text, so it matches the wordings the app uses for
+     * failures — deliberately a fixed list of indicators, never "anything at all".
+     */
+    private boolean waitForAnyErrorOnScreen(int timeoutSecs) {
+        for (String indicator : new String[]{"error", "failed", "failure", "invalid",
+                "required", "not found", "denied", "unable", "try again",
+                "something went wrong", "no internet", "network", "timed out", "timeout"}) {
+            if (waitForScreenText(indicator, 0)) return true;
+        }
+        return waitForScreenText("error", timeoutSecs);
+    }
+
+    /** Polls every labelled node for a lowercase fragment until the budget runs out. */
+    private boolean waitForScreenText(String lowercaseNeedle, int timeoutSecs) {
+        return elementUtils.waitUntilTrue("screen text " + lowercaseNeedle, timeoutSecs, Duration.ZERO, () -> {
+            try {
+                for (WebElement e : driver.findElements(AppiumBy.androidUIAutomator(
+                        "new UiSelector().descriptionMatches(\".+\")"))) {
+                    try {
+                        String desc = e.getAttribute("content-desc");
+                        if (desc != null && desc.toLowerCase().contains(lowercaseNeedle)) return true;
+                    } catch (Exception stale) { /* node went away mid-scan */ }
+                }
+                for (WebElement e : driver.findElements(AppiumBy.androidUIAutomator(
+                        "new UiSelector().textMatches(\".+\")"))) {
+                    try {
+                        String text = e.getText();
+                        if (text != null && text.toLowerCase().contains(lowercaseNeedle)) return true;
+                    } catch (Exception stale) { /* node went away mid-scan */ }
+                }
+            } catch (Exception screenGone) { /* treat as not found and retry */ }
+            return false;
+        });
+    }
+
+    private String whatIsOnScreen() {
+        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        try {
+            for (WebElement e : driver.findElements(AppiumBy.androidUIAutomator(
+                    "new UiSelector().descriptionMatches(\".+\")"))) {
+                try {
+                    String desc = e.getAttribute("content-desc");
+                    if (desc == null || desc.isBlank()) continue;
+                    if (desc.matches(".*(Wifi|Battery|Phone|notification|[0-9]{1,2}:[0-9]{2}).*")) continue;
+                    seen.add(desc.replace(System.lineSeparator(), "/").trim());
+                    if (seen.size() >= 12) break;
+                } catch (Exception stale) { /* skip */ }
+            }
+        } catch (Exception screenGone) { /* report what was collected */ }
+        return seen.isEmpty() ? "<nothing labelled>" : String.join(" | ", seen);
     }
 
     /** Closes the search bar via X button then verifies the list is in normal state. */
@@ -795,7 +1033,6 @@ public class CommonFormSteps {
      */
     @And("User dismisses the toast message")
     public void userDismissesToastMessage() {
-        // Toast was just verified by the previous step — swipe immediately without a second find().
         // Flutter alert banners appear at the top of the screen; swipe right-to-left to dismiss.
         org.openqa.selenium.Dimension screen = driver.manage().window().getSize();
         int startX = (int)(screen.width * 0.90);

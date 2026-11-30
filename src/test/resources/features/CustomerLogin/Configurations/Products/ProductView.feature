@@ -1,6 +1,15 @@
-Feature: View Product Details from Product List
+# Notes for this feature (app facts, defects, history): docs/feature-notes/ProductView.md
+@regression @view
+Feature: View Product Details from Products List
 
   Background:
+    Given User is on the "Products" list screen
+
+
+  # ---------- Open - search, tap the record, every field is shown ----------
+
+  @navigation @p1 @sanity @e2e
+  Scenario: Search and open View Product popup and verify every field
     When User clicks on profile icon
     Then verify that the "Account Preferences" screen is displayed
     When User clicks on "Configurations" section
@@ -8,182 +17,150 @@ Feature: View Product Details from Product List
     When User clicks on "Products" feature
     Then verify user navigates to "Products" list screen
     And User has already created a Product
-
-  # =========================================================
-  # 🔍 SEARCH + VIEW FLOW
-  # =========================================================
-
-  Scenario: Search and open Product View popup
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Product Name
     And User waits for search results to load
-    Then system should display matching product results
-    And User verifies product appears in list
-    When User clicks on the product record
+    Then system should display matching Product results
+    And User verifies Product appears in list
+    When User clicks on the Product record
     Then "View Product" popup should be displayed
+    And Product Name field should be visible
+    And Product Code field should be visible
+    And Product Group dropdown should be visible
+    And Description field should be visible
+    And Product UOM dropdown should be visible
+    And Conversion Value field should be visible
+    And Latest Conversion Value field should be pre-filled and read-only
+    And Conversion UOM dropdown should be visible
+    When User clicks Close "X" button
+    Then "View Product" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Product should be navigate into "Products" list
 
-    # ✅ Mandatory fields (always present)
-    And Product ID should be visible
-    And Product Name should be visible
-    And Product UOM should be visible
-    And Conversion Value should be visible
-    And Conversion UOM should be visible
 
-    # ⚠️ Optional fields (conditional validation)
-    And Product Code should be displayed if exists
-    And Product Group should be displayed if exists
-    And Description should be displayed if exists
-    And Raw Materials should be displayed if added
-    And Machine Subscription should be displayed if added
-    And Uploaded PDF should be displayed if available
+  # ---------- Read-only - nothing on this screen can be changed ----------
 
-    And Close "X" button should be visible
-    And all fields should be displayed in read-only mode
+  @regression @navigation @p1 @sanity
+  Scenario: Nothing in View Product can be changed
+    And User has already created a Product
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Product Name
+    And User waits for search results to load
+    Then system should display matching Product results
+    And User verifies Product appears in list
+    When User clicks on the Product record
+    Then "View Product" popup should be displayed
+    And Product Name field should not be editable
+    And Product Code field should not be editable
+    And Description field should not be editable
+    And Conversion Value field should not be editable
+    And Latest Conversion Value field should be pre-filled and read-only
+    And Product Group field should not be editable
+    And Product UOM field should not be editable
+    And Conversion UOM field should not be editable
+    And Save button should not be visible
+    And Submit button should not be visible
+    And Product image edit pencil should not be visible
+    When User clicks Close "X" button
+    Then no Confirmation Alert should appear
+    And "View Product" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Product should be navigate into "Products" list
 
-  # =========================================================
-  # 👁️ POSITIVE SCENARIOS
-  # =========================================================
 
-  Scenario: Verify Product view data accuracy
-    When User opens Product View popup for newly created product
-    Then system should display all product details correctly
-    And mandatory fields should always have values
-    And optional fields should be displayed only when data exists
+  # ---------- Data accuracy - the values belong to this Product ----------
 
-  Scenario: Verify popup close functionality
-    When User opens Product View popup
-    And User clicks on "X" button
-    Then popup should be closed
-    And User should return to Products list screen
+  @regression @navigation @p1 @sanity
+  Scenario: Displayed values match the Product that was created
+    And User has already created a Product with all fields filled
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Product Name
+    And User waits for search results to load
+    Then system should display matching Product results
+    And User verifies Product appears in list
+    When User clicks on the Product record
+    Then "View Product" popup should be displayed
+    And Product Name shown should match the created Product Name
+    And Product Code shown should match the created Product Code
+    And Product Group shown should match the selected Product Group
+    And Description shown should match the created Description
+    And Product UOM shown should match the selected Product UOM
+    And Conversion Value shown should match the created Conversion Value
+    And Conversion UOM shown should match the selected Conversion UOM
+    When User scrolls View Product popup to the bottom
+    Then subscribed Raw Material should be listed in View Product popup
+    And subscribed Machine should be listed in View Product popup
+    When User clicks Close "X" button
+    Then "View Product" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Product should be navigate into "Products" list
 
-  Scenario: Verify Raw Materials display
-    When Product has raw materials mapped
-    And User opens Product View popup
-    Then all mapped raw materials should be displayed correctly
 
-  Scenario: Verify Machine Subscription display
-    When Product has machine subscriptions mapped
-    And User opens Product View popup
-    Then all mapped machines should be displayed correctly
+  # ---------- Sections - listed, but with no way to add or remove ----------
 
-  Scenario: Verify uploaded PDF display
-    When Product has uploaded PDF
-    And User opens Product View popup
-    Then uploaded PDF should be visible and accessible
+  @regression @navigation @p1 @sanity
+  Scenario: Subscribed sections are listed without add or delete controls
+    And User has already created a Product with a Raw Material
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Product Name
+    And User waits for search results to load
+    Then system should display matching Product results
+    And User verifies Product appears in list
+    When User clicks on the Product record
+    Then "View Product" popup should be displayed
+    When User scrolls View Product popup to the bottom
+    Then Raw Materials section should be visible
+    And Machine Subscription section should be visible
+    And Upload PDF section should be visible
+    And Raw Materials rows should be listed in View Product popup
+    And Raw Materials section should have no "+" button
+    And Machine Subscription section should have no "+" button
+    And no section row should have a delete icon
+    And Duplicate button should be visible
+    When User clicks Close "X" button
+    Then "View Product" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Product should be navigate into "Products" list
 
-  # =========================================================
-  # ❌ NEGATIVE SCENARIOS
-  # =========================================================
 
-  Scenario: Verify fields are not editable
-    When User opens Product View popup
-    And User tries to edit Product Name
-    Then Product Name field should not be editable
+  # ---------- Duplicate - the only action the screen offers ----------
 
-  Scenario: Verify no action buttons in view popup
-    When User opens Product View popup
-    Then Save button should not be visible
-    And Edit option should not be visible
-
-  Scenario: View deleted Product
-    When Product is deleted from backend
-    And User searches same product
-    Then system should display "Product not found"
-
-  Scenario: Unauthorized access to Product view
-    When User without permission tries to view Product
-    Then system should show "Access Denied"
-
-  Scenario: Attempt modification via keyboard
-    When User opens Product View popup
-    And User tries to modify field values using keyboard input
-    Then field values should remain unchanged
-
-  # =========================================================
-  # ⚠️ EDGE CASE SCENARIOS
-  # =========================================================
-
-  Scenario: Large data handling in view popup
-    When Product contains large description or large lists
-    And User opens Product View popup
-    Then User should be able to scroll popup content properly
-
-  Scenario: Rapid click on product record
-    When User clicks multiple times quickly on product record
-    Then only one View Product popup should open
-
-  Scenario: Network failure during view
-    When User clicks product record without internet connection
-    Then system should display network error message
-
-  Scenario: Session timeout during view
-    When session expires while opening Product View popup
-    Then User should be redirected to login screen
-
-  Scenario: Reopen view popup multiple times
-    When User opens and closes Product View popup multiple times
-    Then Product details should load correctly each time
-
-  # =========================================================
-  # 📱 UI VALIDATION SCENARIOS
-  # =========================================================
-
-  Scenario: Verify View Product popup UI
-    When User opens Product View popup
-    Then all fields should be properly aligned
-    And labels should be clearly visible
-    And values should be readable
-    And "X" button should be positioned correctly
-
-  Scenario: Verify read-only UI behavior
-    When User opens Product View popup
-    Then all fields should appear disabled or read-only
-    And no editable input cursor should be visible
-
-  Scenario: Verify scroll functionality
-    When User opens Product View popup
-    Then User should be able to scroll entire popup content
-
-  Scenario: Verify UI consistency with Edit popup
-    When User opens Product View popup
-    Then View popup layout should match Edit Product popup structure
-    And all fields should be disabled
-
-  Scenario: Verify popup overlay behavior
-    When User opens Product View popup
-    Then background screen should not be interactive until popup is closed
-
-  # =========================================================
-  # 🔁 SEARCH VARIATION COVERAGE
-  # =========================================================
-
-  Scenario Outline: Validate product search behavior
-    When User enters "<searchInput>" in search field
-    Then system should return "<expectedResult>"
-
-    Examples:
-      | searchInput        | expectedResult   |
-      | exact name         | product found    |
-      | partial name       | relevant results |
-      | uppercase          | product found    |
-      | invalid name       | no results       |
-      | special chars      | safe handling    |
-
-  # =========================================================
-  # 🔍 READ-ONLY FIELD VALIDATION
-  # =========================================================
-
-  Scenario Outline: Validate read-only behavior of Product fields
-    When User opens Product View popup
-    Then "<fieldName>" should be displayed in read-only mode
-
-    Examples:
-      | fieldName         |
-      | Product Name      |
-      | Product Code      |
-      | Product UOM       |
-      | Conversion Value  |
-      | Conversion UOM    |
-      | Description       |
+  @regression @navigation @p1
+  Scenario: Duplicate opens the Add New Product popup prefilled
+    And User has already created a Product
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Product Name
+    And User waits for search results to load
+    Then system should display matching Product results
+    And User verifies Product appears in list
+    When User clicks on the Product record
+    Then "View Product" popup should be displayed
+    When User clicks Duplicate button in View Product popup
+    Then "Add New Product" popup should be displayed
+    And Product Name field should be pre-filled from the duplicated Product
+    When User clears Product Name field
+    And User enters valid Product Name
+    And User clicks Submit button
+    Then Product should be created successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Product should be navigate into "Products" list

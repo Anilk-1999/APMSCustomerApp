@@ -21,6 +21,7 @@
             <testng.version>7.10.2</testng.version>
             <appium.version>9.2.2</appium.version>
             <cucumber.version>7.16.1</cucumber.version>
+            <allure.version>2.35.5</allure.version>
         </properties>
 
         <dependencies>
@@ -57,6 +58,14 @@
             <dependency>
                 <groupId>io.cucumber</groupId>
                 <artifactId>cucumber-junit</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <!-- Cucumber TestNG: runs the suites/*.xml files (smoke, sanity, e2e), one <test> per module -->
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-testng</artifactId>
                 <version>${cucumber.version}</version>
                 <scope>test</scope>
             </dependency>
@@ -123,6 +132,14 @@
         <version>2.15.1</version>
     </dependency>
 
+    <!-- Allure: every runner writes target/allure-results (switched on once in cucumber.properties) -->
+    <dependency>
+        <groupId>io.qameta.allure</groupId>
+        <artifactId>allure-cucumber7-jvm</artifactId>
+        <version>${allure.version}</version>
+        <scope>test</scope>
+    </dependency>
+
         </dependencies>
 
         <build>
@@ -164,4 +181,46 @@
 
             </plugins>
         </build>
+
+        <profiles>
+            <!-- Suites (26 Nov 2026): mvn test -Dsuite=smoke | sanity | e2e runs suites/<suite>.xml with TestNG - every
+                 module in one file, one after another on ONE app session (-DsuiteSession=true, see hooks.AppHooks).
+                 Module runs are unchanged: mvn test -Dtest=<Runner> still uses the JUnit runners. -->
+            <profile>
+                <id>suite</id>
+                <activation>
+                    <property>
+                        <name>suite</name>
+                    </property>
+                </activation>
+                <build>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-surefire-plugin</artifactId>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.apache.maven.surefire</groupId>
+                                    <artifactId>surefire-testng</artifactId>
+                                    <version>3.2.5</version>
+                                </dependency>
+                            </dependencies>
+                            <configuration>
+                                <suiteXmlFiles>
+                                    <suiteXmlFile>suites/${suite}.xml</suiteXmlFile>
+                                </suiteXmlFiles>
+                                <!-- Nothing for the JUnit provider: the suite XML names the TestNG class itself -->
+                                <includes combine.self="override">
+                                    <include>**/suites/ModuleSuite.java</include>
+                                </includes>
+                                <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                                <systemPropertyVariables>
+                                    <suiteSession>true</suiteSession>
+                                </systemPropertyVariables>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </build>
+            </profile>
+        </profiles>
     </project>

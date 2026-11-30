@@ -15,6 +15,7 @@ import io.cucumber.junit.CucumberOptions;
     },
     glue = {"StepDefinitions.common", "StepDefinitions.configurations.login", "StepDefinitions.configurations.productsetuptypes", "hooks"},
     plugin = {
+        "rerun:target/rerun.txt",
         "pretty",
         "html:target/cucumber-reports/product-setup-type-all-flows.html",
         "json:target/cucumber-reports/product-setup-type-all-flows.json",

@@ -38,7 +38,8 @@ public class TestRandomDataGenerator {
     }
 
     public static String randomRole() {
-        String[] roles = {"Admin", "Manager", "Super Admin", "Supervisor"};
+        // 1.0.25 has no "Supervisor" role; the current steps read the roles off the app instead.
+        String[] roles = {"Admin", "Manager", "Super Admin"};
         return roles[random.nextInt(roles.length)];
     }
 

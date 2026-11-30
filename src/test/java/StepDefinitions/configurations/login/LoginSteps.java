@@ -1,13 +1,16 @@
 package StepDefinitions.configurations.login;
 
+import utilities.Locators;
+
 import org.testng.Assert;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import pageObject.configurations.LoginPage;
+import pageObject.configurations.login.LoginPage;
 import hooks.AppHooks;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
+import utilities.ElementUtils;
 import java.time.Duration;
 
 public class LoginSteps {
@@ -26,6 +29,10 @@ public class LoginSteps {
      */
     private boolean checkAlreadyLoggedIn() {
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        // Reopening the app without a manual logout raises the re-auth gate over a still-valid
+        // session. Clear it first, otherwise every check below sees the lock screen instead of
+        // the app and the whole feature cascades.
+        new utilities.AuthGate(driver).clearIfShowing(60);
         try {
             boolean loggedIn = false;
             try {
@@ -37,13 +44,17 @@ public class LoginSteps {
             if (!loggedIn) {
                 try {
                     // Any list screen (Search icon visible) → already logged in
-                    driver.findElement(AppiumBy.accessibilityId("Search"));
+                    driver.findElement(Locators.BOTTOM_BAR_SEARCH);
                     loggedIn = true;
                 } catch (Exception ignored) { /* not on list screen */ }
             }
             return loggedIn;
         } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+            // Back to the framework baseline (zero) — a non-zero implicit wait here made every
+            // later findElements() that isn't bracketed by ElementUtils block for the full
+            // timeout, and left ElementUtils' cached state stale.
+            driver.manage().timeouts().implicitlyWait(ElementUtils.FRAMEWORK_WAIT);
+            ElementUtils.forgetImplicitWaitState();
         }
     }
 
@@ -65,7 +76,7 @@ public class LoginSteps {
             return;
         }
         Assert.assertTrue(loginPage.isLoginScreenVisible(), "Login screen should be visible");
-        loginPage.clearLoginFields();
+        loginPage.prepareLoginForm();
     }
 
     @Given("Verify the {string} screen is displayed")
@@ -120,13 +131,15 @@ public class LoginSteps {
     @When("the user double taps on the APMS AI footer if needed")
     public void the_user_double_taps_on_the_apms_ai_footer_if_needed() {
         if (alreadyLoggedIn) return;
-        loginPage.switchToTestEnvIfNeeded();
+        loginPage.switchToRunEnvironmentIfNeeded();
     }
 
     @When("the user enters email {string}")
     public void the_user_enters_email(String email) {
         if (alreadyLoggedIn) return;
-        loginPage.enterEmail(email);
+        // A second device signs in with its own account (-DloginEmail=...), as AppHooks' re-login does.
+        String override = System.getProperty("loginEmail");
+        loginPage.enterEmail(override != null && !override.isBlank() ? override.trim() : email);
     }
 
     @When("the user enters password {string}")

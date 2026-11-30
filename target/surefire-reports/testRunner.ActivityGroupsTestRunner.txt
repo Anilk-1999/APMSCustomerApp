@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: testRunner.ActivityGroupsTestRunner
--------------------------------------------------------------------------------
-Tests run: 69, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 938.6 s -- in testRunner.ActivityGroupsTestRunner

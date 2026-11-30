@@ -1,0 +1,28 @@
+# Allure writes hundreds of files (screenshots included) per run and they are rebuilt every run.
+target/allure-results/
+target/allure-report/
+# Allure's single-file report (rebuilt every run by run-tests.ps1) and the Allure command line it downloads.
+reports/allure-report/
+tools/allure-*/
+reports/allure-history/
+# The APMS QA page, its run history and the last ten pages (rebuilt by run-tests.ps1 after every run).
+reports/apms-report/
+# Build output: Maven makes it on every run. Kept out of git so a pull never collides with a local run, and no stale
+# compiled class (a step that was moved or deleted) is ever loaded next to the real one.
+target/
+# Reports are rebuilt by every run (Extent HTML and PDF, their screenshots). Only the project's own reports/ folder:
+# a bare "reports/" also hid the Insights > Report code (pageObject/insights/reports, the Reports feature folder).
+/reports/
+# Maven fetched by scripts/run-setup.ps1 on a computer without one.
+tools/apache-maven-*/
+# Local scratch: a javac classpath, run logs.
+cp.txt
+*.log
+# TestNG's default output folder, and scratch lists from early debugging.
+test-output/
+failed-names.txt
+failed-ps.txt
+failed-sel.txt
+update_steps_block.txt
+# The HMI engineer's mobile number (HmiSetup.feature): kept on this computer only.
+hmi-setup.local.properties

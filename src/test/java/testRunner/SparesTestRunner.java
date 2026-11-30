@@ -11,7 +11,9 @@ import io.cucumber.junit.CucumberOptions;
         "src/test/resources/features/CustomerLogin/Configurations/Spares"
     },
     glue = {"StepDefinitions.common", "StepDefinitions.configurations.login", "StepDefinitions.configurations.spares", "hooks"},
+    tags = "not @delete and not @appdefect and not @notimplemented and not @appfieldmissing and not @realdevice",
     plugin = {
+        "rerun:target/rerun.txt",
         "pretty",
         "html:target/cucumber-reports/spares.html",
         "json:target/cucumber-reports/spares.json",

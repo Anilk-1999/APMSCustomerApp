@@ -1,4 +1,4 @@
-@regression @smoke @delete @p1
+@regression @delete
 Feature: Delete Operator via Swipe Action
 
   Background:
@@ -7,11 +7,9 @@ Feature: Delete Operator via Swipe Action
     When User clicks on "Operators" feature
 
 
-  # =========================================================
-  # NAVIGATION & SWIPE — REVEAL DELETE OPTION
-  # =========================================================
+  # ---------- Navigation - swipe to reveal Delete ----------
 
-  @smoke @p1
+  @navigation @p1
   Scenario: Search newly created Operator and verify in list
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -26,7 +24,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @smoke @p1
+  @navigation @p1
   Scenario: Swipe Operator record right-to-left reveals Edit, Delete and Duplicate options
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -45,11 +43,9 @@ Feature: Delete Operator via Swipe Action
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # DELETE CONFIRMATION POPUP — UI VALIDATION
-  # =========================================================
+  # ---------- UI validation - Delete Confirmation popup ----------
 
-  @smoke @regression @p1
+  @regression @positive @p1
   Scenario: Delete Confirmation popup appears after clicking Delete option
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -73,11 +69,9 @@ Feature: Delete Operator via Swipe Action
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # POSITIVE SCENARIOS — CONFIRM DELETE
-  # =========================================================
+  # ---------- Positive - confirm delete ----------
 
-  @smoke @regression @p1
+  @regression @positive @p1
   Scenario: Delete Operator successfully via Delete Confirmation popup
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -98,7 +92,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p1
+  @regression @positive @p1
   Scenario: Deleted Operator no longer appears in search results
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -124,7 +118,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Operator list updates immediately after deletion
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -145,7 +139,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify deletion persistence — Operator absent after re-search
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -172,11 +166,9 @@ Feature: Delete Operator via Swipe Action
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # NEGATIVE SCENARIOS — CANCEL DELETE
-  # =========================================================
+  # ---------- Negative - cancel delete ----------
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Close Delete Confirmation popup with X button cancels deletion
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -197,7 +189,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Operator still visible in list after cancelling deletion
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -219,11 +211,9 @@ Feature: Delete Operator via Swipe Action
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
+  # ---------- Edge cases ----------
 
-  @sanity @p3
+  @edge @p3
   Scenario: Partial swipe should not reveal Delete option
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -239,7 +229,7 @@ Feature: Delete Operator via Swipe Action
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid swipe and Delete does not crash the app
     And User has already created an Operator for delete
     When User clicks on search icon
@@ -259,11 +249,9 @@ Feature: Delete Operator via Swipe Action
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Delete Confirmation popup elements are correctly laid out
     And User has already created an Operator for delete
     When User clicks on search icon

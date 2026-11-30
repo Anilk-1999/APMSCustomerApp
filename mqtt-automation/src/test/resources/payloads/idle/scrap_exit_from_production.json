@@ -1,0 +1,93 @@
+{
+  "terminalTime": "2026-11-03 11:52:36.715614",
+  "seq": 2175,
+  "token": "<license.token, set at publish>",
+  "mc_name": "Quick QA APMS Production Machine",
+  "mc_status": 5,
+  "operator_id": 9,
+  "team_id": "01a1445c-75ce-78f6-8090-d726cdf793d2",
+  "team_members": [
+    {
+      "op_id": 9,
+      "is_team_lead": 1,
+      "sessions": [
+        {
+          "login_time": "2026-11-03 11:19:58.867",
+          "logout_time": "2026-11-03 11:50:13.472"
+        },
+        {
+          "login_time": "2026-11-03 11:52:27.375",
+          "logout_time": null
+        }
+      ]
+    }
+  ],
+  "team_attendance_uuid": "7983b572-0b82-4f57-b2f4-4ec8db341b6e",
+  "team_attendance_updated_uuid": "72edc93c-ad5d-40cd-b5d9-026cc7ee214e",
+  "device_shift_id": 20,
+  "shift_start_time": "2026-11-03 11:31:00.000000",
+  "shift_end_time": "2026-11-03 19:59:59.000000",
+  "op_device_ses_id": "2bd41b56262e4b4d",
+  "bypass_reason": 0,
+  "is_stop_reason_scrap": 1,
+  "product_id": 0,
+  "ms_request_id": 0,
+  "prod_set_type_id": 0,
+  "prod_set_timer": 0,
+  "mc_out_timer": 0,
+  "js_req_id": 0,
+  "production": {
+    "mc_reason": 0,
+    "ack_reason": 0,
+    "alarm_timeout": 0,
+    "js_req_id": 0,
+    "part_end_qty": 0,
+    "reject_end_qty": 0,
+    "stop_mchealth_id": 0,
+    "ps_conv_value": "0"
+  },
+  "approver_id": 0,
+  "ps_approval_device_uid": "",
+  "approval_device_uid": "",
+  "pa_changeover": 0,
+  "pa_remainder": 0,
+  "is_new_pa": 0,
+  "is_reminder": 0,
+  "ps_hold_reason_id": 0,
+  "exit_reason": 0,
+  "logoff_reason": 0,
+  "is_setup_image_enabled": 0,
+  "is_pa_image_enabled": 1,
+  "rm_device_uuid": "",
+  "rm": [],
+  "rm_loading_required": 0,
+  "scrap_device_uuid": "NEW_UID",
+  "scrap": [
+    {
+      "scrapId": "8",
+      "scrapQty": "77",
+      "isManualScrap": "0"
+    }
+  ],
+  "health": [],
+  "scrap_gs_cp_event_id": "5233eb9e-c7cc-11f1-88b3-ae4e172dd92d",
+  "scrap_event_code": "exit_from_production",
+  "scrap_jpc_is_evidence_required": 0,
+  "prl_device_uid": "",
+  "network": {
+    "network_type": 2,
+    "network_name": "Wifi",
+    "signal_strength": 100,
+    "ssid": "APMS-Netgear",
+    "operator_name": "",
+    "interface": "wlan0",
+    "ip_address": "192.168.1.38",
+    "mac_address": "2C:C6:82:2D:41:D8",
+    "is_online": 1,
+    "link_up": 1,
+    "network_issue": "",
+    "sim_present": 0,
+    "sim_state": "",
+    "sim_signal_strength": 0
+  }
+}

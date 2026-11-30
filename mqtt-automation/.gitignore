@@ -1,0 +1,4 @@
+target/
+src/test/resources/config/secrets.properties
+src/test/resources/config/secrets-*.properties
+*.log

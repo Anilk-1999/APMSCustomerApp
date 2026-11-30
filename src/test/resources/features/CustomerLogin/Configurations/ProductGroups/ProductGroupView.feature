@@ -1,286 +1,115 @@
-@regression @view @p2
-Feature: View Product Group Details from Product Groups List
+# Notes for this feature (app facts, defects, history): docs/feature-notes/ProductGroupView.md
+@regression @view @productgroup
+Feature: View Product Group via Configuration Module
+
+  Each scenario opens the Product Group this run created and shares. View counts as correct only when it shows the
+  row's ID and the saved Name, Code and Description, the same values Edit loads for the record, and offers no way
+  to change them.
 
   Background:
     When User clicks on profile icon
     When User clicks on "Configurations" section
     When User clicks on "Product Groups" feature
+    And User has already created a Product Group
 
+  # ---------- Navigation ----------
 
-  # =========================================================
-  # SEARCH + VIEW FLOW
-  # =========================================================
-
-  @smoke @p1
+  @navigation @p1 @sanity
   Scenario: Search and open View Product Group popup
-    When User clicks on profile icon
-    Then verify that the "Account Preferences" screen is displayed
-    When User clicks on "Configurations" section
-    Then verify the "Product" section is displayed
-    When User clicks on "Product Groups" feature
-    Then verify user navigates to "Product Groups" list screen
-    And User has already created a Product Group
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Product Group Name
     And User waits for search results to load
-    Then system should display matching product group results
-    And User verifies product group appears in list
-
-    When User clicks on the product group record
+    Then system should display matching Product Groups
+    And User verifies Product Group appears in list
+    When User clicks on the Product Group record
     Then "View Product Group" popup should be displayed
-
-    And Product Group ID should be visible
-    And Product Group Name should be visible
-    And Product Group Code should be visible
-    And Description should be visible
-    And Close "X" button should be visible
-    And all fields should be displayed in read-only mode
-    When User clicks Close "X" button
+    And Product Group ID in the popup should match the Product Group row
+    And the Product Group popup should show the saved Name, Code and Description
+    And Product Group popup should offer no Status control
+    And Close "X" button should be visible in Product Group popup
+    When User clicks Close "X" button in Product Group popup
+    Then Product Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Product Groups list screen
+    And User should return to Product Group list screen
 
+  # ---------- Positive ----------
 
-  # =========================================================
-  # READ-ONLY VALIDATION
-  # =========================================================
-
-  @regression @p1
-  Scenario: Verify fields are non-editable in View Product Group popup
-    And User has already created a Product Group
+  @regression @positive @p1 @sanity @e2e
+  Scenario: View shows the same values as Edit
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Product Group Name
     And User waits for search results to load
-    Then system should display matching product group results
-    And User verifies product group appears in list
-    When User clicks on the product group record
+    Then system should display matching Product Groups
+    And User verifies Product Group appears in list
+    When User swipes Product Group record from right to left
+    And User clicks Edit on the swiped Product Group record
+    Then "Edit Product Group" popup should be displayed
+    When User notes the values in the Product Group popup
+    And User clicks Close "X" button in Product Group popup
+    Then Product Group popup should be closed
+    When User clicks on the Product Group record
     Then "View Product Group" popup should be displayed
-    Then Product Group Name field should not be editable
-    And Product Group Code should not be editable
-    And Description should not be editable
-    And no editable input cursor should be visible
-    When User clicks Close "X" button
+    And the Product Group popup should show the noted values
+    When User clicks Close "X" button in Product Group popup
+    Then Product Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Product Groups list screen
+    And User should return to Product Group list screen
 
-  @regression @p1
-  Scenario: Verify no Save or Edit buttons in View Product Group popup
-    And User has already created a Product Group
+  # ---------- Negative ----------
+
+  @regression @negative @p1
+  Scenario: The View Product Group popup offers no way to change the record
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Product Group Name
     And User waits for search results to load
-    Then system should display matching product group results
-    And User verifies product group appears in list
-    When User clicks on the product group record
+    Then system should display matching Product Groups
+    And User verifies Product Group appears in list
+    When User clicks on the Product Group record
     Then "View Product Group" popup should be displayed
-    Then Save button should not be visible
-    And Edit button should not be visible
-    When User clicks Close "X" button
+    And Product Group Name field should be read-only
+    And Product Group Code field should be read-only
+    And Description field should be read-only
+    And no Save or Submit button should be in the Product Group popup
+    When User taps on Product Group Name field in View popup
+    Then keyboard should NOT be displayed for Product Group
+    And the Product Group popup should show the saved Name, Code and Description
+    When User clicks Close "X" button in Product Group popup
+    Then Product Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Product Groups list screen
+    And User should return to Product Group list screen
 
+  # ---------- Edge cases ----------
 
-  # =========================================================
-  # POSITIVE SCENARIOS
-  # =========================================================
-
-  @regression @p1
-  Scenario: Verify Product Group view data accuracy
-    And User has already created a Product Group
+  @edge @p3
+  Scenario: Rapid taps on a Product Group record open only one View popup
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Product Group Name
     And User waits for search results to load
-    Then system should display matching product group results
-    And User verifies product group appears in list
-    When User clicks on the product group record
-    Then "View Product Group" popup should be displayed
-    Then system should display the following fields:
-      | Field              |
-      | Product Group ID   |
-      | Product Group Name |
-      | Product Group Code |
-      | Description        |
-    And all displayed values should match saved Product Group data
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p2
-  Scenario: Verify Product Group Code display in View popup
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then Product Group Code should be displayed correctly
-    And Product Group Code should not be editable
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p2
-  Scenario: Verify Product Group Name display in View popup
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then Product Group Name should be displayed correctly
-    And Product Group Name should not be editable
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p2
-  Scenario: Verify Description display in View popup
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then Description should be displayed correctly
-    And Description should not be editable
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p2
-  Scenario: Verify popup close functionality
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    And User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-
-  # =========================================================
-  # NEGATIVE SCENARIOS
-  # =========================================================
-
-  @negative @regression @p2
-  Scenario: Attempt to edit Product Group fields from View popup
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    And User tries to edit Product Group Name
-    And User tries to modify field values using keyboard input
-    Then field values should remain unchanged
-    And all fields should appear disabled or read-only
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @negative @regression @p3
-  Scenario: View deleted Product Group
-    And User has already created a Product Group
-    When Product Group is deleted from backend
-    And User searches same Product Group
-    Then system should display "Product Group not found"
-
-  @negative @regression @p3
-  Scenario: Unauthorized access to view Product Group
-    When User without permission tries to view Product Group
-    Then system should display "Access Denied"
-
-
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
-
-  @sanity @p3
-  Scenario: Rapid click on Product Group record
-    And User has already created a Product Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly created Product Group Name
-    And User waits for search results to load
-    Then system should display matching product group results
-    And User verifies product group appears in list
-    When User clicks multiple times quickly on Product Group record
+    Then system should display matching Product Groups
+    And User verifies Product Group appears in list
+    When User clicks Product Group record multiple times quickly
     Then only one View Product Group popup should open
-    When User clicks Close "X" button
+    When User clicks Close "X" button in Product Group popup
+    Then Product Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Product Groups list screen
+    And User should return to Product Group list screen
 
-  @sanity @p3
-  Scenario: Long description handling in View popup
-    And User has already created a Product Group
-    When Product Group contains large Description
-    And User opens Product Group View popup
-    Then Description content should be displayed properly
-    And User should be able to scroll if required
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
+  # ---------- Boundary values (BVA) ----------
 
-  @sanity @p3
-  Scenario: Reopen View Product Group popup multiple times
-    And User has already created a Product Group
-    When User opens and closes Product Group View popup multiple times
-    Then Product Group details should load correctly each time
-    And User should return to Product Groups list screen
-
-
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify View Product Group popup UI elements
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then "View Product Group" popup should be displayed
-    And Product Group ID should be visible
-    And Product Group Name should be visible
-    And Product Group Code should be visible
-    And Description should be visible
-    And Close "X" button should be visible
-    And all fields should appear disabled or read-only
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p2
-  Scenario: Verify View popup layout matches Edit popup structure
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then View popup layout should match Edit popup structure
-    And all fields should be disabled
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
-
-  @regression @p3
-  Scenario: Verify popup overlay behavior
-    And User has already created a Product Group
-    When User opens Product Group View popup
-    Then background screen should remain inaccessible until popup is closed
-    When User clicks Close "X" button
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Product Groups list screen
+  # View takes no input: its BVA values are read back in View by ProductGroupCreation and ProductGroupUpdate.

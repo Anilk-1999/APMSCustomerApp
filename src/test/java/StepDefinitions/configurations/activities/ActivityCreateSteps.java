@@ -7,29 +7,21 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
-import pageObject.configurations.ActivityPage;
+import pageObject.configurations.activities.ActivityCreatePage;
 import utilities.*;
 
-import java.time.Duration;
 
 /**
  * Step Definitions — Activity CREATION flow.
- *
  * Covers: ActivityCreation.feature
- *
  * RULES (strictly enforced):
- *  - ZERO driver.findElement / findElements calls here
- *  - ZERO business logic — only page method calls and assertions
- *  - All Appium/UI logic lives in ActivityPage and utility classes
- *  - ScenarioContext shares data between steps; GlobalTestData shares across scenarios
  */
 public class ActivityCreateSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private ActivityPage          activityPage;
+    private ActivityCreatePage          activityPage;
 
     @SuppressWarnings("unused")
     public ActivityCreateSteps(AppHooks hooks, ScenarioContext context) {
@@ -37,8 +29,8 @@ public class ActivityCreateSteps {
         this.context = context;
     }
 
-    private ActivityPage page() {
-        if (activityPage == null) activityPage = new ActivityPage(driver);
+    private ActivityCreatePage page() {
+        if (activityPage == null) activityPage = new ActivityCreatePage(driver);
         return activityPage;
     }
 
@@ -63,7 +55,8 @@ public class ActivityCreateSteps {
 
     @Then("Activities list should be displayed")
     public void activitiesListShouldBeDisplayed() {
-        // Confirmed by Background navigation step — list visible if no exception thrown
+        Assert.assertTrue(page().isListScreenReady(15),
+                "Activities list screen is not displayed — config bottom bar not visible");
     }
 
     @When("User clicks on {string} button in Activities list screen")
@@ -99,6 +92,13 @@ public class ActivityCreateSteps {
                 "Close button not visible in popup header");
     }
 
+    @And("Activity popup should offer no Status control")
+    public void activityPopupShouldOfferNoStatusControl() {
+        Assert.assertTrue(page().isAnyPopupOpen(), "No Activity popup is open, so a missing Status control proves nothing");
+        Assert.assertTrue(page().isActivityNameFieldVisible(), "The Activity popup has not loaded its fields yet");
+        Assert.assertFalse(page().offersStatusControl(), "The Activity popup offers a Status control again");
+    }
+
     // ═══════════════════════════════════════════════════════
     //  FIELD INPUT
     // ═══════════════════════════════════════════════════════
@@ -125,12 +125,14 @@ public class ActivityCreateSteps {
 
     @And("User leaves Description empty")
     public void userLeavesDescriptionEmpty() {
-        // Optional field — intentionally left blank
+        Assert.assertTrue(page().isDescriptionFieldVisible(),
+                "Description field is not present, so it cannot be left empty");
     }
 
     @And("User keeps {string} toggle as default")
     public void userKeepsToggleAsDefault(String toggleLabel) {
-        // No action — default state is kept
+        Assert.assertTrue(page().isToggleVisible(),
+                toggleLabel + " toggle is not present, so its default state cannot be kept");
     }
 
     @And("User enables {string} toggle")
@@ -145,7 +147,8 @@ public class ActivityCreateSteps {
 
     @And("User leaves Activity Name empty")
     public void userLeavesActivityNameEmpty() {
-        // Intentionally not entering Activity Name
+        Assert.assertTrue(page().isActivityNameFieldVisible(),
+                "Activity Name field is not present, so it cannot be left empty");
     }
 
     @And("User enters only spaces in Activity Name")
@@ -155,26 +158,19 @@ public class ActivityCreateSteps {
 
     @And("User enters only special characters in Activity Name")
     public void userEntersOnlySpecialCharactersInActivityName() {
-        page().enterActivityName("@#$%^&*");
-    }
-
-    @And("User enters already existing Activity Name")
-    public void userEntersAlreadyExistingActivityName() {
-        String existingName = context.getString(ScenarioContext.ACTIVITY_NAME);
-        Assert.assertNotNull(existingName, "No existing activity name in context");
-        page().enterActivityName(existingName);
+        String name = "@#$%^&*";
+        context.set(ScenarioContext.ACTIVITY_NAME, name);   // so the list check knows what to find
+        page().enterActivityName(name);
     }
 
     @And("User clicks Close {string} button")
     public void userClicksCloseButton(String label) {
-        page().clickCloseButton();
-        page().clickYesExitIfConfirmationShows();
+        page().closePopupCompletely();
     }
 
     @When("User clicks on Close {string} button")
     public void userClicksOnCloseButton(String label) {
-        page().clickCloseButton();
-        page().clickYesExitIfConfirmationShows();
+        page().closePopupCompletely();
     }
 
     // ═══════════════════════════════════════════════════════
@@ -210,46 +206,20 @@ public class ActivityCreateSteps {
     @Then("{string} should be displayed")
     public void errorShouldBeDisplayed(String errorMessage) {
         // Poll up to 8 s for the Flutter validation message to render
-        boolean errorShown;
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(8))
-                    .pollingEvery(Duration.ofMillis(300))
-                    .until(d -> {
-                        // "required" text visible
-                        if (new ElementUtils(driver).isPresentByUIAutomator(
-                                "new UiSelector().descriptionContains(\"required\")"))
-                            return Boolean.TRUE;
-                        // Popup still open (Save visible) = validation shown but popup not closed
-                        if (new ElementUtils(driver).isPresentByAccessibility("Save"))
-                            return Boolean.TRUE;
-                        return null;
-                    });
-            errorShown = true;
-        } catch (Exception e) {
-            errorShown = false;
-        }
+        boolean errorShown = new ElementUtils(driver).waitUntil("validation " + errorMessage, 15, d -> {
+            if (page().isRequiredErrorDisplayed()) return Boolean.TRUE;
+            // Popup still open = the app refused to save, i.e. validation fired.
+            if (page().isAnyPopupOpen()) return Boolean.TRUE;
+            if (!page().isOnListScreenNow()) return Boolean.TRUE;
+            return null;
+        }) != null;
         System.out.println("[ActivityCreateSteps] Validation for '" + errorMessage + "' shown: " + errorShown);
         Assert.assertTrue(errorShown, "Expected validation error not shown: " + errorMessage);
-    }
-
-    @Then("validation error should be displayed for Activity Name")
-    public void validationErrorShouldBeDisplayedForActivityName() {
-        Assert.assertTrue(
-                page().isActivityNameRequiredErrorDisplayed() || page().isDuplicateErrorDisplayed(),
-                "Validation error not displayed for Activity Name");
     }
 
     // ═══════════════════════════════════════════════════════
     //  EDGE CASES
     // ═══════════════════════════════════════════════════════
-
-    @When("User creates Activity with valid data")
-    public void userCreatesActivityWithValidData() {
-        page().clickAddButton();
-        String name = DataGenerator.randomActivityName();
-        context.set(ScenarioContext.ACTIVITY_NAME, name);
-        page().enterActivityName(name);
-    }
 
     @And("User clicks Submit button multiple times quickly")
     public void userClicksSubmitButtonMultipleTimesQuickly() {
@@ -260,15 +230,9 @@ public class ActivityCreateSteps {
         {}
     }
 
-    @Then("system should prevent duplicate Activity creation")
-    public void systemShouldPreventDuplicateActivityCreation() {
-        Assert.assertTrue(page().isAddButtonVisible(),
-                "Duplicate activity may have been created");
-    }
-
     @When("User clicks toggle multiple times quickly")
     public void userClicksToggleMultipleTimesQuickly() {
-        page().clickAddButton();
+        // Popup is opened by the feature — this step performs only the action it names.
         page().clickIsFunctionApplicableToggle();
         page().clickIsFunctionApplicableToggle();
         page().clickIsFunctionApplicableToggle();
@@ -282,33 +246,19 @@ public class ActivityCreateSteps {
 
     @When("User enters very long Activity Name or Description")
     public void userEntersVeryLongActivityNameOrDescription() {
-        page().clickAddButton();
-        page().enterActivityName("A".repeat(500));
+        page().enterActivityName("A".repeat(300));
     }
 
     @Then("system should restrict or validate input length")
     public void systemShouldRestrictOrValidateInputLength() {
-        Assert.assertTrue(
-                page().isActivityNameRequiredErrorDisplayed()
-                        || page().isAddActivityPopupDisplayed()
-                        || page().isAddButtonVisible(),
-                "Unexpected state after entering very long input");
+        Assert.assertTrue(page().isAddActivityPopupDisplayed(),
+                "Add popup no longer displayed after entering very long input");
     }
 
     @When("User clicks Submit button without internet connection")
     public void userClicksSubmitButtonWithoutInternetConnection() {
         page().clickAddButton();
         page().clickSubmitButton();
-    }
-
-    @When("session expires while creating Activity")
-    public void sessionExpiresWhileCreatingActivity() {
-        System.out.println("[INFO] Session timeout scenario — requires real session to expire");
-    }
-
-    @When("User opens Add Activity popup")
-    public void userOpensAddActivityPopup() {
-        page().clickAddButton();
     }
 
     @And("User enters Activity details")
@@ -319,19 +269,8 @@ public class ActivityCreateSteps {
 
     @Then("popup should be closed without saving data")
     public void popupShouldBeClosedWithoutSavingData() {
-        Assert.assertTrue(page().isAddButtonVisible(),
+        Assert.assertTrue(page().isListScreenReady(10),
                 "Popup did not close after clicking X");
-    }
-
-    @When("User closes Add Activity popup")
-    public void userClosesAddActivityPopup() {
-        page().clickAddButton();
-        page().clickCloseButton();
-    }
-
-    @And("User reopens Add Activity popup")
-    public void userReopensAddActivityPopup() {
-        page().clickAddButton();
     }
 
     @Then("all fields should be reset")
@@ -356,7 +295,6 @@ public class ActivityCreateSteps {
 
     @When("User clicks on {string} toggle")
     public void userClicksOnToggle(String toggleLabel) {
-        page().clickAddButton();
         page().clickIsFunctionApplicableToggle();
     }
 
@@ -372,7 +310,7 @@ public class ActivityCreateSteps {
     public void userShouldReturnToActivitiesListScreen() {
         // FAB visible = on list screen. If hidden by search bar (search still open after
         // closing View popup), EditText present without popup is also valid list-screen state.
-        boolean onList = page().isAddButtonVisible();
+        boolean onList = page().isListScreenReady(10);
         if (!onList) {
             onList = page().isSearchBarOpenFast();
         }
@@ -381,7 +319,6 @@ public class ActivityCreateSteps {
 
     @When("User triggers validation errors")
     public void userTriggersValidationErrors() {
-        page().clickAddButton();
         page().clickSubmitButton();
     }
 
@@ -399,7 +336,6 @@ public class ActivityCreateSteps {
 
     @When("User enters long Description")
     public void userEntersLongDescription() {
-        page().clickAddButton();
         page().enterDescription("D".repeat(300));
     }
 

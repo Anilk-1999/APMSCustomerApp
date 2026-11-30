@@ -1,9 +1,6 @@
-@regression @smoke @duplicate @p1
+# Notes for this feature (app facts, defects, history): docs/feature-notes/DuplicateUser.md
+@regression @duplicate
 Feature: Duplicate User via View User Screen
-
-  # Duplicate User is accessed via the Duplicate button in the View User screen.
-  # The Duplicate screen is a full screen pre-filled with source user data.
-  # Email ID and Phone No must be changed (unique) before submitting.
 
   Background:
     When User clicks on profile icon
@@ -11,11 +8,9 @@ Feature: Duplicate User via View User Screen
     When User clicks on "Users" feature
 
 
-  # =========================================================
-  # NAVIGATION TO DUPLICATE USER SCREEN
-  # =========================================================
+  # ---------- Navigation - to the Duplicate User screen ----------
 
-  @smoke @p1
+  @navigation @p1 @sanity
   Scenario: Open Duplicate User screen from View User screen
     And User has already created a User
     When User clicks on search icon
@@ -36,11 +31,9 @@ Feature: Duplicate User via View User Screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # POSITIVE SCENARIOS
-  # =========================================================
+  # ---------- Positive ----------
 
-  @smoke @regression @p1
+  @regression @positive @p1 @sanity
   Scenario: Duplicate User with new Email ID and Phone No
     And User has already created a User
     When User clicks on search icon
@@ -59,7 +52,7 @@ Feature: Duplicate User via View User Screen
     Then duplicate User should be created successfully
     And newly duplicated User should be visible in Users list screen
 
-  @regression @p1
+  @regression @positive @p1 @sanity
   Scenario: Duplicate User with all updated fields
     And User has already created a User
     When User clicks on search icon
@@ -92,7 +85,7 @@ Feature: Duplicate User via View User Screen
     Then duplicate User should be created successfully
     And User should be navigate into "Users" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Duplicate User retains source data when only Email and Phone are changed
     And User has already created a User
     When User clicks on search icon
@@ -111,7 +104,7 @@ Feature: Duplicate User via View User Screen
     Then duplicate User should be created successfully
     And User should be navigate into "Users" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify pre-filled data in Duplicate User screen matches source User
     And User has already created a User
     When User clicks on search icon
@@ -128,7 +121,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Duplicate User with valid DOB and DOJ
     And User has already created a User
     When User clicks on search icon
@@ -149,7 +142,7 @@ Feature: Duplicate User via View User Screen
     Then duplicate User should be created successfully
     And User should be navigate into "Users" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Duplicate User with valid Emergency No
     And User has already created a User
     When User clicks on search icon
@@ -169,7 +162,7 @@ Feature: Duplicate User via View User Screen
     Then duplicate User should be created successfully
     And User should be navigate into "Users" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Duplicate User with valid 6-digit Pin Code
     And User has already created a User
     When User clicks on search icon
@@ -190,11 +183,9 @@ Feature: Duplicate User via View User Screen
     And User should be navigate into "Users" list
 
 
-  # =========================================================
-  # NEGATIVE — EMAIL VALIDATION
-  # =========================================================
+  # ---------- Negative - Email ----------
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Submit Duplicate User without changing Email ID
     And User has already created a User
     When User clicks on search icon
@@ -213,7 +204,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with invalid Email ID format
     And User has already created a User
     When User clicks on search icon
@@ -233,7 +224,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with empty Email ID
     And User has already created a User
     When User clicks on search icon
@@ -249,11 +240,11 @@ Feature: Duplicate User via View User Screen
     When User clears Email ID field in Duplicate screen
     And User enters new Phone No in Duplicate screen
     And User clicks Submit button in Duplicate User screen
-    Then "Email ID is required" should be displayed
+    Then "Email is Required" should be displayed
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with only spaces in Email ID
     And User has already created a User
     When User clicks on search icon
@@ -269,16 +260,14 @@ Feature: Duplicate User via View User Screen
     When User enters only spaces in Email ID field in Duplicate screen
     And User enters new Phone No in Duplicate screen
     And User clicks Submit button in Duplicate User screen
-    Then "Email ID is required" should be displayed
+    Then "Email is Required" should be displayed
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # NEGATIVE — PHONE NO VALIDATION
-  # =========================================================
+  # ---------- Negative - Phone No ----------
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Submit Duplicate User without changing Phone No
     And User has already created a User
     When User clicks on search icon
@@ -297,7 +286,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Submit Duplicate User without changing Email ID and Phone No
     And User has already created a User
     When User clicks on search icon
@@ -316,7 +305,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with Phone No less than 10 digits
     And User has already created a User
     When User clicks on search icon
@@ -336,7 +325,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with non-numeric Phone No
     And User has already created a User
     When User clicks on search icon
@@ -356,7 +345,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with only spaces in Phone No
     And User has already created a User
     When User clicks on search icon
@@ -377,11 +366,9 @@ Feature: Duplicate User via View User Screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # NEGATIVE — MANDATORY FIELD VALIDATION
-  # =========================================================
+  # ---------- Negative - mandatory fields ----------
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Duplicate User without User Name
     And User has already created a User
     When User clicks on search icon
@@ -402,7 +389,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Duplicate User without Blood Group
     And User has already created a User
     When User clicks on search icon
@@ -423,7 +410,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Duplicate User without Role
     And User has already created a User
     When User clicks on search icon
@@ -444,7 +431,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with only spaces in User Name
     And User has already created a User
     When User clicks on search icon
@@ -466,11 +453,9 @@ Feature: Duplicate User via View User Screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # NEGATIVE — DATE VALIDATION
-  # =========================================================
+  # ---------- Negative - dates ----------
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with DOB greater than DOJ
     And User has already created a User
     When User clicks on search icon
@@ -491,7 +476,7 @@ Feature: Duplicate User via View User Screen
     When User clicks back arrow in Duplicate User screen
     Then User should be navigate into "Users" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Duplicate User with DOB as future date
     And User has already created a User
     When User clicks on search icon
@@ -513,11 +498,9 @@ Feature: Duplicate User via View User Screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
+  # ---------- Edge cases ----------
 
-  @sanity @p2
+  @edge @p2
   Scenario: Close Duplicate User screen with data shows Confirmation Alert
     And User has already created a User
     When User clicks on search icon
@@ -537,7 +520,7 @@ Feature: Duplicate User via View User Screen
     Then screen should be closed without saving Duplicate User data
     And User should be navigate into "Users" list
 
-  @sanity @p2
+  @edge @p2
   Scenario: Rapid multiple Submit clicks should prevent duplicate User creation
     And User has already created a User
     When User clicks on search icon
@@ -555,7 +538,7 @@ Feature: Duplicate User via View User Screen
     When User clicks Submit button multiple times quickly in Duplicate User screen
     Then system should prevent duplicate User creation in Duplicate screen
 
-  @sanity @p3
+  @edge @p3
   Scenario: Verify Duplicate User form can be scrolled
     And User has already created a User
     When User clicks on search icon
@@ -573,11 +556,9 @@ Feature: Duplicate User via View User Screen
     Then User should be navigate into "Users" list
 
 
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Duplicate User screen UI elements
     And User has already created a User
     When User clicks on search icon

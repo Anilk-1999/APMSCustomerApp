@@ -9,14 +9,15 @@ import org.openqa.selenium.WebElement;
 import io.appium.java_client.android.AndroidDriver;
 
 public class RandomElements {
-    private WaitForElement waitUtil;
+    private ElementUtils elementUtils;
 
     public RandomElements(AndroidDriver driver) {
-        waitUtil = new WaitForElement(driver);
+        elementUtils = new ElementUtils(driver);
     }
 
     public void selectRandomOptionFromDropdown(List<WebElement> dropdownOptions) {
-    waitUtil.waitForVisibilities(dropdownOptions);// Wait until dropdown options are visible
+    elementUtils.require("dropdown options visible", 15, d -> !dropdownOptions.isEmpty()
+            && dropdownOptions.stream().allMatch(WebElement::isDisplayed));// Wait until dropdown options are visible
     Random rand = new Random();  // Generate a random index
     int randomIndex = rand.nextInt(dropdownOptions.size());
     WebElement randomOption = dropdownOptions.get(randomIndex);// Get the random option

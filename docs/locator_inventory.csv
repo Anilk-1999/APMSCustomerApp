@@ -1,0 +1,528 @@
+Area,Module,Page class,Constant,Strategy,Selector
+configurations,activities,ActivityCreatePage,ADD_BTN,resource-id,BOTTOM_BAR_ADD
+configurations,activities,ActivityCreatePage,ADD_BTN_CLICKABLE,resource-id,"id(""activityPage_addBtn"
+configurations,activities,ActivityCreatePage,ADD_BTN_LABEL,resource-id,BOTTOM_BAR_ADD
+configurations,activities,ActivityCreatePage,SEARCH_BTN,resource-id,BOTTOM_BAR_SEARCH
+configurations,activities,ActivityCreatePage,FILTER_BTN,resource-id,BOTTOM_BAR_FILTER
+configurations,activities,ActivityCreatePage,SORT_BTN,resource-id,BOTTOM_BAR_SORT
+configurations,activities,ActivityCreatePage,BACK_BTN,resource-id,BACK_BUTTON
+configurations,activities,ActivityCreatePage,ACTIVITY_NAME_FIELD,resource-id,"id(""addActivity_nameField"
+configurations,activities,ActivityCreatePage,DESCRIPTION_FIELD,resource-id,"id(""addActivity_descField"
+configurations,activities,ActivityCreatePage,TOGGLE_SWITCH,resource-id,"id(""addActivity_functionalSwitch"
+configurations,activities,ActivityCreatePage,STATUS_TOGGLE,resource-id,"id(""addActivity_statusToggle"
+configurations,activities,ActivityCreatePage,SUBMIT_BTN,resource-id,"id(""addActivity_submitBtn"
+configurations,activities,ActivityCreatePage,CLOSE_BTN,resource-id,POPUP_CLOSE
+configurations,activities,ActivityCreatePage,SUBMIT,accessibility id,Submit
+configurations,activities,ActivityCreatePage,SAVE,accessibility id,Save
+configurations,activities,ActivityCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,activities,ActivityCreatePage,ADD_POPUP,accessibility id,Add New Activity
+configurations,activities,ActivityCreatePage,EDIT_POPUP,accessibility id,Edit Activity
+configurations,activities,ActivityCreatePage,VIEW_POPUP,accessibility id,View Activity
+configurations,activities,ActivityCreatePage,IS_FUNCTION_LABEL,accessibility id,Is Function Applicable
+configurations,activities,ActivityCreatePage,YES_CHANGE,accessibility id,"Yes, Change"
+configurations,activities,ActivityCreatePage,YES_EXIT,accessibility id,"Yes, Exit"
+configurations,activities,ActivityCreatePage,SEARCH_BAR,class name,"AppiumBy.className(""android.widget.EditText"
+configurations,activities,ActivityCreatePage,CLICKABLE_BUTTON,class name,".className(""android.widget.Button"").clickable(true"
+configurations,activities,ActivityCreatePage,ACTIVITY_ID_FIELD,content-desc,".descriptionMatches(""#[A-Z]+[0-9]"
+configurations,activities,ActivityCreatePage,REQUIRED_ERROR,content-desc,".descriptionContains(""required"
+configurations,activities,ActivityCreatePage,DUPLICATE_ERROR,content-desc,".descriptionContains(""already exists"
+configurations,activities,ActivityCreatePage,NO_CHANGES_MSG,content-desc,".descriptionContains(""No changes"
+configurations,activities,ActivityCreatePage,CONFIRMATION_ALERT,content-desc,".descriptionContains(""Confirmation Alert"
+configurations,activities,ActivityCreatePage,CREATE_SUCCESS_MSG,content-desc,".descriptionContains(""Record created successfully"
+configurations,activities,ActivityCreatePage,UPDATE_SUCCESS_MSG,content-desc,".descriptionContains(""Record updated successfully"
+configurations,activitygroups,ActivityGroupCreatePage,AG_ADD_BTN,resource-id,"id(""activityGroup_addBtn"
+configurations,activitygroups,ActivityGroupCreatePage,AG_ROW_ANY,resource-id,idStartingWith(AG_ROW_PREFIX
+configurations,activitygroups,ActivityGroupCreatePage,LIST_HEADER,content-desc,".descriptionContains(""Activity Groups"
+configurations,activitygroups,ActivityGroupCreatePage,ACTIVITY_GROUP_ID,content-desc,".descriptionContains(""#AGA"
+configurations,activitygroups,ActivityGroupCreatePage,SEARCH_LBL,resource-id,BOTTOM_BAR_SEARCH
+configurations,activitygroups,ActivityGroupCreatePage,FILTER_LBL,resource-id,BOTTOM_BAR_FILTER
+configurations,activitygroups,ActivityGroupCreatePage,SORT_LBL,resource-id,BOTTOM_BAR_SORT
+configurations,activitygroups,ActivityGroupCreatePage,ADD_POPUP,XPath,//android.view.View[@content-desc='Add Activity Group']
+configurations,activitygroups,ActivityGroupCreatePage,EDIT_POPUP,XPath,//android.view.View[@content-desc='Edit Activity Group']
+configurations,activitygroups,ActivityGroupCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Activity Group"
+configurations,activitygroups,ActivityGroupCreatePage,FORM_NAME_FIELD,resource-id,"id(""addForms_nameField"
+configurations,activitygroups,ActivityGroupCreatePage,FORM_DESC_FIELD,resource-id,"id(""addForms_descField"
+configurations,activitygroups,ActivityGroupCreatePage,STATUS_TOGGLE,resource-id,"id(""addForms_statusToggle"
+configurations,activitygroups,ActivityGroupCreatePage,STATUS_BY_STATE,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,activitygroups,ActivityGroupCreatePage,SUBMIT_BTN,resource-id,"id(""addForms_submitBtn"
+configurations,activitygroups,ActivityGroupCreatePage,CLOSE_BTN,resource-id,POPUP_CLOSE
+configurations,activitygroups,ActivityGroupCreatePage,SAVE_LBL,accessibility id,Save
+configurations,activitygroups,ActivityGroupCreatePage,SUBMIT_LBL,accessibility id,Submit
+configurations,activitygroups,ActivityGroupCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,activitygroups,ActivityGroupCreatePage,ALL_EDIT_TEXTS,class name,"By.className(""android.widget.EditText"
+configurations,activitygroups,ActivityGroupCreatePage,CHECKLIST_LABEL,XPath,//android.view.View[@content-desc='Activity Checklist']
+configurations,activitygroups,ActivityGroupCreatePage,CHECKLIST_ADD_BTN,resource-id,"id(""addForms_addActivityBtn"
+configurations,activitygroups,ActivityGroupCreatePage,CHECKLIST_REMOVE_ANY,resource-id,idStartingWith(CHECKLIST_REMOVE_PREFIX
+configurations,activitygroups,ActivityGroupCreatePage,CHECKLIST_ROW_ANY,XPath,"//android.view.View[string-length(@content-desc)>0][android.view.View[starts-with(@resource-id,'"" + CHECKLIST_REMOVE_PREFIX + ""_')]]"
+configurations,activitygroups,ActivityGroupCreatePage,BOTTOM_SHEET,XPath,//android.view.View[@content-desc='Select Activities']
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_TILES,resource-id,idStartingWith(SHEET_TILE_PREFIX
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_SEARCH_FIELD,resource-id,"id(""actGrpBottomList_searchField"
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_SELECT_ALL_BTN,resource-id,"id(""actGrpBottomList_selectAllBtn"
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_SUBMIT_BTN,resource-id,"id(""actGrpBottomList_submitBtn"
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_MARKER,other,SHEET_SUBMIT_BTN
+configurations,activitygroups,ActivityGroupCreatePage,SHEET_DISMISS,accessibility id,Dismiss
+configurations,activitygroups,ActivityGroupCreatePage,YES_EXIT,accessibility id,"Yes, Exit"
+configurations,activitygroups,ActivityGroupCreatePage,YES_CHANGE,accessibility id,"Yes, Change"
+configurations,activitygroups,ActivityGroupCreatePage,CONFIRM_ALERT,content-desc,".descriptionContains(""Confirmation Alert"
+configurations,activitygroups,ActivityGroupCreatePage,CLICKABLE_BUTTON,class name,".className(""android.widget.Button"").clickable(true"
+configurations,activitygroups,ActivityGroupCreatePage,REQUIRED_ERROR,content-desc,".descriptionContains(""required"
+configurations,activitygroups,ActivityGroupCreatePage,INVALID_ACTIVITY_TOAST,content-desc,".descriptionContains(""Please add activity"
+configurations,activitygroups,ActivityGroupCreatePage,DUPLICATE_ERROR,content-desc,".descriptionContains(""already exists"
+configurations,activitygroups,ActivityGroupCreatePage,LIMIT_ALERT,content-desc,".descriptionContains(""limit exceeded"
+configurations,holidays,HolidayPage,ADD_BTN,resource-id,"id(""holiday_addBtn"
+configurations,holidays,HolidayPage,SEARCH_BTN,resource-id,"id(""holiday_searchBtn"
+configurations,holidays,HolidayPage,SORT_BTN,resource-id,"id(""holiday_sortBtn"
+configurations,holidays,HolidayPage,FILTER_BTN,resource-id,"id(""holiday_filterBtn"
+configurations,holidays,HolidayPage,ROW_ANY,resource-id,idStartingWith(ROW_PREFIX
+configurations,holidays,HolidayPage,SEARCH_INPUT,class name,"By.className(""android.widget.EditText"
+configurations,holidays,HolidayPage,ADD_POPUP,accessibility id,Add New Holiday
+configurations,holidays,HolidayPage,EDIT_POPUP,accessibility id,Edit Holiday
+configurations,holidays,HolidayPage,VIEW_POPUP,accessibility id,View Holiday
+configurations,holidays,HolidayPage,NAME_FIELD,resource-id,id(NAME_ID
+configurations,holidays,HolidayPage,DATE_FIELD,resource-id,id(DATE_ID
+configurations,holidays,HolidayPage,DATE_FIELD_TAP,resource-id,buttonInside(DATE_ID
+configurations,holidays,HolidayPage,NATIONAL_SWITCH,resource-id,"id(""addHoliday_nationalSwitch"
+configurations,holidays,HolidayPage,NATIONAL_LABEL,accessibility id,Is National Holiday
+configurations,holidays,HolidayPage,STATUS_TOGGLE,resource-id,"id(""addHoliday_statusToggle"
+configurations,holidays,HolidayPage,SUBMIT_BTN,resource-id,id(SUBMIT_ID
+configurations,holidays,HolidayPage,SUBMIT_BTN_TAP,resource-id,buttonInside(SUBMIT_ID
+configurations,holidays,HolidayPage,CLOSE_BTN,resource-id,id(CLOSE_ID
+configurations,holidays,HolidayPage,CLOSE_BTN_TAP,resource-id,buttonInside(CLOSE_ID
+configurations,holidays,HolidayPage,SUBMIT_LABEL,accessibility id,Submit
+configurations,holidays,HolidayPage,SAVE_LABEL,accessibility id,Save
+configurations,holidays,HolidayPage,EDIT_ACTION,accessibility id,Edit
+configurations,holidays,HolidayPage,HOLIDAY_ID,content-desc,".descriptionContains(""#HDA"
+configurations,holidays,HolidayPage,PICKER_OK,accessibility id,OK
+configurations,holidays,HolidayPage,PICKER_CANCEL,accessibility id,Cancel
+configurations,holidays,HolidayPage,PICKER_DISMISS,accessibility id,Dismiss
+configurations,holidays,HolidayPage,PICKER_YEAR,accessibility id,Select year
+configurations,holidays,HolidayPage,PICKER_NEXT,accessibility id,Next month
+configurations,holidays,HolidayPage,YES_CHANGE,accessibility id,"Yes, Change"
+configurations,holidays,HolidayPage,YES_EXIT,accessibility id,"Yes, Exit"
+configurations,holidays,HolidayPage,REQUIRED_ERROR,content-desc,".descriptionContains(""required"
+configurations,holidays,HolidayPage,DUPLICATE_ERROR,content-desc,".descriptionContains(""already exists"
+configurations,holidays,HolidayPage,INVALID_ERROR,content-desc,".descriptionContains(""Invalid"
+configurations,holidays,HolidayPage,ANY_LABELLED,XPath,//*[string-length(@content-desc)>0]
+configurations,machinegroups,MachineGroupCreatePage,ADD_BTN,resource-id,"id(""machineGroup_addBtn"
+configurations,machinegroups,MachineGroupCreatePage,SEARCH_BTN,resource-id,"id(""machineGroup_searchBtn"
+configurations,machinegroups,MachineGroupCreatePage,SORT_BTN,resource-id,"id(""machineGroup_sortBtn"
+configurations,machinegroups,MachineGroupCreatePage,FILTER_BTN,resource-id,"id(""machineGroup_filterBtn"
+configurations,machinegroups,MachineGroupCreatePage,ROW_ANY,resource-id,idStartingWith(ROW_PREFIX
+configurations,machinegroups,MachineGroupCreatePage,GROUP_ID,content-desc,".descriptionContains(""#MGA"
+configurations,machinegroups,MachineGroupCreatePage,ADD_POPUP,accessibility id,Add New Machine Group
+configurations,machinegroups,MachineGroupCreatePage,EDIT_POPUP,accessibility id,Edit Machine Group
+configurations,machinegroups,MachineGroupCreatePage,VIEW_POPUP,accessibility id,View Machine Group
+configurations,machinegroups,MachineGroupCreatePage,NAME_FIELD,resource-id,"id(""addMcGroup_nameField"
+configurations,machinegroups,MachineGroupCreatePage,DESC_FIELD,resource-id,"id(""addMcGroup_descField"
+configurations,machinegroups,MachineGroupCreatePage,STATUS_TOGGLE,resource-id,"id(""addMcGroup_statusToggle"
+configurations,machinegroups,MachineGroupCreatePage,SUBMIT_BTN,resource-id,id(SUBMIT_ID
+configurations,machinegroups,MachineGroupCreatePage,SUBMIT_TAP,resource-id,buttonInside(SUBMIT_ID
+configurations,machinegroups,MachineGroupCreatePage,CLOSE_BTN,resource-id,id(CLOSE_ID
+configurations,machinegroups,MachineGroupCreatePage,CLOSE_TAP,resource-id,buttonInside(CLOSE_ID
+configurations,machinegroups,MachineGroupCreatePage,ADD_MACHINE,resource-id,id(ADD_MACHINE_ID
+configurations,machinegroups,MachineGroupCreatePage,ADD_MACHINE_TAP,resource-id,buttonInside(ADD_MACHINE_ID
+configurations,machinegroups,MachineGroupCreatePage,ADD_MACHINES_LABEL,accessibility id,Add Machines
+configurations,machinegroups,MachineGroupCreatePage,MACHINES_LIST_LABEL,accessibility id,Machines List
+configurations,machinegroups,MachineGroupCreatePage,SUBMIT_LABEL,accessibility id,Submit
+configurations,machinegroups,MachineGroupCreatePage,SAVE_LABEL,accessibility id,Save
+configurations,machinegroups,MachineGroupCreatePage,EDIT_ACTION,accessibility id,Edit
+configurations,machinegroups,MachineGroupCreatePage,REMOVE_ANY,resource-id,idStartingWith(REMOVE_PREFIX
+configurations,machinegroups,MachineGroupCreatePage,CHECKLIST_ROW_ANY,XPath,"//android.view.View[string-length(@content-desc)>0][android.view.View[starts-with(@resource-id,'"" + REMOVE_PREFIX + ""_')]]"
+configurations,machinegroups,MachineGroupCreatePage,SHEET_TITLE,accessibility id,Select Machines
+configurations,machinegroups,MachineGroupCreatePage,SHEET_TILES,resource-id,idStartingWith(TILE_PREFIX
+configurations,machinegroups,MachineGroupCreatePage,SHEET_SEARCH,resource-id,"id(""mcGroupBottomList_searchField"
+configurations,machinegroups,MachineGroupCreatePage,SHEET_SELECT_ALL,resource-id,"buttonInside(""mcGroupBottomList_selectAllBtn"
+configurations,machinegroups,MachineGroupCreatePage,SHEET_MARKER,resource-id,id(SHEET_SUBMIT_ID
+configurations,machinegroups,MachineGroupCreatePage,SHEET_SUBMIT_TAP,resource-id,buttonInside(SHEET_SUBMIT_ID
+configurations,machinegroups,MachineGroupCreatePage,YES_EXIT,accessibility id,"Yes, Exit"
+configurations,machinegroups,MachineGroupCreatePage,YES_CHANGE,accessibility id,"Yes, Change"
+configurations,machinegroups,MachineGroupCreatePage,CONFIRM_ALERT,content-desc,".descriptionContains(""Confirmation Alert"
+configurations,machinegroups,MachineGroupCreatePage,REQUIRED_ERROR,content-desc,".descriptionContains(""required"
+configurations,machinegroups,MachineGroupCreatePage,DUPLICATE_ERROR,content-desc,".descriptionContains(""already exists"
+configurations,machinegroups,MachineGroupCreatePage,INVALID_TOAST,content-desc,".descriptionContains(""Please add machine"
+configurations,machinegroups,MachineGroupCreatePage,ANY_LABELLED,XPath,//*[string-length(@content-desc)>0]
+configurations,machinegroups,MachineGroupCreatePage,CLICKABLE_BUTTON,class name,".className(""android.widget.Button"").clickable(true"
+configurations,machines,MachineCreatePage,ADD_SCREEN,content-desc,".descriptionContains(""Add New Machine"
+configurations,machines,MachineCreatePage,EDIT_SCREEN,content-desc,".descriptionContains(""Edit Machine"
+configurations,machines,MachineCreatePage,VIEW_SCREEN,content-desc,".descriptionContains(""View Machine"
+configurations,machines,MachineCreatePage,LIST_ADD_BTN,resource-id,"id(""machineConf_addBtn"
+configurations,machines,MachineCreatePage,LIST_SORT_BTN,resource-id,"id(""machineConf_sortBtn"
+configurations,machines,MachineCreatePage,LIST_FILTER_BTN,resource-id,"id(""machineConf_filterBtn"
+configurations,machines,MachineCreatePage,FORM_BACK_BTN,resource-id,"id(""addMachine_backBtn"
+configurations,machines,MachineCreatePage,NAME_INPUT,resource-id,"id(""addMachine_nameField"
+configurations,machines,MachineCreatePage,NAME_ANY,resource-id,"id(""addMachine_nameField"
+configurations,machines,MachineCreatePage,LOCATION_INPUT,resource-id,"id(""addMachine_locationField"
+configurations,machines,MachineCreatePage,CODE_INPUT,resource-id,"id(""addMachine_codeField"
+configurations,machines,MachineCreatePage,LOCATION_ANY,resource-id,"id(""addMachine_locationField"
+configurations,machines,MachineCreatePage,CODE_ANY,resource-id,"id(""addMachine_codeField"
+configurations,machines,MachineCreatePage,BRAND_DROPDOWN,resource-id,"id(""addMachine_brandDropdown"
+configurations,machines,MachineCreatePage,TYPE_DROPDOWN,resource-id,"id(""addMachine_typeDropdown"
+configurations,machines,MachineCreatePage,LICENSE_DROPDOWN,resource-id,"id(""addMachine_licenseTypeDropdown"
+configurations,machines,MachineCreatePage,IOT_DROPDOWN,resource-id,"id(""addMachine_deviceTypeDropdown"
+configurations,machines,MachineCreatePage,ADD_SHIFT_LABEL,content-desc,".descriptionContains(""Add Shift"
+configurations,machines,MachineCreatePage,ADD_SHIFT_BTN,resource-id,"id(""addMachine_addShiftBtn"
+configurations,machines,MachineCreatePage,SHIFT_SHEET,content-desc,".descriptionContains(""Select Shifts"
+configurations,machines,MachineCreatePage,SHIFT_SHEET_SEARCH,resource-id,"id(""machineSubsList_searchField"
+configurations,machines,MachineCreatePage,SHIFT_ROWS,resource-id,idStartingWith(SHIFT_TILE_PREFIX
+configurations,machines,MachineCreatePage,SHIFT_ROWS_UNCHECKED,resource-id (pattern),".resourceIdMatches("".*"" + SHIFT_TILE_PREFIX + ""_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,machines,MachineCreatePage,SHIFT_SHEET_SUBMIT,resource-id,"buttonInside(""machineSubsList_submitBtn"
+configurations,machines,MachineCreatePage,SHIFT_CHIPS,other,"classWithDescriptionContaining(""android.widget.Button"", "" To"
+configurations,machines,MachineCreatePage,TIMEOUT_DURATION_FIELD,other,"classWithDescriptionStartingWith(""android.view.View"", ""Timeout Duration"
+configurations,machines,MachineCreatePage,IDLE_TIMEOUT_FIELD,other,"classWithDescriptionStartingWith(""android.view.View"", ""Idle Timeout Duration"
+configurations,machines,MachineCreatePage,DOWNTIME_INPUT,XPath,"//android.widget.EditText[starts-with(@hint,'Downtime')]"
+configurations,machines,MachineCreatePage,LOGIN_TYPE_DROPDOWN,other,"classWithDescriptionStartingWith(""android.widget.Button"", ""Login Type"
+configurations,machines,MachineCreatePage,SELECT_DURATION_CLOSE,XPath,"//android.view.View[starts-with(@content-desc,'Select Duration')]//android.widget.Button[not(@content-desc)][1]"
+configurations,machines,MachineCreatePage,OPERATOR_FIELD,content-desc,"descriptionContaining(""Select Operator"
+configurations,machines,MachineCreatePage,OPERATOR_SHEET,XPath,"//android.widget.EditText[contains(@hint,'Search By Operator')]"
+configurations,machines,MachineCreatePage,OPERATOR_ROWS,other,"classWithDescriptionStartingWith(""android.widget.Button"", ""#"
+configurations,machines,MachineCreatePage,REASON_FIELD,content-desc,"descriptionContaining(""Select Reason"
+configurations,machines,MachineCreatePage,REASON_SHEET,content-desc,"description(""Select Reason"
+configurations,machines,MachineCreatePage,REASON_ROWS,other,"classWithDescriptionStartingWith(""android.widget.Button"", ""#"
+configurations,machines,MachineCreatePage,DOWNTIME_ALERT,content-desc,".descriptionContains(""between 1 and 30"
+configurations,machines,MachineCreatePage,SHIFT_OVERLAP_ALERT,content-desc,".descriptionContains(""overlap"
+configurations,machines,MachineCreatePage,SHIFT_INVALID_ALERT,content-desc,".descriptionContains(""between 2 and 4"
+configurations,machines,MachineCreatePage,SUBMIT_BTN,resource-id,"buttonInside(""addMachine_submitBtn"
+configurations,machines,MachineCreatePage,SAVE_BTN,accessibility id,Save
+configurations,machines,MachineCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,machines,MachineCreatePage,MACHINE_ID,content-desc,".descriptionStartsWith(""#MCA"
+configurations,machines,MachineCreatePage,FORM_SCROLLVIEW,class name,"AppiumBy.className(""android.widget.ScrollView"
+configurations,machines,MachineCreatePage,DELETE_BTN,content-desc,"description(""Delete"
+configurations,machines,MachineCreatePage,DELETE_CONFIRMATION_POPUP,XPath,"//*[contains(@content-desc,'Delete Confirmation') or contains(@text,'Delete Confirmation') or contains(@content-desc,'Are you sure') or contains(@text,'Are you "
+configurations,machines,MachineCreatePage,ACTION_MENUS_SHEET,content-desc,"description(""Action Menus"
+configurations,machines,MachineCreatePage,TOAST_BANNER,class name,".className(""android.widget.Toast"
+configurations,machines,MachineCreatePage,ANY_LABELLED,content-desc,".descriptionMatches(""."
+configurations,machines,MachineCreatePage,ACTION_MENU_OPTIONS,resource-id (pattern),".resourceIdMatches(""confBottomSheet_.*"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_OPTION,resource-id (pattern),".resourceIdMatches(""confBottomSheet_operator(Team)?"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_POPUP,resource-id,"idMatching(""operatorPopup_.*"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_HEADER,content-desc,"descriptionStartingWith(""Operator"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_CLOSE,resource-id,"buttonInside(""popupTitle_close"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_ADD,resource-id,"buttonInside(""operatorPopup_addBtn"
+configurations,machines,MachineCreatePage,OPERATOR_SUB_SUBMIT,resource-id,"buttonInside(""operatorPopup_submitBtn"
+configurations,machines,MachineCreatePage,OPERATOR_DELETE_ICONS,resource-id,"tapTargetsInsideMatching(""operatorPopup_removeBtn_.*"
+configurations,machines,MachineCreatePage,OPERATOR_ITEMS_IN_POPUP,other,OPERATOR_DELETE_ICONS
+configurations,machines,MachineCreatePage,USER_SUB_OPTION,resource-id,"id(""confBottomSheet_user"
+configurations,machines,MachineCreatePage,USER_SUB_POPUP,resource-id,"idMatching(""userPopup_.*"
+configurations,machines,MachineCreatePage,USER_SUB_HEADER,content-desc,"descriptionStartingWith(""User Subscription"
+configurations,machines,MachineCreatePage,USER_SUB_CLOSE,resource-id,"buttonInside(""popupTitle_close"
+configurations,machines,MachineCreatePage,USER_SUB_ADD,resource-id,"buttonInside(""userPopup_addBtn"
+configurations,machines,MachineCreatePage,USER_SUB_SUBMIT,resource-id,"buttonInside(""userPopup_submitBtn"
+configurations,machines,MachineCreatePage,USER_DELETE_ICONS,resource-id,"tapTargetsInsideMatching(""userPopup_removeBtn_.*"
+configurations,machines,MachineCreatePage,USER_ITEMS_IN_POPUP,other,USER_DELETE_ICONS
+configurations,machines,MachineCreatePage,PSTYPE_SUB_OPTION,resource-id,"id(""confBottomSheet_productSetupType"
+configurations,machines,MachineCreatePage,PSTYPE_SUB_VIEW,content-desc,"descriptionStartingWith(""Add Product Setup Type"
+configurations,machines,MachineCreatePage,PSTYPE_COUNT_BADGE,XPath,//android.view.View[@content-desc='Add Product Setup Type']/following-sibling::android.view.View[string-length(@content-desc) > 0 and string-length(@content-des
+configurations,machines,MachineCreatePage,PSTYPE_ADD,resource-id,"buttonInside(""mcProdset_addBtn"
+configurations,machines,MachineCreatePage,PSTYPE_BACK,resource-id,"buttonInside(""mcProdset_backBtn"
+configurations,machines,MachineCreatePage,PSTYPE_SUBMIT,resource-id,"buttonInside(""mcProdset_submitBtn"
+configurations,machines,MachineCreatePage,PSTYPE_ITEMS,resource-id (pattern),".resourceIdMatches(""mcProdset_itemTile_.*"
+configurations,machines,MachineCreatePage,PSTYPE_DELETE_ICONS,resource-id,"tapTargetsInsideMatching(""mcProdset_removeBtn_.*"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_SEARCH,resource-id,"id(""mcProdSetupList_searchField"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_SELECT_ALL,resource-id,"buttonInside(""mcProdSetupList_selectAllBtn"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_SUBMIT,resource-id,"buttonInside(""mcProdSetupList_submitBtn"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_ROWS,resource-id (pattern),".resourceIdMatches(""mcProdSetupList_itemTile_.*"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_CHECKED,resource-id (pattern),".resourceIdMatches(""mcProdSetupList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(true"
+configurations,machines,MachineCreatePage,PSTYPE_SHEET_UNCHECKED,resource-id (pattern),".resourceIdMatches(""mcProdSetupList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,machines,MachineCreatePage,PSTYPE_EDIT_TIMER_POPUP,content-desc,"description(""Edit Product Setup Timer"
+configurations,machines,MachineCreatePage,PSTYPE_TIMER_FIELDS,XPath,//android.view.View[@hint='Machine Output Timer *']
+configurations,machines,MachineCreatePage,PSTYPE_EDIT_TIMER_SAVE,XPath,"//android.widget.Button[@content-desc='Save' and not(ancestor::android.view.View[starts-with(@content-desc,'Select Duration')])]"
+configurations,machines,MachineCreatePage,PSTYPE_EDIT_TIMER_CLOSE,XPath,//android.view.View[@content-desc='Edit Product Setup Timer']//android.widget.Button[not(@content-desc)][1]
+configurations,machines,MachineCreatePage,PSTYPE_DURATION_POPUP,content-desc,".descriptionContains(""Select Duration"
+configurations,machines,MachineCreatePage,PSTYPE_DURATION_SAVE,XPath,"//android.view.View[starts-with(@content-desc,'Select Duration')]//android.widget.Button[@content-desc='Save']"
+configurations,machines,MachineCreatePage,REASON_SUB_OPTION,resource-id,"id(""confBottomSheet_reason"
+configurations,machines,MachineCreatePage,REASON_SUB_VIEW,content-desc,"descriptionStartingWith(""Add Reason"
+configurations,machines,MachineCreatePage,REASON_COUNT_BADGE,XPath,//android.view.View[@content-desc='Add Reason']/following-sibling::android.view.View[string-length(@content-desc) > 0 and string-length(@content-desc) < 4 and t
+configurations,machines,MachineCreatePage,REASON_ADD,resource-id,"buttonInside(""reasonSubscription_addBtn"
+configurations,machines,MachineCreatePage,REASON_BACK,resource-id,"buttonInside(""reasonSubscription_backBtn"
+configurations,machines,MachineCreatePage,REASON_SUBMIT,resource-id,"buttonInside(""reasonSubscription_submitBtn"
+configurations,machines,MachineCreatePage,REASON_ITEMS,resource-id (pattern),".resourceIdMatches(""reasonSubscription_itemTile_.*"
+configurations,machines,MachineCreatePage,REASON_DELETE_ICONS,resource-id,"tapTargetsInsideMatching(""reasonSubscription_removeBtn_.*"
+configurations,machines,MachineCreatePage,REASON_EDIT_POPUP,content-desc,"description(""Edit Reason Timeout"
+configurations,machines,MachineCreatePage,REASON_EDIT_CLOSE,XPath,//android.view.View[@content-desc='Edit Reason Timeout']//android.widget.Button[not(@content-desc)][1]
+configurations,machines,MachineCreatePage,REASON_EDIT_SAVE,content-desc,"description(""Save"
+configurations,machines,MachineCreatePage,REASON_SCRAP_TIMER_LABEL,content-desc,"descriptionStartingWith(""Scrap Entry Timer"
+configurations,machines,MachineCreatePage,REASON_NO_RESULTS,content-desc,".descriptionContains(""No results found"
+configurations,machines,MachineCreatePage,REASON_TIMEOUT_PICKER,class name,"AppiumBy.className(""android.widget.SeekBar"
+configurations,machines,MachineCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,machines,MachineCreatePage,ANY_REQUIRED_ERROR_TEXT,other,".textContains(""This field is required"
+configurations,machines,MachineCreatePage,LIST_HEADER_UNIT,resource-id,"id(""changeUnit_selectorBtn"
+configurations,machines,MachineCreatePage,SHEET_ROWS,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"
+configurations,machines,MachineCreatePage,SHEET_CHECKED,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(true"
+configurations,machines,MachineCreatePage,SHEET_UNCHECKED,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,machines,MachineCreatePage,SELECT_SHEET_ANY_TITLE,content-desc,"descriptionMatching( ""Select (Operators|Users|Reason|Product Setup Type)(\\s*\\d+ selected)?"
+configurations,machines,MachineCreatePage,SHEET_SUBMIT_BTN,resource-id,"tapTargetInside(""machineSubsList_submitBtn"
+configurations,machines,MachineCreatePage,SHEET_SELECT_ALL,resource-id,"tapTargetInside(""machineSubsList_selectAllBtn"
+configurations,machines,MachineCreatePage,SHEET_SEARCH,resource-id,"id(""machineSubsList_searchField"
+configurations,machines,MachineCreatePage,FORM_ID_CONTROLS,resource-id,"idMatching(""addMachine_.*"
+configurations,machines,MachineCreatePage,FORM_SECTION_ROWS,other,"classWithDescriptionContaining(""android.view.View"","
+configurations,operators,OperatorCreatePage,ADD_OPERATOR_SCREEN,XPath,//android.view.View[@content-desc='Add New Operator']
+configurations,operators,OperatorCreatePage,EDIT_OPERATOR_SCREEN,XPath,//android.view.View[@content-desc='Edit Operator']
+configurations,operators,OperatorCreatePage,VIEW_OPERATOR_SCREEN,XPath,//android.view.View[@content-desc='View Operator']
+configurations,operators,OperatorCreatePage,OPERATOR_NAME_INPUT,XPath,//android.widget.EditText[@hint='Operator Name *']
+configurations,operators,OperatorCreatePage,EMAIL_INPUT,XPath,//android.widget.EditText[@hint='Email ID']
+configurations,operators,OperatorCreatePage,PHONE_INPUT,XPath,//android.widget.EditText[@hint='Phone No *']
+configurations,operators,OperatorCreatePage,EMERGENCY_NO_INPUT,XPath,//android.widget.EditText[@hint='Emergency No']
+configurations,operators,OperatorCreatePage,OPERATOR_CODE_INPUT,XPath,//android.widget.EditText[@hint='Operator Code']
+configurations,operators,OperatorCreatePage,BLOOD_GROUP_BTN,XPath,"//android.widget.Button[starts-with(@content-desc,'Blood Group')]"
+configurations,operators,OperatorCreatePage,DOB_FIELD,XPath,"//android.view.View[starts-with(@hint,'Date of Birth')]"
+configurations,operators,OperatorCreatePage,DOJ_FIELD,XPath,"//android.view.View[starts-with(@hint,'Date of Joining')]"
+configurations,operators,OperatorCreatePage,ADDRESS1_INPUT,XPath,//android.widget.EditText[@hint='Address Line I']
+configurations,operators,OperatorCreatePage,ADDRESS2_INPUT,XPath,//android.widget.EditText[@hint='Address Line II']
+configurations,operators,OperatorCreatePage,PIN_CODE_INPUT,XPath,//android.widget.EditText[@hint='Pin Code']
+configurations,operators,OperatorCreatePage,CITY_INPUT,XPath,//android.widget.EditText[@hint='City']
+configurations,operators,OperatorCreatePage,STATE_INPUT,XPath,//android.widget.EditText[@hint='State']
+configurations,operators,OperatorCreatePage,COUNTRY_INPUT,XPath,//android.widget.EditText[@hint='Country']
+configurations,operators,OperatorCreatePage,OPERATOR_ID_FIELD,content-desc,".descriptionStartsWith(""#OPA"
+configurations,operators,OperatorCreatePage,STATUS_FIELD,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,operators,OperatorCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,operators,OperatorCreatePage,SUBMIT_BTN,XPath,//android.widget.Button[@content-desc='Submit']
+configurations,operators,OperatorCreatePage,DATE_PICKER_OK,accessibility id,OK
+configurations,operators,OperatorCreatePage,DATE_PICKER_CANCEL,accessibility id,Cancel
+configurations,operators,OperatorCreatePage,YEAR_DROPDOWN_BTN,XPath,"//android.widget.Button[starts-with(@content-desc,'Select year')]"
+configurations,operators,OperatorCreatePage,NEXT_MONTH_BTN,XPath,//android.widget.Button[@content-desc='Next month']
+configurations,operators,OperatorCreatePage,PREV_MONTH_BTN,XPath,//android.widget.Button[@content-desc='Previous month']
+configurations,operators,OperatorCreatePage,ERR_FIELD_REQUIRED,content-desc,".descriptionContains(""This field is required"
+configurations,operators,OperatorCreatePage,ERR_INVALID_EMAIL,content-desc,".descriptionMatches(""(?i).*(invalid.*email|valid.*email|email.*format).*"
+configurations,operators,OperatorCreatePage,ERR_DUPLICATE_PHONE,content-desc,".descriptionMatches(""(?i).*(phone.*already|already.*phone|duplicate.*phone).*"
+configurations,operators,OperatorCreatePage,ERR_INVALID_PHONE,content-desc,".descriptionMatches(""(?i).*(invalid.*phone|phone.*digit|must be 10|10.*digit|Phone No is required).*"
+configurations,operators,OperatorCreatePage,ERR_INVALID_EMERGENCY,content-desc,".descriptionMatches(""(?i).*(invalid.*emergency|emergency.*digit|emergency.*10|10.*digit|must be 10).*"
+configurations,operators,OperatorCreatePage,ERR_ANY_VALIDATION,content-desc,".descriptionMatches(""(?i).*(required|invalid|already exists|already exist|duplicate|exceed|digit|format|must be|already taken|already registered).*"
+configurations,operators,OperatorCreatePage,ERR_ANY_VALIDATION_TEXT,other,".textMatches(""(?i).*(required|invalid|already exists|already exist|duplicate|exceed|digit|format|must be|already taken|already registered).*"
+configurations,operators,OperatorCreatePage,ACTION_MENUS_SHEET,XPath,//android.view.View[@content-desc='Action Menus']
+configurations,operators,OperatorCreatePage,MACHINE_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Machine Subscription']
+configurations,operators,OperatorCreatePage,MACHINE_SUBSCRIPTION_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]"
+configurations,operators,OperatorCreatePage,MACHINE_SUBSCRIPTION_CLOSE_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][1]"
+configurations,operators,OperatorCreatePage,MACHINE_ADD_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][2]"
+configurations,operators,OperatorCreatePage,MACHINE_ITEMS_IN_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[starts-with(@content-desc,'#MCA')]"
+configurations,operators,OperatorCreatePage,MACHINE_DELETE_ICONS,XPath,"//android.widget.Button[starts-with(@content-desc,'#MCA')]/android.widget.ImageView"
+configurations,operators,OperatorCreatePage,MACHINE_SELECT_SHEET,content-desc,".descriptionStartsWith(""Select Machines"
+configurations,operators,OperatorCreatePage,MACHINE_SELECT_ITEMS,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"
+configurations,operators,OperatorCreatePage,MACHINE_SELECT_SHEET_SUBMIT,resource-id,"tapTargetInside(""machineSubsList_submitBtn"
+configurations,operators,OperatorCreatePage,UNCHECKED_MACHINE_ITEM,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,productgroups,ProductGroupCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add New Product Group"
+configurations,productgroups,ProductGroupCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Product Group"
+configurations,productgroups,ProductGroupCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Product Group"
+configurations,productgroups,ProductGroupCreatePage,NAME_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Product Group Name')]"
+configurations,productgroups,ProductGroupCreatePage,CODE_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Group Code') or contains(@hint,'Product Group Code')]"
+configurations,productgroups,ProductGroupCreatePage,DESC_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Description')]"
+configurations,productgroups,ProductGroupCreatePage,NAME_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"").instance(0"
+configurations,productgroups,ProductGroupCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,productgroups,ProductGroupCreatePage,GENERIC_VALIDATION_ERROR,content-desc,".descriptionContains(""required"
+configurations,productgroups,ProductGroupCreatePage,PG_ID_FIELD,content-desc,".descriptionStartsWith(""#PGA"
+configurations,productgroups,ProductGroupCreatePage,STATUS_BUTTON,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,productgroups,ProductGroupCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,products,ProductCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add New Product"
+configurations,products,ProductCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Product"
+configurations,products,ProductCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Product"
+configurations,products,ProductCreatePage,CLOSE_X,resource-id,"buttonInside(""popupTitleMain_close"
+configurations,products,ProductCreatePage,NAME_INPUT,resource-id,"id(""addProduct_productNameField"
+configurations,products,ProductCreatePage,NAME_ANY,other,NAME_INPUT
+configurations,products,ProductCreatePage,CODE_INPUT,resource-id,"id(""addProduct_productCodeField"
+configurations,products,ProductCreatePage,CODE_ANY,other,CODE_INPUT
+configurations,products,ProductCreatePage,DESC_INPUT,resource-id,"id(""addProduct_descriptionField"
+configurations,products,ProductCreatePage,DESC_ANY,other,DESC_INPUT
+configurations,products,ProductCreatePage,CONVERSION_VALUE_INPUT,resource-id,"id(""addProduct_conversionValueField"
+configurations,products,ProductCreatePage,CONVERSION_VALUE_ANY,other,CONVERSION_VALUE_INPUT
+configurations,products,ProductCreatePage,PRODUCT_GROUP_DROPDOWN,resource-id,"id(""addProduct_productGroupDropdown"
+configurations,products,ProductCreatePage,PRODUCT_UOM_DROPDOWN,resource-id,"id(""addProduct_uomDropdown"
+configurations,products,ProductCreatePage,CONVERSION_UOM_DROPDOWN,resource-id,"id(""addProduct_conversionUomDropdown"
+configurations,products,ProductCreatePage,EDIT_IMAGE_BTN,resource-id,"id(""addProduct_editImageBtn"
+configurations,products,ProductCreatePage,ADD_RAW_MATERIAL_BTN,resource-id,"id(""addProduct_addRawMaterialBtn"
+configurations,products,ProductCreatePage,DROPDOWN_OPTIONS,XPath,//android.widget.Button[@clickable='true' and string-length(@content-desc) > 0 and not(@content-desc='Submit') and not(@content-desc='Save') and not(@content-de
+configurations,products,ProductCreatePage,PRODUCT_ID_FIELD,content-desc,".descriptionStartsWith(""#PSA"
+configurations,products,ProductCreatePage,STATUS_BUTTON,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,products,ProductCreatePage,EDIT_BTN,resource-id,"idMatching(""productWidget_editBtn_[0-9]"
+configurations,products,ProductCreatePage,DELETE_BTN,resource-id,"idMatching(""productWidget_deleteBtn_[0-9]"
+configurations,products,ProductCreatePage,DUPLICATE_ROW_BTN,resource-id,"idMatching(""productWidget_duplicateBtn_[0-9]"
+configurations,products,ProductCreatePage,PRODUCT_ROWS,resource-id,"idMatching(""productWidget_card_[0-9]"
+configurations,products,ProductCreatePage,PRODUCT_LIST_ADD,resource-id,"id(""product_addBtn"
+configurations,products,ProductCreatePage,PRODUCT_LIST_SEARCH,resource-id,"id(""product_searchBtn"
+configurations,products,ProductCreatePage,PRODUCT_LIST_SORT,resource-id,"id(""product_sortBtn"
+configurations,products,ProductCreatePage,PRODUCT_LIST_FILTER,resource-id,"id(""product_filterBtn"
+configurations,products,ProductCreatePage,RAW_MATERIALS_LABEL,content-desc,".descriptionContains(""Raw Materials"
+configurations,products,ProductCreatePage,MACHINE_SUBSCRIPTION_LABEL,content-desc,".descriptionContains(""Machine Subscription"
+configurations,products,ProductCreatePage,UPLOAD_PDF_LABEL,content-desc,".descriptionContains(""Upload PDF"
+configurations,products,ProductCreatePage,SELECT_SHEET_CHECKBOXES,class name,"AppiumBy.className(""android.widget.CheckBox"
+configurations,products,ProductCreatePage,ACTION_MENUS_SHEET,content-desc,".descriptionContains(""Action Menus"
+configurations,products,ProductCreatePage,SCRAP_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Scrap Subscription'] | //*[@content-desc='Scrap Subscription']
+configurations,products,ProductCreatePage,SCRAP_SUB_POPUP,content-desc,".descriptionContains(""Add Scraps"
+configurations,products,ProductCreatePage,SCRAP_SUB_CLOSE,XPath,"//android.view.View[contains(@content-desc,'Add Scraps')]//android.widget.Button[not(@content-desc)])[1]"
+configurations,products,ProductCreatePage,SCRAP_SUB_ADD,XPath,"//android.view.View[contains(@content-desc,'Add Scraps')]//android.widget.Button[not(@content-desc)])[2]"
+configurations,products,ProductCreatePage,SCRAP_ROWS,XPath,"//android.widget.Button[starts-with(@content-desc,'#SCA')]"
+configurations,products,ProductCreatePage,SCRAP_DELETE_ICONS,XPath,"//android.widget.Button[starts-with(@content-desc,'#SCA')]/android.widget.ImageView"
+configurations,products,ProductCreatePage,SCRAP_TOGGLES,XPath,"//android.widget.Button[starts-with(@content-desc,'#SCA')]//android.widget.Switch"
+configurations,products,ProductCreatePage,SCRAP_SUB_SUBMIT,XPath,"//android.view.View[contains(@content-desc,'Add Scraps')]//android.widget.Button[@content-desc='Submit']"
+configurations,products,ProductCreatePage,SELECT_SCRAPS_SHEET,content-desc,".descriptionContains(""Select Scraps"
+configurations,products,ProductCreatePage,SCRAP_SEARCH_INPUT,XPath,//android.widget.EditText[@hint='Search scrap item']
+configurations,products,ProductCreatePage,SELECT_ALL_BTN,accessibility id,Select All
+configurations,products,ProductCreatePage,SELECT_SCRAPS_SUBMIT,XPath,//android.view.View[@content-desc='Select Scraps']/following-sibling::android.widget.Button[@content-desc='Submit']
+configurations,products,ProductCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,products,ProductCreatePage,ANY_REQUIRED_ERROR_TEXT,other,".textContains(""This field is required"
+configurations,products,ProductCreatePage,GENERIC_VALIDATION_ERROR,other,".textMatches(""(?i).*(required|invalid|already exists|duplicate).*"
+configurations,products,ProductCreatePage,GENERIC_VALIDATION_ERROR_DESC,content-desc,".descriptionMatches(""(?i).*(required|invalid|already exists|duplicate).*"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add Product Setup Type"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Product Setup Type"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Product Setup Type"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,ACTION_MENUS_SHEET,XPath,//android.view.View[@content-desc='Action Menus']
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Machine Subscription']
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_SUBSCRIPTION_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_SUBSCRIPTION_CLOSE_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][1]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_ADD_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][2]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_ITEMS_IN_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[starts-with(@content-desc,'#MCA')]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_DELETE_ICONS,XPath,"//android.widget.Button[starts-with(@content-desc,'#MCA')]/android.widget.ImageView"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_SELECT_SHEET,content-desc,".descriptionStartsWith(""Select Machines"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_SELECT_ITEMS,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,UNCHECKED_MACHINE_ITEM,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,SELECT_DURATION_POPUP,content-desc,".descriptionContains(""Select Duration"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,SELECT_MACHINES_POPUP,content-desc,".descriptionContains(""Select Machines"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,DURATION_MIN_ALERT,content-desc,".descriptionContains(""Duration should be at least 1 minute"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,NAME_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Product Setup Name') or contains(@hint,'Setup Name')]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,DESC_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Description')]"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,MACHINE_OUTPUT_TIMER_FIELD,XPath,//android.view.View[@hint='Machine Output Timer *']
+configurations,productsetuptypes,ProductSetupTypeCreatePage,PRODUCT_SETUP_TIMER_FIELD,XPath,//android.view.View[@hint='Product Setup Timer *']
+configurations,productsetuptypes,ProductSetupTypeCreatePage,NAME_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"").instance(0"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,GENERIC_VALIDATION_ERROR,content-desc,".descriptionContains(""required"
+configurations,productsetuptypes,ProductSetupTypeCreatePage,PST_ID_FIELD,content-desc,".descriptionStartsWith(""#STA"
+configurations,rawmaterials,RawMaterialCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add Raw Material"
+configurations,rawmaterials,RawMaterialCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Raw Material"
+configurations,rawmaterials,RawMaterialCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Raw Material"
+configurations,rawmaterials,RawMaterialCreatePage,NAME_INPUT,XPath,"//android.widget.EditText[contains(@hint,'Name') or contains(@hint,'name')]"
+configurations,rawmaterials,RawMaterialCreatePage,DESC_INPUT,content-desc,"//android.widget.EditText[contains(@hint,'Description') or contains(@hint,'description')]"
+configurations,rawmaterials,RawMaterialCreatePage,UOM_DROPDOWN,XPath,"//android.widget.Button[starts-with(@content-desc,'UOM')] | //android.view.View[@content-desc='UOM'] | //android.widget.Button[@content-desc='UOM']"
+configurations,rawmaterials,RawMaterialCreatePage,RMA_ID_FIELD,content-desc,".descriptionStartsWith(""#RMA"
+configurations,rawmaterials,RawMaterialCreatePage,STATUS_BUTTON,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,rawmaterials,RawMaterialCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,rawmaterials,RawMaterialCreatePage,NAME_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"").instance(0"
+configurations,rawmaterials,RawMaterialCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,rawmaterials,RawMaterialCreatePage,GENERIC_VALIDATION_ERROR,content-desc,".descriptionContains(""required"
+configurations,scraps,ScrapCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add New Scrap Item"
+configurations,scraps,ScrapCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Scrap Item"
+configurations,scraps,ScrapCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Scrap Item"
+configurations,scraps,ScrapCreatePage,CLOSE_X,XPath,"//android.view.View[contains(@content-desc,'Scrap Item')]//android.widget.Button[not(@content-desc)]"
+configurations,scraps,ScrapCreatePage,NAME_INPUT,XPath,//android.widget.EditText[@hint='Scrap Name *']
+configurations,scraps,ScrapCreatePage,NAME_ANY,XPath,//*[@hint='Scrap Name *']
+configurations,scraps,ScrapCreatePage,DESC_INPUT,XPath,//android.widget.EditText[@hint='Description']
+configurations,scraps,ScrapCreatePage,DESC_ANY,XPath,//*[@hint='Description']
+configurations,scraps,ScrapCreatePage,SCRAP_TYPE_DROPDOWN,XPath,"//android.widget.Button[starts-with(@content-desc,'Scrap Type')]"
+configurations,scraps,ScrapCreatePage,METRICS_DROPDOWN,XPath,"//android.widget.Button[starts-with(@content-desc,'Matrics') or starts-with(@content-desc,'Metrics')]"
+configurations,scraps,ScrapCreatePage,UOM_DROPDOWN,XPath,"//android.widget.Button[starts-with(@content-desc,'UOM')]"
+configurations,scraps,ScrapCreatePage,DROPDOWN_OPTIONS,XPath,//android.widget.Button[@clickable='true' and string-length(@content-desc) > 0 and not(@content-desc='Submit') and not(@content-desc='Save') and not(@content-de
+configurations,scraps,ScrapCreatePage,SCRAP_ID_FIELD,content-desc,".descriptionStartsWith(""#SCA"
+configurations,scraps,ScrapCreatePage,STATUS_BUTTON,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,scraps,ScrapCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,scraps,ScrapCreatePage,DELETE_BTN,XPath,//android.widget.Button[@content-desc='Delete' or @text='Delete']
+configurations,scraps,ScrapCreatePage,DELETE_CONFIRMATION_POPUP,XPath,"//*[contains(@content-desc,'Delete Confirmation') or contains(@text,'Delete Confirmation') or contains(@content-desc,'Are you sure') or contains(@text,'Are you "
+configurations,scraps,ScrapCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,scraps,ScrapCreatePage,ANY_REQUIRED_ERROR_TEXT,other,".textContains(""This field is required"
+configurations,scraps,ScrapCreatePage,GENERIC_VALIDATION_ERROR,other,".textMatches(""(?i).*(required|invalid|already exists|duplicate).*"
+configurations,scraps,ScrapCreatePage,GENERIC_VALIDATION_ERROR_DESC,content-desc,".descriptionMatches(""(?i).*(required|invalid|already exists|duplicate).*"
+configurations,scraps,ScrapCreatePage,ACTION_MENUS_SHEET,content-desc,".descriptionContains(""Action Menus"
+configurations,scraps,ScrapCreatePage,PRODUCT_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Product Subscription'] | //*[@content-desc='Product Subscription']
+configurations,scraps,ScrapCreatePage,PRODUCT_SUBSCRIPTION_POPUP,content-desc,".descriptionContains(""Add Products"
+configurations,scraps,ScrapCreatePage,ADD_PRODUCTS_LABEL,other,PRODUCT_SUBSCRIPTION_POPUP
+configurations,scraps,ScrapCreatePage,PRODUCT_SUB_CLOSE,XPath,"//android.view.View[contains(@content-desc,'Add Products')]//android.widget.Button[not(@content-desc)])[1]"
+configurations,scraps,ScrapCreatePage,PRODUCT_SUB_ADD,XPath,"//android.view.View[contains(@content-desc,'Add Products')]//android.widget.Button[not(@content-desc)])[2]"
+configurations,scraps,ScrapCreatePage,PRODUCT_ROWS,XPath,"//android.widget.Button[starts-with(@content-desc,'#PSA')]"
+configurations,scraps,ScrapCreatePage,PRODUCT_DELETE_ICONS,XPath,"//android.widget.Button[starts-with(@content-desc,'#PSA')]/android.widget.ImageView"
+configurations,scraps,ScrapCreatePage,PRODUCT_SUB_SUBMIT,XPath,"//android.view.View[contains(@content-desc,'Add Products')]//android.widget.Button[@content-desc='Submit']"
+configurations,scraps,ScrapCreatePage,SELECT_PRODUCTS_SHEET,content-desc,".descriptionContains(""Select Products"
+configurations,scraps,ScrapCreatePage,PRODUCT_CHECKBOXES,class name,"AppiumBy.className(""android.widget.CheckBox"
+configurations,scraps,ScrapCreatePage,SELECT_PRODUCTS_SUBMIT,XPath,//android.view.View[@content-desc='Select Products']/following-sibling::android.widget.Button[@content-desc='Submit']
+configurations,scraps,ScrapCreatePage,SEARCH_PRODUCT_INPUT,XPath,//android.widget.EditText[@hint='Search Product']
+configurations,scraps,ScrapCreatePage,SELECT_ALL_BTN,accessibility id,Select All
+configurations,scraps,ScrapCreatePage,PRODUCT_TOGGLES,XPath,"//android.widget.Button[starts-with(@content-desc,'#PSA')]//android.widget.Switch"
+configurations,shifts,ShiftCreatePage,ADD_POPUP,content-desc,".descriptionContains(""Add New Shift"
+configurations,shifts,ShiftCreatePage,EDIT_POPUP,content-desc,".descriptionContains(""Edit Shift"
+configurations,shifts,ShiftCreatePage,VIEW_POPUP,content-desc,".descriptionContains(""View Shift"
+configurations,shifts,ShiftCreatePage,CLOSE_X,XPath,//android.view.View[@content-desc='Add New Shift' or @content-desc='Edit Shift' or @content-desc='View Shift']//android.widget.Button[not(@content-desc)]
+configurations,shifts,ShiftCreatePage,NAME_INPUT,XPath,"//android.widget.EditText[starts-with(@hint,'Shift Name')]"
+configurations,shifts,ShiftCreatePage,NAME_ANY,XPath,"//*[starts-with(@hint,'Shift Name')]"
+configurations,shifts,ShiftCreatePage,SHIFT_START_FIELD,XPath,"//*[starts-with(@hint,'Shift Start')]"
+configurations,shifts,ShiftCreatePage,SHIFT_END_FIELD,XPath,"//*[starts-with(@hint,'Shift End')]"
+configurations,shifts,ShiftCreatePage,SHIFT_DURATION_ANY,XPath,//*[@hint='Shift Duration']
+configurations,shifts,ShiftCreatePage,WORK_HOURS_ANY,XPath,//*[@hint='Work Hours']
+configurations,shifts,ShiftCreatePage,START_TIME_PICKER,content-desc,".descriptionContains(""Start Time"
+configurations,shifts,ShiftCreatePage,END_TIME_PICKER,content-desc,".descriptionContains(""End Time"
+configurations,shifts,ShiftCreatePage,TIME_PICKER_CLOSE,XPath,//android.view.View[@content-desc='Start Time' or @content-desc='End Time']//android.widget.Button[not(@content-desc)]
+configurations,shifts,ShiftCreatePage,SHIFT_BREAKS_LABEL,content-desc,".descriptionContains(""Shift Breaks"
+configurations,shifts,ShiftCreatePage,SHIFT_BREAKS_ADD,XPath,//*[@content-desc='Shift Breaks']/following::android.widget.Button[1]
+configurations,shifts,ShiftCreatePage,ADD_BREAK_SHEET,content-desc,".descriptionContains(""Add Break"
+configurations,shifts,ShiftCreatePage,BREAK_NAME_INPUT,XPath,"//android.widget.EditText[starts-with(@hint,'Break Name')]"
+configurations,shifts,ShiftCreatePage,BREAK_START_FIELD,XPath,"//*[starts-with(@hint,'Break Start')]"
+configurations,shifts,ShiftCreatePage,BREAK_END_FIELD,XPath,"//*[starts-with(@hint,'Break End')]"
+configurations,shifts,ShiftCreatePage,BREAK_ROWS,XPath,"//android.widget.Button[contains(@content-desc,' - ')]"
+configurations,shifts,ShiftCreatePage,BREAK_DELETE_ICONS,XPath,"//android.widget.Button[contains(@content-desc,' - ')]/android.widget.ImageView"
+configurations,shifts,ShiftCreatePage,SHIFT_ID_FIELD,content-desc,".descriptionStartsWith(""#SHA"
+configurations,shifts,ShiftCreatePage,STATUS_BUTTON,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,shifts,ShiftCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,shifts,ShiftCreatePage,DELETE_BTN,XPath,//android.widget.Button[@content-desc='Delete' or @text='Delete']
+configurations,shifts,ShiftCreatePage,DELETE_CONFIRMATION_POPUP,XPath,"//*[contains(@content-desc,'Delete Confirmation') or contains(@text,'Delete Confirmation') or contains(@content-desc,'Are you sure') or contains(@text,'Are you "
+configurations,shifts,ShiftCreatePage,ANY_REQUIRED_ERROR,content-desc,".descriptionContains(""This field is required"
+configurations,shifts,ShiftCreatePage,ANY_REQUIRED_ERROR_TEXT,other,".textContains(""This field is required"
+configurations,shifts,ShiftCreatePage,GENERIC_VALIDATION_ERROR,other,".textMatches(""(?i).*(required|invalid).*"
+configurations,shifts,ShiftCreatePage,GENERIC_VALIDATION_ERROR_DESC,content-desc,".descriptionMatches(""(?i).*(required|invalid).*"
+configurations,spares,SpareCreatePage,SPARE_CLOSE_BTN,XPath,//android.view.View[@content-desc='Add New Spare' or @content-desc='Edit Spare' or @content-desc='View Spare' or @content-desc='Spare Stock Update']//android.wi
+configurations,spares,SpareCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,spares,SpareCreatePage,ERR_FIELD_REQUIRED,content-desc,".descriptionContains(""This field is required"
+configurations,spares,SpareCreatePage,ERR_STOCK_FMT,content-desc,".descriptionMatches(""(?i).*(invalid|exceed|digit|format|decimal|range|numeric).*"
+configurations,spares,SpareCreatePage,ERR_DUPLICATE,content-desc,".descriptionMatches(""(?i).*(already exists|duplicate).*"
+configurations,spares,SpareCreatePage,ERR_ANY_VALIDATION,content-desc,".descriptionMatches(""(?i).*(required|invalid|already exists|duplicate|exceed|digit|format).*"
+configurations,spares,SpareCreatePage,DISMISS_BACKDROP,content-desc,".descriptionContains(""Dismiss"
+configurations,spares,SpareCreatePage,UOM_OPTION_BTN,content-desc,".className(""android.widget.Button"").descriptionMatches(""^(?!UOM|Submit|Save|Close|Cancel|X$)[A-Za-z0-9][A-Za-z0-9 /()._-]*$"
+configurations,users,UserCreatePage,PROFILE_BUTTON,resource-id,PROFILE_BUTTON
+configurations,users,UserCreatePage,DRAWER_BACK_BTN,resource-id,DRAWER_BACK
+configurations,users,UserCreatePage,ACCOUNT_PREFERENCES_HEADER,resource-id,ACCOUNT_PREFERENCES_HEADER
+configurations,users,UserCreatePage,ADD_USER_SCREEN,XPath,//android.view.View[@content-desc='Add New User']
+configurations,users,UserCreatePage,EDIT_USER_SCREEN,XPath,//android.view.View[@content-desc='Edit User']
+configurations,users,UserCreatePage,VIEW_USER_SCREEN,XPath,//android.view.View[@content-desc='View User']
+configurations,users,UserCreatePage,DUPLICATE_USER_SCREEN,XPath,//android.view.View[@content-desc='Duplicate User']
+configurations,users,UserCreatePage,USER_NAME_INPUT,XPath,//android.widget.EditText[@hint='User Name *']
+configurations,users,UserCreatePage,EMAIL_INPUT,XPath,//android.widget.EditText[@hint='Email ID *']
+configurations,users,UserCreatePage,PHONE_INPUT,XPath,//android.widget.EditText[@hint='Phone No *']
+configurations,users,UserCreatePage,EMERGENCY_NO_INPUT,XPath,//android.widget.EditText[@hint='Emergency No']
+configurations,users,UserCreatePage,EMP_CODE_INPUT,XPath,//android.widget.EditText[@hint='Emp Code']
+configurations,users,UserCreatePage,BLOOD_GROUP_BTN,XPath,"//android.widget.Button[starts-with(@content-desc,'Blood Group')]"
+configurations,users,UserCreatePage,DOB_FIELD,XPath,"//android.view.View[starts-with(@hint,'Date of Birth')]"
+configurations,users,UserCreatePage,DOJ_FIELD,XPath,"//android.view.View[starts-with(@hint,'Date of Joining')]"
+configurations,users,UserCreatePage,ADDRESS1_INPUT,XPath,//android.widget.EditText[@hint='Address Line I']
+configurations,users,UserCreatePage,ADDRESS2_INPUT,XPath,//android.widget.EditText[@hint='Address Line II']
+configurations,users,UserCreatePage,PIN_CODE_INPUT,XPath,//android.widget.EditText[@hint='Pin Code']
+configurations,users,UserCreatePage,CITY_INPUT,XPath,//android.widget.EditText[@hint='City']
+configurations,users,UserCreatePage,STATE_INPUT,XPath,//android.widget.EditText[@hint='State']
+configurations,users,UserCreatePage,COUNTRY_INPUT,XPath,//android.widget.EditText[@hint='Country']
+configurations,users,UserCreatePage,ROLES_BTN,XPath,"//android.widget.Button[starts-with(@content-desc,'Roles')]"
+configurations,users,UserCreatePage,TEAMS_SECTION,XPath,"//android.view.View[starts-with(@content-desc,'Teams')]"
+configurations,users,UserCreatePage,USER_ID_FIELD,content-desc,".descriptionStartsWith(""#USR"
+configurations,users,UserCreatePage,STATUS_FIELD,XPath,//android.view.View[@content-desc='Active' or @content-desc='Inactive']
+configurations,users,UserCreatePage,DUPLICATE_BTN,XPath,//android.widget.Button[@content-desc='Duplicate']
+configurations,users,UserCreatePage,EDIT_BTN,accessibility id,Edit
+configurations,users,UserCreatePage,DATE_PICKER_OK,accessibility id,OK
+configurations,users,UserCreatePage,DATE_PICKER_CANCEL,accessibility id,Cancel
+configurations,users,UserCreatePage,YEAR_DROPDOWN_BTN,XPath,"//android.widget.Button[starts-with(@content-desc,'Select year')]"
+configurations,users,UserCreatePage,NEXT_MONTH_BTN,XPath,//android.widget.Button[@content-desc='Next month']
+configurations,users,UserCreatePage,PREV_MONTH_BTN,XPath,//android.widget.Button[@content-desc='Previous month']
+configurations,users,UserCreatePage,SUBMIT_BTN,XPath,//android.widget.Button[@content-desc='Submit']
+configurations,users,UserCreatePage,ERR_FIELD_REQUIRED,content-desc,".descriptionContains(""This field is required"
+configurations,users,UserCreatePage,ERR_INVALID_EMAIL,content-desc,".descriptionMatches(""(?i).*(invalid.*email|valid.*email|email.*format).*"
+configurations,users,UserCreatePage,ERR_DUPLICATE_EMAIL,content-desc,".descriptionMatches(""(?i).*(email.*already|already.*email|duplicate.*email).*"
+configurations,users,UserCreatePage,ERR_DUPLICATE_PHONE,content-desc,".descriptionMatches(""(?i).*(phone.*already|already.*phone|duplicate.*phone).*"
+configurations,users,UserCreatePage,ERR_INVALID_PHONE,content-desc,".descriptionMatches(""(?i).*(invalid.*phone|phone.*digit|must be 10|10.*digit).*"
+configurations,users,UserCreatePage,ERR_ANY_VALIDATION,content-desc,".descriptionMatches(""(?i).*(required|invalid|already exists|already exist|duplicate|exceed|digit|format|must be|already taken|already registered).*"
+configurations,users,UserCreatePage,ERR_ANY_VALIDATION_TEXT,other,".textMatches(""(?i).*(required|invalid|already exists|already exist|duplicate|exceed|digit|format|must be|already taken|already registered).*"
+configurations,users,UserCreatePage,ACTION_MENUS_SHEET,XPath,//android.view.View[@content-desc='Action Menus']
+configurations,users,UserCreatePage,MACHINE_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Machine Subscription']
+configurations,users,UserCreatePage,UNIT_SUBSCRIPTION_OPTION,XPath,//android.widget.ImageView[@content-desc='Unit Subscription']
+configurations,users,UserCreatePage,UNIT_SUBSCRIPTION_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Unit Subscription')]"
+configurations,users,UserCreatePage,UNIT_SUBSCRIPTION_CLOSE_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Unit Subscription')]//android.widget.Button[not(@content-desc)][1]"
+configurations,users,UserCreatePage,UNIT_ITEMS_IN_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Unit Subscription')]//android.view.View[@focusable='true' and not(starts-with(@content-desc,'Unit Subscription'))"
+configurations,users,UserCreatePage,MACHINE_SUBSCRIPTION_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]"
+configurations,users,UserCreatePage,MACHINE_SUBSCRIPTION_CLOSE_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][1]"
+configurations,users,UserCreatePage,MACHINE_ADD_BTN,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[not(@content-desc)][2]"
+configurations,users,UserCreatePage,MACHINE_ITEMS_IN_POPUP,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[@content-desc and ./android.widget.ImageView]"
+configurations,users,UserCreatePage,MACHINE_DELETE_ICONS,XPath,"//android.view.View[starts-with(@content-desc,'Machine Subscription')]//android.widget.Button[@content-desc]/android.widget.ImageView[last()]"
+configurations,users,UserCreatePage,MACHINE_SELECT_SHEET,content-desc,".descriptionStartsWith(""Select Machines"
+configurations,users,UserCreatePage,MACHINE_SELECT_ITEMS,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"
+configurations,users,UserCreatePage,UNCHECKED_MACHINE_ITEM,resource-id (pattern),".resourceIdMatches(""machineSubsList_itemTile_.*"").childSelector(.className(""android.widget.CheckBox"").checked(false"
+configurations,users,UserCreatePage,MACHINE_SELECT_SHEET_SUBMIT,resource-id,"tapTargetInside(""machineSubsList_submitBtn"
+configurations,users,UserCreatePage,LOGIN_SCREEN,accessibility id,"io.appium.java_client.""Login to your account"
+configurations,users,UserCreatePage,SYSTEM_SHADE,other,"io.appium.java_client.AppiumBy.id(""com.android.systemui:id/notification_stack_scroller"

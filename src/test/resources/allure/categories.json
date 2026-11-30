@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Device or Appium connection lost (not an app problem)",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?is).*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED).*"
+  },
+  {
+    "name": "Test setup or test data problem (not an app problem)",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)[\\w.$]+: (?:Test setup problem|Precondition not met)\\b.*"
+  },
+  {
+    "name": "Check failed: the app did not show what the test expected",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)(?!(?i:.*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED)))[\\w.$]*(?:Assertion\\w*|ComparisonFailure|MultipleFailuresError)\\b.*"
+  },
+  {
+    "name": "Element not found on the screen",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)(?!(?i:.*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED)))org\\.openqa\\.selenium\\.(?:NoSuchElementException|StaleElementReferenceException|ElementNotInteractableException|ElementClickInterceptedException|InvalidSelectorException|InvalidElementStateException|ElementNotVisibleException)\\b.*"
+  },
+  {
+    "name": "Timed out waiting for the app",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)(?!(?i:.*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED)))(?:org\\.openqa\\.selenium\\.TimeoutException|java\\.util\\.concurrent\\.TimeoutException|org\\.awaitility\\.core\\.ConditionTimeoutException)\\b.*"
+  },
+  {
+    "name": "Network error",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)(?!(?i:.*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED)))(?:java\\.net\\.(?:ConnectException|SocketTimeoutException|UnknownHostException|SocketException)|javax\\.net\\.ssl\\.SSL\\w*Exception|org\\.apache\\.(?:http|hc\\.core5\\.http)\\.NoHttpResponseException)\\b.*"
+  },
+  {
+    "name": "Other errors (read the message)",
+    "matchedStatuses": [
+      "failed",
+      "broken"
+    ],
+    "traceRegex": "(?s)(?!(?i:.*(?:socket hang up|UiAutomator2 server|instrumentation process is not running|A session is either terminated or not started|Could not start a new session|session not created|Could not proxy command to the remote server|NoSuchSessionException|SessionNotCreatedException|device offline|ECONNREFUSED)))(?![\\w.$]*(?:Assertion\\w*|ComparisonFailure|MultipleFailuresError)\\b)(?!org\\.openqa\\.selenium\\.(?:NoSuchElementException|StaleElementReferenceException|ElementNotInteractableException|ElementClickInterceptedException|InvalidSelectorException|InvalidElementStateException|ElementNotVisibleException)\\b)(?!(?:org\\.openqa\\.selenium\\.TimeoutException|java\\.util\\.concurrent\\.TimeoutException|org\\.awaitility\\.core\\.ConditionTimeoutException)\\b)(?!(?:java\\.net\\.(?:ConnectException|SocketTimeoutException|UnknownHostException|SocketException)|javax\\.net\\.ssl\\.SSL\\w*Exception|org\\.apache\\.(?:http|hc\\.core5\\.http)\\.NoHttpResponseException)\\b).*"
+  }
+]

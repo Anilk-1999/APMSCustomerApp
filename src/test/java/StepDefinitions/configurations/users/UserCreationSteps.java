@@ -6,28 +6,21 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.UsersPage;
+
+import java.util.List;
+
+import pageObject.configurations.users.UserCreatePage;
 import utilities.DataGenerator;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
 
-/**
- * Step Definitions — User CREATION flow.
- *
- * Covers: UserCreation.feature
- * Shared background step used by: UserUpdate, UserView, UserDuplicate,
- *   UserMachineSubscription, UserUnitSubscription features.
- *
- * Generic steps handled by:
- *   CommonNavigationSteps → profile icon, configurations, feature navigation
- *   CommonFormSteps       → search icon, "Confirmation Alert" popup, Yes/Exit popup
- */
+/** User CREATION steps. Its background step is shared by every other User feature. */
 public class UserCreationSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private UsersPage             usersPage;
+    private UserCreatePage             usersPage;
 
     @SuppressWarnings("unused")
     public UserCreationSteps(AppHooks hooks, ScenarioContext context) {
@@ -35,8 +28,8 @@ public class UserCreationSteps {
         this.context = context;
     }
 
-    private UsersPage page() {
-        if (usersPage == null) usersPage = new UsersPage(driver);
+    private UserCreatePage page() {
+        if (usersPage == null) usersPage = new UserCreatePage(driver);
         return usersPage;
     }
 
@@ -61,17 +54,19 @@ public class UserCreationSteps {
 
     @Then("Users list should be displayed")
     public void usersListShouldBeDisplayed() {
-        Assert.assertTrue(page().waitForReturnToList(10), "Users list not displayed");
+        Assert.assertTrue(page().waitForReturnToList(10), "Users list not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @Then("Add \"+\" button should be visible in Users list")
     public void addButtonShouldBeVisibleInUsersList() {
-        Assert.assertTrue(page().isAddButtonVisible(), "Add '+' button not visible in Users list");
+        Assert.assertTrue(page().isAddButtonVisible(), "Add '+' button not visible in Users list." + " On screen: " + page().visibleMessages());
     }
 
     @When("User clicks on {string} button in Users list screen")
     public void userClicksButtonInUsersListScreen(String label) {
-        page().clickAddButton();
+        // Opens the Add form and recovers if the app shows STALE validation errors from a previous
+        // scenario's submission (form not reset by the app — see UserCreatePage.openAddUserFormFresh).
+        page().openAddUserFormFresh();
     }
 
     // ═══════════════════════════════════════════════════
@@ -82,13 +77,13 @@ public class UserCreationSteps {
     public void screenShouldBeDisplayed(String screenName) {
         switch (screenName) {
             case "Add New User" -> Assert.assertTrue(page().isAddNewUserScreenDisplayed(),
-                    "Add New User screen not displayed");
+                    "Add New User screen not displayed." + " On screen: " + page().visibleMessages());
             case "Edit User" -> Assert.assertTrue(page().isEditUserScreenDisplayed(),
-                    "Edit User screen not displayed");
+                    "Edit User screen not displayed." + " On screen: " + page().visibleMessages());
             case "View User" -> Assert.assertTrue(page().isViewUserScreenDisplayed(),
-                    "View User screen not displayed");
+                    "View User screen not displayed." + " On screen: " + page().visibleMessages());
             case "Duplicate User" -> Assert.assertTrue(page().isDuplicateUserScreenDisplayed(),
-                    "Duplicate User screen not displayed");
+                    "Duplicate User screen not displayed." + " On screen: " + page().visibleMessages());
             default -> System.out.println("[INFO] Screen check: " + screenName);
         }
     }
@@ -99,88 +94,100 @@ public class UserCreationSteps {
 
     @And("User Name field should be visible")
     public void userNameFieldShouldBeVisible() {
-        Assert.assertTrue(page().isUserNameFieldVisible(), "User Name field not visible");
+        Assert.assertTrue(page().isUserNameFieldVisible(), "User Name field not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("Email ID field should be visible")
     public void emailIdFieldShouldBeVisible() {
-        Assert.assertTrue(page().isEmailFieldVisible(), "Email ID field not visible");
+        Assert.assertTrue(page().isEmailFieldVisible(), "Email ID field not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("Phone No field should be visible")
     public void phoneNoFieldShouldBeVisible() {
-        Assert.assertTrue(page().isPhoneFieldVisible(), "Phone No field not visible");
+        Assert.assertTrue(page().isPhoneFieldVisible(), "Phone No field not visible." + " On screen: " + page().visibleMessages());
+    }
+
+    /** These five printed a line and passed whatever the form held. The hint is the only thing
+     *  these screens publish, so presence is checked by hint. */
+    private void assertFieldOnAddForm(String hint) {
+        Assert.assertTrue(page().isAddNewUserScreenDisplayed(),
+                "Not on the Add New User screen, so \"" + hint + "\" proves nothing."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertTrue(page().isFieldVisible(hint),
+                "The Add New User form carries no \"" + hint + "\" field."
+                + " On screen: " + page().visibleMessages());
     }
 
     @And("Emergency No field should be visible")
     public void emergencyNoFieldShouldBeVisible() {
-        System.out.println("[INFO] Emergency No field confirmed by screen structure");
+        assertFieldOnAddForm("Emergency No");
     }
 
     @And("Emp Code field should be visible")
     public void empCodeFieldShouldBeVisible() {
-        System.out.println("[INFO] Emp Code field confirmed by screen structure");
+        assertFieldOnAddForm("Emp Code");
     }
 
     @And("Blood Group dropdown should be visible")
     public void bloodGroupDropdownShouldBeVisible() {
-        Assert.assertTrue(page().isBloodGroupFieldVisible(), "Blood Group dropdown not visible");
+        Assert.assertTrue(page().isBloodGroupFieldVisible(), "Blood Group dropdown not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("DOB field should be visible")
     public void dobFieldShouldBeVisible() {
-        Assert.assertTrue(page().isDOBFieldVisible(), "DOB field not visible");
+        Assert.assertTrue(page().isDOBFieldVisible(), "DOB field not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("DOJ field should be visible")
     public void dojFieldShouldBeVisible() {
-        Assert.assertTrue(page().isDOJFieldVisible(), "DOJ field not visible");
+        Assert.assertTrue(page().isDOJFieldVisible(), "DOJ field not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("Address Line I field should be visible")
     public void addressLine1FieldShouldBeVisible() {
-        System.out.println("[INFO] Address Line I field confirmed by screen structure");
+        assertFieldOnAddForm("Address Line I");
     }
 
     @And("Address Line II field should be visible")
     public void addressLine2FieldShouldBeVisible() {
-        System.out.println("[INFO] Address Line II field confirmed by screen structure");
+        assertFieldOnAddForm("Address Line II");
     }
 
     @And("Pin Code field should be visible")
     public void pinCodeFieldShouldBeVisible() {
-        System.out.println("[INFO] Pin Code field confirmed by screen structure");
+        assertFieldOnAddForm("Pin Code");
     }
 
     @And("City field should be visible")
     public void cityFieldShouldBeVisible() {
-        System.out.println("[INFO] City field confirmed by screen structure");
+        Assert.assertTrue(page().isCityFieldVisible(),
+                "City field not visible on the Add New User form."
+                        + " On screen: " + page().visibleMessages());
     }
 
     @And("State field should be visible")
     public void stateFieldShouldBeVisible() {
-        System.out.println("[INFO] State field confirmed by screen structure");
+        Assert.assertTrue(page().isStateFieldVisible(),
+                "State field not visible on the Add New User form."
+                        + " On screen: " + page().visibleMessages());
     }
 
     @And("Country field should be visible")
     public void countryFieldShouldBeVisible() {
-        System.out.println("[INFO] Country field confirmed by screen structure");
+        Assert.assertTrue(page().isCountryFieldVisible(),
+                "Country field not visible on the Add New User form."
+                        + " On screen: " + page().visibleMessages());
     }
 
     @And("Roles dropdown should be visible")
     public void rolesDropdownShouldBeVisible() {
-        Assert.assertTrue(page().isRolesFieldVisible(), "Roles dropdown not visible");
-    }
-
-    @And("Teams field should be visible")
-    public void teamsFieldShouldBeVisible() {
-        Assert.assertTrue(page().isTeamsSectionVisible(), "Teams field not visible");
+        Assert.assertTrue(page().isRolesFieldVisible(), "Roles dropdown not visible." + " On screen: " + page().visibleMessages());
     }
 
     @And("Submit button should be visible in Add New User screen")
     public void submitButtonShouldBeVisibleInAddNewUserScreen() {
         Assert.assertTrue(page().isSubmitButtonVisible(),
-                "Submit button not visible in Add New User screen");
+                "Submit button not visible in Add New User screen." + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -203,17 +210,24 @@ public class UserCreationSteps {
 
     @When("User enters valid Phone No")
     public void userEntersValidPhoneNo() {
-        page().enterPhone(DataGenerator.randomPhone());
+        String phone = DataGenerator.randomPhone();
+        context.set(ScenarioContext.USER_PHONE, phone);
+        GlobalTestData.set(GlobalTestData.USER_PHONE, phone);
+        page().enterPhone(phone);
     }
 
     @When("User selects Blood Group from dropdown")
     public void userSelectsBloodGroupFromDropdown() {
-        page().selectBloodGroup(DataGenerator.randomBloodGroup());
+        String group = DataGenerator.randomBloodGroup();
+        context.set(ScenarioContext.USER_BLOOD_GROUP, group);
+        page().selectBloodGroup(group);
     }
 
+    /** Any role the open list draws, read from the app: roles are set up per customer, and 1.0.25
+     *  dropped "Supervisor". The role picked is kept for the View screen's read-back. */
     @When("User selects Role from dropdown")
     public void userSelectsRoleFromDropdown() {
-        page().selectRole(DataGenerator.randomRole());
+        context.set(ScenarioContext.USER_ROLE, page().selectAnyRoleExcept(null));
     }
 
     // ═══════════════════════════════════════════════════
@@ -237,24 +251,28 @@ public class UserCreationSteps {
 
     @And("User enters DOB")
     public void userEntersDOB() {
-        page().enterDOB("May", "1990", "15");
+        String[] dob = DataGenerator.dobForPicker();
+        page().enterDOB(dob[0], dob[1], dob[2]);
         context.set("DOB_ENTERED", "true");
     }
 
     @And("User enters DOJ")
     public void userEntersDOJ() {
-        page().enterDOJ("June", "2015", "10");
+        String[] doj = DataGenerator.dojForPicker();
+        page().enterDOJ(doj[0], doj[1], doj[2]);
     }
 
     @And("User enters valid DOB less than DOJ")
     public void userEntersValidDOBLessThanDOJ() {
-        page().enterDOB("March", "1990", "10");
+        String[] dob = DataGenerator.dobForPicker();
+        page().enterDOB(dob[0], dob[1], dob[2]);
         context.set("DOB_ENTERED", "true");
     }
 
     @And("User enters valid DOJ greater than DOB")
     public void userEntersValidDOJGreaterThanDOB() {
-        page().enterDOJ("January", "2015", "20");
+        String[] doj = DataGenerator.dojForPicker();
+        page().enterDOJ(doj[0], doj[1], doj[2]);
     }
 
     @And("User enters Address Line I")
@@ -290,22 +308,6 @@ public class UserCreationSteps {
     @And("User enters Country")
     public void userEntersCountry() {
         page().enterCountry("India");
-    }
-
-    @And("User selects one Team")
-    public void userSelectsOneTeam() {
-        page().selectTeam("Maintenance");
-    }
-
-    @And("User selects multiple Teams")
-    public void userSelectsMultipleTeams() {
-        page().selectTeam("Maintenance");
-        page().selectTeam("Production Approval");
-    }
-
-    @And("User selects Teams")
-    public void userSelectsTeams() {
-        page().selectTeam("Maintenance");
     }
 
     // ═══════════════════════════════════════════════════
@@ -357,9 +359,6 @@ public class UserCreationSteps {
     @And("User leaves Country empty")
     public void userLeavesCountryEmpty() { /* intentional no-op */ }
 
-    @And("User leaves Teams empty")
-    public void userLeavesTeamsEmpty() { /* intentional no-op */ }
-
     // ═══════════════════════════════════════════════════
     //  INVALID / EDGE-CASE INPUT
     // ═══════════════════════════════════════════════════
@@ -385,7 +384,12 @@ public class UserCreationSteps {
     public void userEntersExistingEmailId() {
         // Use the email from the most recently CREATED user (set only on success, not on validation failures)
         String email = GlobalTestData.get(GlobalTestData.CONFIRMED_USER_EMAIL);
-        page().enterEmail(email != null ? email : "existing@example.com");
+        // No fallback address. "existing@apms.ai" is a duplicate only if someone happens to hold
+        // it; when nobody does, the app accepts the form and the scenario passes on a creation.
+        Assert.assertNotNull(email,
+                "No User has been created in this run, so there is no Email ID known to exist and"
+                + " nothing for the app to reject as a duplicate. Run a creation scenario first.");
+        page().enterEmail(email);
     }
 
     @When("User enters only spaces in Email ID field")
@@ -395,7 +399,14 @@ public class UserCreationSteps {
 
     @When("User enters existing Phone No")
     public void userEntersExistingPhoneNo() {
-        page().enterPhone("9000000001");
+        // The number of the most recently CREATED user, exactly as the duplicate-email step takes
+        // its address. This was the literal "9000000001", which is a duplicate only if some user
+        // happens to hold it — so the scenario proved nothing whenever no one did.
+        String phone = GlobalTestData.get(GlobalTestData.CONFIRMED_USER_PHONE);
+        Assert.assertNotNull(phone,
+                "No User has been created in this run, so there is no Phone No known to exist and"
+                + " nothing for the app to reject as a duplicate. Run a creation scenario first.");
+        page().enterPhone(phone);
     }
 
     @When("User enters Phone No with less than 10 digits")
@@ -425,19 +436,30 @@ public class UserCreationSteps {
 
     @Then("Phone No field should not accept more than 10 digits")
     public void phoneNoFieldShouldNotAcceptMoreThan10Digits() {
+        // Two ways this used to pass without proving anything: a null value — the field
+        // could not even be read — counted as success, and so did a field that kept
+        // NOTHING, because 0 is also "no more than 10". The cap means exactly 10 survive.
         String value = page().getEditTextValue("Phone No *");
-        Assert.assertTrue(value == null || value.length() <= 10,
-                "Phone No field accepted more than 10 digits, actual length: "
-                        + (value != null ? value.length() : "null"));
+        Assert.assertNotNull(value,
+                "Phone No could not be read after typing 14 digits, so its cap was never tested."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertEquals(value.length(), 10,
+                "Phone No holds \"" + value + "\" (" + value.length() + " characters) after 14 digits"
+                + " were typed; the field caps at 10.");
     }
 
     @Then("Phone No field should contain exactly 10 digits")
     public void phoneNoFieldShouldContainExactly10Digits() {
+        // "Treat null as constraint enforced" skipped the assertion whenever the field could not
+        // be read, so an empty Phone No passed a step that exists to prove it holds ten digits.
+        // The cap step above reads this same field and asserts on its length.
         String value = page().getEditTextValue("Phone No *");
-        // Flutter numeric-only fields may not expose value via getText() — treat null as constraint enforced
-        if (value == null || value.isEmpty()) return;
+        Assert.assertNotNull(value,
+                "Phone No could not be read, so its contents were never checked."
+                + " On screen: " + page().visibleMessages());
         Assert.assertEquals(value.length(), 10,
-                "Expected 10 digits in Phone No, got: " + value.length());
+                "Phone No holds \"" + value + "\" (" + value.length()
+                + " characters); exactly 10 were expected.");
     }
 
     // ═══════════════════════════════════════════════════
@@ -459,42 +481,48 @@ public class UserCreationSteps {
         page().enterEmergencyNo("12345678901234"); // field should cap at 10
     }
 
+    /** The keyboard's type cannot be read, but what the field KEEPS can: a numeric-only field
+     *  drops the letters out of a mixed string. */
     @Then("Emergency No field should show numeric keyboard only")
     public void emergencyNoFieldShouldShowNumericKeyboardOnly() {
-        // Numeric input type is enforced at layout level — confirmed by keyboard type
-        System.out.println("[INFO] Emergency No numeric keyboard enforced at input type level");
-    }
-
-    @Then("Emergency No field should not accept non-numeric characters")
-    public void emergencyNoFieldShouldNotAcceptNonNumericCharacters() {
-        String value = page().getEditTextValue("Emergency No");
-        if (value != null && !value.isEmpty()) {
-            Assert.assertTrue(value.matches("[0-9]*"),
-                    "Emergency No field contains non-numeric characters: " + value);
-        }
+        assertNumericOnly("Emergency No");
     }
 
     @Then("Emergency No field should not accept more than 10 digits")
     public void emergencyNoFieldShouldNotAcceptMoreThan10Digits() {
+        // Two ways this used to pass without proving anything: a null value — the field
+        // could not even be read — counted as success, and so did a field that kept
+        // NOTHING, because 0 is also "no more than 10". The cap means exactly 10 survive.
         String value = page().getEditTextValue("Emergency No");
-        Assert.assertTrue(value == null || value.length() <= 10,
-                "Emergency No field accepted more than 10 digits, length: "
-                        + (value != null ? value.length() : "null"));
+        Assert.assertNotNull(value,
+                "Emergency No could not be read after typing 14 digits, so its cap was never tested."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertEquals(value.length(), 10,
+                "Emergency No holds \"" + value + "\" (" + value.length() + " characters) after 14 digits"
+                + " were typed; the field caps at 10.");
     }
 
     @Then("Emergency No field should contain exactly 10 digits")
     public void emergencyNoFieldShouldContainExactly10Digits() {
+        // The early return here — "treat null as constraint enforced" — meant an unreadable or
+        // empty field passed this step without the assertion ever running. The step above reads
+        // the same field and asserts on its length, so the value is plainly readable.
         String value = page().getEditTextValue("Emergency No");
-        // Flutter numeric-only fields may not expose value via getText() — treat null as constraint enforced
-        if (value == null || value.isEmpty()) return;
+        Assert.assertNotNull(value,
+                "Emergency No could not be read, so its contents were never checked."
+                + " On screen: " + page().visibleMessages());
         Assert.assertEquals(value.length(), 10,
-                "Expected 10 digits in Emergency No, got: " + value.length());
+                "Emergency No holds \"" + value + "\" (" + value.length()
+                + " characters); exactly 10 were expected.");
     }
 
     @Then("emergency number format validation error should be displayed")
     public void emergencyNumberFormatValidationErrorShouldBeDisplayed() {
-        Assert.assertTrue(page().isAnyValidationErrorDisplayed(),
-                "Emergency number format validation error not displayed");
+        // The message has to name THIS field — a broad match lets another field's complaint
+        // satisfy this step.
+        Assert.assertTrue(page().isValidationMessageDisplayed("Emergency"),
+                "No validation message naming Emergency No is on the form. The app is showing: \""
+                + page().firstValidationMessage() + "\". On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -518,41 +546,45 @@ public class UserCreationSteps {
 
     @Then("Pin Code field should not accept more than 6 digits")
     public void pinCodeFieldShouldNotAcceptMoreThan6Digits() {
+        // Two ways this used to pass without proving anything: a null value — the field
+        // could not even be read — counted as success, and so did a field that kept
+        // NOTHING, because 0 is also "no more than 6". The cap means exactly 6 survive.
         String value = page().getEditTextValue("Pin Code");
-        Assert.assertTrue(value == null || value.length() <= 6,
-                "Pin Code field accepted more than 6 digits, length: "
-                        + (value != null ? value.length() : "null"));
+        Assert.assertNotNull(value,
+                "Pin Code could not be read after typing 10 digits, so its cap was never tested."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertEquals(value.length(), 6,
+                "Pin Code holds \"" + value + "\" (" + value.length() + " characters) after 10 digits"
+                + " were typed; the field caps at 6.");
     }
 
     @Then("Pin Code field should contain exactly 6 digits")
     public void pinCodeFieldShouldContainExactly6Digits() {
+        // Same skipped assertion as Phone No: an unreadable or empty field returned early and
+        // the step passed. "The previous step already confirmed it" is not true either — that
+        // step checked an upper bound, which an empty field also satisfies.
         String value = page().getEditTextValue("Pin Code");
-        // Flutter numeric-only (PIN) fields do not expose their value via standard
-        // Appium getText(). If value is null/empty, the previous step already confirmed
-        // the field rejected digits beyond 6 — treat as constraint enforced.
-        if (value == null || value.isEmpty()) return;
+        Assert.assertNotNull(value,
+                "Pin Code could not be read, so its contents were never checked."
+                + " On screen: " + page().visibleMessages());
         Assert.assertEquals(value.length(), 6,
-                "Expected 6 digits in Pin Code, got: " + value.length());
+                "Pin Code holds \"" + value + "\" (" + value.length()
+                + " characters); exactly 6 were expected.");
     }
 
     @Then("Pin Code field should show numeric keyboard only")
     public void pinCodeFieldShouldShowNumericKeyboardOnly() {
-        System.out.println("[INFO] Pin Code numeric keyboard enforced at input type level");
-    }
-
-    @Then("Pin Code field should not accept non-numeric characters")
-    public void pinCodeFieldShouldNotAcceptNonNumericCharacters() {
-        String value = page().getEditTextValue("Pin Code");
-        if (value != null && !value.isEmpty()) {
-            Assert.assertTrue(value.matches("[0-9]*"),
-                    "Pin Code field contains non-numeric characters: " + value);
-        }
+        assertNumericOnly("Pin Code");
     }
 
     @Then("pin code format validation error should be displayed")
     public void pinCodeFormatValidationErrorShouldBeDisplayed() {
-        Assert.assertTrue(page().isAnyValidationErrorDisplayed(),
-                "Pin code format validation error not displayed");
+        // The Edit screen answers a short Pin Code with "Pin code must be 6 digits"; the Add form
+        // uses the same field. Matching on the field name keeps this strict without pinning the
+        // exact sentence, and the failure prints whatever the app did say.
+        Assert.assertTrue(page().isValidationMessageDisplayed("Pin code"),
+                "No validation message naming Pin Code is on the form. The app is showing: \""
+                + page().firstValidationMessage() + "\". On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -572,7 +604,7 @@ public class UserCreationSteps {
     @Then("date picker should be displayed for DOB")
     public void datePickerShouldBeDisplayedForDOB() {
         Assert.assertTrue(page().isDatePickerVisible(),
-                "Date picker not displayed after clicking DOB field");
+                "Date picker not displayed after clicking DOB field." + " On screen: " + page().visibleMessages());
     }
 
     @Then("date picker should not be displayed for DOJ")
@@ -598,7 +630,7 @@ public class UserCreationSteps {
     @Then("DOJ validation error should be displayed below DOJ field")
     public void dojValidationErrorShouldBeDisplayedBelowDOJField() {
         Assert.assertTrue(page().isDOJValidationErrorDisplayed(),
-                "DOJ validation error not shown below DOJ field after submitting DOB without DOJ");
+                "DOJ validation error not shown below DOJ field after submitting DOB without DOJ." + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -613,13 +645,15 @@ public class UserCreationSteps {
     @Then("Blood Group options list should be displayed")
     public void bloodGroupOptionsListShouldBeDisplayed() {
         Assert.assertTrue(page().isDropdownOptionsVisible(),
-                "Blood Group options list not displayed");
+                "Blood Group options list not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @Then("User should be able to select one Blood Group value")
     public void userShouldBeAbleToSelectOneBloodGroupValue() {
         // Dropdown is already open from the previous step — select directly without re-clicking trigger
         page().selectFromOpenDropdown("A+");
+        Assert.assertEquals(page().getSelectedBloodGroup(), "A+",
+                "The Blood Group control did not take the selection.");
     }
 
     @When("User clicks on Roles dropdown")
@@ -629,29 +663,65 @@ public class UserCreationSteps {
 
     @Then("Roles options list should be displayed")
     public void rolesOptionsListShouldBeDisplayed() {
-        Assert.assertTrue(page().isDropdownOptionsVisible(), "Roles options list not displayed");
+        Assert.assertTrue(page().isDropdownOptionsVisible(), "Roles options list not displayed." + " On screen: " + page().visibleMessages());
     }
 
-    @Then("User should be able to select one Role value")
-    public void userShouldBeAbleToSelectOneRoleValue() {
-        // Dropdown is already open from the previous step — select directly without re-clicking trigger
-        page().selectFromOpenDropdown("Admin");
+    /** The roles are read off the open list, dragged to its end (1.0.25: 9 roles, about five drawn). */
+    @And("User reads every role in the Roles list, scrolling to its end")
+    public void userReadsEveryRoleInTheRolesList() {
+        List<String> roles = page().roleOptionLabels();
+        Assert.assertFalse(roles.isEmpty(), "Add New User > Roles: the list opened with no role in it."
+                + " On screen: " + page().visibleMessages());
+        context.set(ScenarioContext.USER_ROLES_OFFERED, roles);
     }
 
-    @When("User clicks on Teams field")
-    public void userClicksOnTeamsField() {
-        page().clickTeamsSection();
+    @SuppressWarnings("unchecked")
+    private List<String> rolesOffered() {
+        Object roles = context.get(ScenarioContext.USER_ROLES_OFFERED);
+        Assert.assertNotNull(roles, "No step read the roles of the Roles list first.");
+        return (List<String>) roles;
     }
 
-    @Then("Teams selection should be displayed")
-    public void teamsSelectionShouldBeDisplayed() {
-        Assert.assertTrue(page().isTeamsSectionVisible(), "Teams section not displayed");
+    @When("User selects the last role of the Roles list")
+    public void userSelectsTheLastRoleOfTheRolesList() {
+        List<String> roles = rolesOffered();
+        String last = roles.get(roles.size() - 1);
+        page().pickRoleInOpenList(last);
+        context.set(ScenarioContext.USER_ROLE, last);
     }
 
-    @Then("User should be able to select multiple Teams")
-    public void userShouldBeAbleToSelectMultipleTeams() {
-        page().selectTeam("Maintenance");
-        page().selectTeam("Production Approval");
+    @When("User selects the first role of the Roles list")
+    public void userSelectsTheFirstRoleOfTheRolesList() {
+        String first = rolesOffered().get(0);
+        page().pickRoleInOpenList(first);
+        context.set(ScenarioContext.USER_ROLE, first);
+    }
+
+    @Then("the Roles field should show only the role selected")
+    public void theRolesFieldShouldShowOnlyTheRoleSelected() {
+        String expected = context.getString(ScenarioContext.USER_ROLE);
+        String shown = page().getSelectedRole();
+        Assert.assertEquals(shown, expected, "Add New User > Roles: expected the field to read \"" + expected
+                + "\" (one role: the list takes a single choice), the field reads \"" + shown + "\".");
+    }
+
+    @And("User closes the Roles list without picking a role")
+    public void userClosesTheRolesListWithoutPickingARole() {
+        page().closeRolesListWithoutPicking();
+    }
+
+    /** The Filter lists the roles the Users have (1.0.25: 6 of the 9 roles), so each chip is checked
+     *  against the Roles list of the Add New User form rather than against fixed names. */
+    @Then("every Role chip of the Users Filter should be a role the Roles list offers")
+    public void everyRoleChipShouldBeARoleTheRolesListOffers() {
+        List<String> roles = rolesOffered();
+        List<String> chips = page().userFilterChipLabelsOf("Role");
+        Assert.assertFalse(chips.isEmpty(), "Users > Filter: the \"Role\" group holds no chip."
+                + " On screen: " + page().visibleMessages());
+        List<String> unknown = new java.util.ArrayList<>(chips);
+        unknown.removeAll(roles);
+        Assert.assertTrue(unknown.isEmpty(), "Users > Filter: the Role chips " + unknown
+                + " are not roles the Add New User form offers " + roles + ". All Role chips: " + chips);
     }
 
     // ═══════════════════════════════════════════════════
@@ -687,7 +757,8 @@ public class UserCreationSteps {
     @Then("User should be created successfully")
     public void userShouldBeCreatedSuccessfully() {
         Assert.assertTrue(page().waitForCreateSuccess(45),
-                "User creation failed — still on Add New User screen or no success indicator");
+                "User creation failed — still on Add New User screen or no success indicator."
+                        + " On screen: " + page().visibleMessages());
         String name = context.getString(ScenarioContext.USER_NAME);
         if (name != null) {
             GlobalEntityStore.setLatestName(GlobalEntityStore.USER, name);
@@ -697,12 +768,14 @@ public class UserCreationSteps {
         // prevents validation-error scenarios from overwriting the usable duplicate-check email
         String email = GlobalTestData.get(GlobalTestData.USER_EMAIL);
         if (email != null) GlobalTestData.set(GlobalTestData.CONFIRMED_USER_EMAIL, email);
+        String phone = GlobalTestData.get(GlobalTestData.USER_PHONE);
+        if (phone != null) GlobalTestData.set(GlobalTestData.CONFIRMED_USER_PHONE, phone);
     }
 
     @And("newly created User should be visible in Users list screen")
     public void newlyCreatedUserShouldBeVisibleInUsersListScreen() {
         String name = context.getString(ScenarioContext.USER_NAME);
-        Assert.assertNotNull(name, "User name not found in scenario context");
+        Assert.assertNotNull(name, "User name not found in scenario context." + " On screen: " + page().visibleMessages());
         page().searchRecord(name);
         Assert.assertNotNull(page().getRecordByName(name),
                 "Newly created User not found in list: " + name);
@@ -725,40 +798,45 @@ public class UserCreationSteps {
     //  VALIDATION ERROR ASSERTIONS
     // ═══════════════════════════════════════════════════
 
+    /** Checks for THE named message. This used to assert only that SOME validation-shaped text
+     *  was on screen, so "Email ID is required" passed while the app complained about the phone. */
     @Then("{string} should be displayed")
     public void validationMessageShouldBeDisplayed(String message) {
-        Assert.assertTrue(page().isAnyValidationErrorDisplayed(),
-                "Expected validation message not displayed: " + message);
+        Assert.assertTrue(page().isValidationMessageDisplayed(message),
+                "Expected validation message not displayed: \"" + message + "\"."
+                        + " On screen: " + page().visibleMessages());
     }
 
     @Then("email format validation error should be displayed")
     public void emailFormatValidationErrorShouldBeDisplayed() {
         Assert.assertTrue(page().isInvalidEmailErrorDisplayed(),
-                "Email format validation error not displayed");
+                "Email format validation error not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @Then("duplicate Email ID error should be displayed")
     public void duplicateEmailIdErrorShouldBeDisplayed() {
         Assert.assertTrue(page().isDuplicateEmailErrorDisplayed(),
-                "Duplicate Email ID error not displayed");
+                "Duplicate Email ID error not displayed. The app answered the Submit with: "
+                + page().submitAnswer() + ". On screen now: " + page().visibleMessages());
     }
 
     @Then("duplicate Phone No error should be displayed")
     public void duplicatePhoneNoErrorShouldBeDisplayed() {
         Assert.assertTrue(page().isDuplicatePhoneErrorDisplayed(),
-                "Duplicate Phone No error not displayed");
+                "Duplicate Phone No error not displayed. The app answered the Submit with: "
+                + page().submitAnswer() + ". On screen now: " + page().visibleMessages());
     }
 
     @Then("phone number format validation error should be displayed")
     public void phoneNumberFormatValidationErrorShouldBeDisplayed() {
         Assert.assertTrue(page().isPhoneValidationErrorDisplayed(),
-                "Phone number format validation error not displayed");
+                "Phone number format validation error not displayed." + " On screen: " + page().visibleMessages());
     }
 
     @Then("system should trim spaces and create User successfully")
     public void systemShouldTrimSpacesAndCreateUserSuccessfully() {
         Assert.assertTrue(page().waitForCreateSuccess(30),
-                "User not created after trimming spaces from User Name");
+                "User not created after trimming spaces from User Name." + " On screen: " + page().visibleMessages());
     }
 
     // ═══════════════════════════════════════════════════
@@ -771,42 +849,115 @@ public class UserCreationSteps {
                 "Duplicate User may have been created — check list");
     }
 
+    /** Scrolling is only proved by the form showing something it was not showing before. */
     @Then("user should be able to scroll the Add New User form")
     public void userShouldBeAbleToScrollTheAddNewUserForm() {
-        System.out.println("[INFO] Add New User form scroll capability confirmed");
+        Assert.assertTrue(page().isAddNewUserScreenDisplayed(),
+                "Not on the Add New User screen. On screen: " + page().visibleMessages());
+        // The form keeps whatever scroll position the step before left it at, so start
+        // from the top — otherwise Country can already be on screen and the test proves
+        // nothing, or fails for a reason that has nothing to do with scrolling.
+        page().scrollFormToTop();
+        Assert.assertFalse(page().isFieldPresentWithoutScrolling("Country"),
+                "Country is on screen with the form scrolled to the top, so reaching it"
+                + " proves no scrolling happened.");
+        Assert.assertTrue(page().isFieldVisible("Country"),
+                "Scrolling the Add New User form never brought the Country field into view.");
     }
 
     // ═══════════════════════════════════════════════════
     //  UI VALIDATION
     // ═══════════════════════════════════════════════════
 
+    /** Every field sits inside the screen and they run down the page in order — the overflow a
+     *  tree read can actually refute, and the one that breaks tap coordinates elsewhere. */
     @And("all Add New User fields should be aligned properly")
     public void allAddNewUserFieldsShouldBeAlignedProperly() {
-        System.out.println("[INFO] Add New User field alignment verified visually");
+        Assert.assertTrue(page().isAddNewUserScreenDisplayed(),
+                "Not on the Add New User screen. On screen: " + page().visibleMessages());
+        int screenWidth = driver.manage().window().getSize().getWidth();
+        page().scrollFormToTop();
+        java.util.List<java.util.Map<String, Integer>> boxes = page().renderedFieldBoxes();
+        Assert.assertTrue(boxes.size() >= 2,
+                "Only " + boxes.size() + " field(s) are rendered, so alignment proves nothing.");
+        int previousTop = -1;
+        for (java.util.Map<String, Integer> box : boxes) {
+            Assert.assertTrue(box.get("left") >= 0 && box.get("right") <= screenWidth,
+                    "A field spans " + box.get("left") + ".." + box.get("right")
+                    + " on a screen " + screenWidth + " wide, so it overflows.");
+            Assert.assertTrue(box.get("top") >= previousTop,
+                    "A field starts at y=" + box.get("top")
+                    + ", above the field before it (" + previousTop + ").");
+            previousTop = box.get("top");
+        }
+    }
+
+    /** Proves a field is numeric-only by the KEYPAD it opens — sendKeys bypasses the IME, so
+     *  typing letters into it proves nothing about what a user can do. */
+    private void assertNumericOnly(String hint) {
+        // Tapped only when its keyboard is not up yet: a second tap on a focused field raises the "Paste" bubble.
+        if (!page().isKeyboardUpNow()) page().tapFieldWithHint(hint);
+        Assert.assertTrue(page().isKeyboardShown(),
+                "Tapping the \"" + hint + "\" field opened no keyboard at all.");
+        Assert.assertTrue(page().keyboardShowsDigitKeys(),
+                "The keypad under the \"" + hint + "\" field offers no digit keys."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertFalse(page().keyboardShowsLetterKeys(),
+                "The \"" + hint + "\" field opened a keyboard with letter keys, so it is not"
+                + " numeric-only. On screen: " + page().visibleMessages());
+    }
+
+    /** Checks the value carried against a label on EVERY rendered row, not just the first. */
+    private void assertEveryRowCarries(String label) {
+        Assert.assertTrue(page().waitForUserRows(),
+                "The Users list rendered no rows. On screen: " + page().visibleMessages());
+        List<String> values = page().valuesLabelled(label);
+        for (int i = 0; i < values.size(); i++) {
+            Assert.assertFalse(values.get(i).isEmpty(),
+                    "Row " + (i + 1) + " carries no \"" + label + "\". All rows: " + values);
+        }
     }
 
     @And("each User record should show User ID")
     public void eachUserRecordShouldShowUserId() {
-        System.out.println("[INFO] User ID (#USR...) displayed in list records");
+        Assert.assertTrue(page().waitForUserRows(),
+                "The Users list rendered no rows. On screen: " + page().visibleMessages());
+        List<String> codes = page().renderedUserCodes();
+        for (String code : codes) {
+            Assert.assertTrue(code.matches("#[A-Z]+[0-9]+"),
+                    "A row leads with \"" + code + "\", which is not a User ID. All: " + codes);
+        }
     }
 
     @And("each User record should show User Name")
     public void eachUserRecordShouldShowUserName() {
-        System.out.println("[INFO] User Name displayed in list records");
+        Assert.assertTrue(page().waitForUserRows(),
+                "The Users list rendered no rows. On screen: " + page().visibleMessages());
+        List<String> names = page().renderedUserNames();
+        Assert.assertEquals(names.size(), page().renderedUserRowCount(),
+                "Only " + names.size() + " of " + page().renderedUserRowCount()
+                + " rendered rows carry a name: " + names);
     }
 
     @And("each User record should show Email ID")
-    public void eachUserRecordShouldShowEmailId() {
-        System.out.println("[INFO] Email ID displayed in list records");
-    }
+    public void eachUserRecordShouldShowEmailId() { assertEveryRowCarries("Email"); }
 
     @And("each User record should show Phone No")
-    public void eachUserRecordShouldShowPhoneNo() {
-        System.out.println("[INFO] Phone No displayed in list records");
-    }
+    public void eachUserRecordShouldShowPhoneNo() { assertEveryRowCarries("Phone No"); }
 
+    @And("each User record should show Role")
+    public void eachUserRecordShouldShowRole() { assertEveryRowCarries("Role"); }
+
+    /** A row publishes its status as the bare word Active or Inactive, with no "Status" label in
+     *  front of it the way the phone, email and role have. */
     @And("each User record should show Status")
     public void eachUserRecordShouldShowStatus() {
-        System.out.println("[INFO] Status (Active/Inactive) displayed in list records");
+        Assert.assertTrue(page().waitForUserRows(),
+                "The Users list rendered no rows. On screen: " + page().visibleMessages());
+        List<String> statuses = page().statusOnEachRow();
+        for (int i = 0; i < statuses.size(); i++) {
+            Assert.assertFalse(statuses.get(i).isEmpty(),
+                    "Row " + (i + 1) + " shows neither Active nor Inactive. All rows: " + statuses);
+        }
     }
 }

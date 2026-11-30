@@ -9,7 +9,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
-import pageObject.OperatorPage;
+import pageObject.configurations.operators.OperatorViewPage;
+import utilities.ElementUtils;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
@@ -21,16 +22,18 @@ public class OperatorDeleteSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private OperatorPage          operatorPage;
+    private final ElementUtils    elementUtils;
+    private OperatorViewPage          operatorPage;
 
     @SuppressWarnings("unused")
     public OperatorDeleteSteps(AppHooks hooks, ScenarioContext context) {
         this.driver  = AppHooks.getDriver();
         this.context = context;
+        this.elementUtils = new ElementUtils(driver);
     }
 
-    private OperatorPage page() {
-        if (operatorPage == null) operatorPage = new OperatorPage(driver);
+    private OperatorViewPage page() {
+        if (operatorPage == null) operatorPage = new OperatorViewPage(driver);
         return operatorPage;
     }
 
@@ -82,18 +85,8 @@ public class OperatorDeleteSteps {
 
     @Then("Delete Confirmation popup should be displayed")
     public void deleteConfirmationPopupShouldBeDisplayed() {
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        boolean found;
-        try {
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> isDeleteConfirmationPopupPresent() ? Boolean.TRUE : null);
-            found = true;
-        } catch (Exception e) {
-            found = false;
-        } finally {
-            driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
-        }
+        boolean found = elementUtils.waitUntilTrue("Delete Confirmation popup", 10,
+                this::isDeleteConfirmationPopupPresent);
         Assert.assertTrue(found, "Delete Confirmation popup not displayed after clicking Delete");
     }
 
@@ -138,18 +131,10 @@ public class OperatorDeleteSteps {
 
     @When("User confirms operator deletion")
     public void userConfirmsOperatorDeletion() {
-        driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         try {
-            WebElement btn = new org.openqa.selenium.support.ui.WebDriverWait(
-                    driver, java.time.Duration.ofSeconds(8))
-                    .pollingEvery(java.time.Duration.ofMillis(300))
-                    .until(d -> {
-                        List<WebElement> els = d.findElements(AppiumBy.accessibilityId("Delete"));
-                        return els.isEmpty() ? null : els.get(0);
-                    });
-            btn.click();
+            WebElement btn = elementUtils.waitForFirst(AppiumBy.accessibilityId("Delete"), 8);
+            if (btn != null) btn.click();
         } catch (Exception ignored) { /* NOSONAR */ }
-        finally { driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO); }
     }
 
     @When("user confirms deletion")
@@ -161,8 +146,7 @@ public class OperatorDeleteSteps {
     public void userClosesDeleteConfirmationPopupWithoutDeleting() {
         driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO);
         try {
-            List<WebElement> xBtns = driver.findElements(AppiumBy.xpath(
-                    "//android.widget.Button[@content-desc='X' or @content-desc='Close']"));
+            List<WebElement> xBtns = driver.findElements(io.appium.java_client.AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.Button\").descriptionMatches(\"X|Close\")"));
             if (!xBtns.isEmpty()) { xBtns.get(0).click(); return; }
             xBtns = driver.findElements(AppiumBy.xpath(
                     "//*[contains(@content-desc,'Delete Confirmation')]"
@@ -170,7 +154,12 @@ public class OperatorDeleteSteps {
             if (!xBtns.isEmpty()) { xBtns.get(0).click(); return; }
         } catch (Exception ignored) { /* NOSONAR */ }
         finally { driver.manage().timeouts().implicitlyWait(java.time.Duration.ZERO); }
-        driver.navigate().back();
+        // No X found — dismiss the dialog by tapping the scrim OUTSIDE it (system back is banned)
+        org.openqa.selenium.Dimension size = driver.manage().window().getSize();
+        java.util.Map<String, Object> args = new java.util.HashMap<>();
+        args.put("x", size.getWidth() / 2);
+        args.put("y", (int) (size.getHeight() * 0.16)   /* below notification-banner + unit-selector band */);
+        driver.executeScript("mobile: clickGesture", args);
     }
 
     @When("user cancels confirmation")

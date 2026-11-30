@@ -1,24 +1,22 @@
-@regression @smoke @update @p1
+@regression @update
 Feature: Update Activity Group via Swipe Action with Checklist and Status Management
 
   Background:
     When User clicks on profile icon
     When User clicks on "Configurations" section
     When User clicks on "Activity Groups" feature
+    And User has already created an Activity Group
 
-  # =========================================================
-  # 🔍 SEARCH + SWIPE + EDIT FLOW
-  # =========================================================
+  # ---------- Navigation - search, swipe and Edit ----------
 
-  @smoke @p1
-  Scenario: Search and open Edit Activity Group popup
+  @navigation @p1 @sanity
+  Scenario: Search and open Edit Activity Group popup and verify all fields
     When User clicks on profile icon
     Then verify that the "Account Preferences" screen is displayed
     When User clicks on "Configurations" section
     Then verify the "Maintenance" section is displayed
     When User clicks on "Activity Groups" feature
     Then verify user navigates to "Activity Groups" list screen
-    And User has already created an Activity Group
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
@@ -26,33 +24,30 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
-
     When User swipes Activity Group record from right to left
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-
-    # Field validations
     And Activity Group ID should be visible and non-editable
-    And Status should be visible and clickable
+    And Activity Group popup should offer no Status control
     And Form Name field should be pre-filled and editable
     And Form Description field should be pre-filled and editable
     And Activity Checklist should display previously selected activities
+    And each activity in checklist should have a delete icon
+    And Activity Checklist section with "+" button should be visible
     And Save button should be visible
-    And Close "X" button should be visible
+    And Close "X" button should be visible in Activity Group popup
     When User clicks Close "X" button in Activity Group popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  # =========================================================
-  # 🧪 POSITIVE SCENARIOS (UPDATE)
-  # =========================================================
+  # ---------- Positive - field updates ----------
 
-  @smoke @regression @p1
-  Scenario: Update Activity Group with all fields
-    When User has already created an Activity Group
+  @regression @positive @p1 @sanity @e2e
+  Scenario: Update Activity Group with all editable fields
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
@@ -64,26 +59,49 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User opens Edit Activity Group popup
-    And User updates Form Name with valid value
+    When User updates Form Name with valid value
     And User updates Form Description
-    And User adds new activities to checklist
-    And User deletes existing activity from checklist
+    And User clicks on "+" button in Activity Checklist
+    Then "Select Activities" bottom sheet should be displayed
+    When User selects additional activities from bottom sheet
+    And User clicks Submit button in Activities bottom sheet
+    Then new activities should be appended to checklist
+    When User clicks Save button
+    Then Activity Group should be updated successfully
+    And updated Activity Group should be reflected in list
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Update only Form Name
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User updates Form Name with valid value
     And User clicks Save button
     Then Activity Group should be updated successfully
     And updated Activity Group should be reflected in list
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @regression @p2
-  Scenario: Update only Form Name
-    When User has updated Activity Group
+  @regression @positive @p2
+  Scenario: Update only Form Description
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -91,60 +109,20 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User opens Edit Activity Group popup
-    And User updates Form Name
+    When User updates Form Description
     And User clicks Save button
     Then Activity Group should be updated successfully
-    And Verify User should be navigate into "Activity Groups" list
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
 
-  @regression @p2
-  Scenario: Update only Description
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User opens Edit Activity Group popup
-    And User updates Form Description
-    And User clicks Save button
-    Then Activity Group should be updated successfully
-    And Verify User should be navigate into "Activity Groups" list
-
-  @regression @p2
-  Scenario: Update only checklist
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User opens Edit Activity Group popup
-    And User adds activities
-    And User deletes activities
-    And User clicks Save button
-    Then Activity Group should be updated successfully
-    And Verify User should be navigate into "Activity Groups" list
-
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update Form Name with trimmed value
-    When User has updated Activity Group
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -152,23 +130,21 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User opens Edit Activity Group popup 
-    And User enters Form Name with leading and trailing spaces
+    When User enters Form Name with leading and trailing spaces for Activity Group
     And User clicks Save button
     Then system should trim spaces and update successfully
-    And Verify User should be navigate into "Activity Groups" list
+    And updated Activity Group should be reflected in list
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
 
-  # =========================================================
-  # 🔁 CHECKLIST ADD FLOW
-  # =========================================================
-
-  @regression @p2
-  Scenario: Add activities in edit popup
-    When User has updated Activity Group
+  @regression @positive @p2
+  Scenario: Update Activity Group to a duplicate Form Name
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -176,241 +152,201 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User clicks "+" button in Activity Checklist
+    When User enters existing Form Name for Activity Group
+    And User clicks Save button
+    Then Activity Group should be updated successfully
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Update Form Name with special characters
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User enters only special characters in Form Name for Activity Group
+    And User clicks Save button
+    Then Activity Group should be updated successfully
+    And updated Activity Group should be reflected in list
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  # ---------- Positive - checklist management ----------
+
+  @regression @positive @p2
+  Scenario: Add activities to an existing Activity Group
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    And Activity Checklist should display previously selected activities
+    When User clicks on "+" button in Activity Checklist
     Then "Select Activities" bottom sheet should be displayed
-    When User selects multiple activities
-    And User clicks Submit button
-    Then selected activities should be added to checklist
+    When User selects additional activities from bottom sheet
+    And User clicks Submit button in Activities bottom sheet
+    Then new activities should be appended to checklist
+    When User clicks Save button
+    Then Activity Group should be updated successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Add activities through bottom sheet search in Edit popup
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User clicks on "+" button in Activity Checklist
+    Then "Select Activities" bottom sheet should be displayed
+    When User searches an existing activity in Activities bottom sheet
+    Then bottom sheet should display only matching activities
+    When User selects additional activities from bottom sheet
+    And User clicks Submit button in Activities bottom sheet
+    Then new activities should be appended to checklist
+    When User clicks Save button
+    Then Activity Group should be updated successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @negative @p2
+  Scenario: Open bottom sheet in Edit popup and submit without selecting
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User clicks on "+" button in Activity Checklist
+    Then "Select Activities" bottom sheet should be displayed
+    When User clicks Submit button in Activities bottom sheet without selecting
+    Then bottom sheet should stay open with no activities added
+    When User dismisses the Activities bottom sheet
+    Then bottom sheet should close with no activities added
+    And checklist should remain unchanged
     When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
+    Then Edit Activity Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Delete a single activity from checklist
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    And Activity Checklist should display previously selected activities
+    When User clicks delete icon on one activity in checklist
+    Then that activity should be removed from checklist
+    And remaining activities should still be displayed in checklist
+    When User clicks Save button
+    Then Activity Group should be updated successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Delete and re-add activities in Edit popup
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User clicks delete icon on one activity in checklist
+    Then that activity should be removed from checklist
+    When User clicks on "+" button in Activity Checklist
+    Then "Select Activities" bottom sheet should be displayed
+    When User selects additional activities from bottom sheet
+    And User clicks Submit button in Activities bottom sheet
+    Then new activities should be appended to checklist
+    When User clicks Save button
+    Then Activity Group should be updated successfully
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @negative @p2
+  Scenario: Delete all activities from checklist then save
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User deletes all activities from checklist
+    Then checklist should be empty
+    When User clicks Save button
+    Then "Invalid - Please add activity." toast should be displayed
+    And "Edit Activity Group" popup should be displayed
+    When User clicks Close "X" button in Activity Group popup
+    Then "Confirmation Alert" popup should be displayed
     When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @regression @p2
-  Scenario: Add activities without selection
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User opens Activity Checklist bottom sheet
-    And User clicks Submit without selecting
-    Then checklist should remain unchanged
-    When User clicks Close "X" button in Activity Group popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+  # ---------- Negative ----------
 
-
-  # =========================================================
-  # 🗑️ CHECKLIST DELETE FLOW
-  # =========================================================
-
-  @regression @p2
-  Scenario: Delete single activity
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User clicks delete icon on one activity
-    Then that activity should be removed
-    And remaining activities should be visible
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-
-
-  @regression @p2
-  Scenario: Delete multiple activities
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User deletes multiple activities
-    Then all selected activities should be removed correctly
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-
-  @regression @p2
-  Scenario: Delete all activities
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User deletes all activities
-    Then checklist should become empty
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-  @regression @p2
-  Scenario: Delete and re-add activities
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User deletes activity
-    And User adds new activity
-    Then checklist should update correctly
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-  # =========================================================
-  # 🔁 STATUS FLOW
-  # =========================================================
-
-  @regression @p1
-  Scenario: Change status from Active to Inactive
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When current status is Active
-    And User clicks on Status button
-    Then Status confirmation popup should be displayed
-    And "Yes, Change" button should be visible
-    When User clicks "Yes, Change"
-    Then status should be changed to Inactive
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-
-  @regression @p1
-  Scenario: Change status from Inactive to Active
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When current status is Inactive
-    And User clicks on Status button
-    And User confirms change
-    Then status should be changed to Active
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-  @negative @regression @p2
-  Scenario: Cancel status change
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User clicks on Status button
-    And User closes popup without confirmation
-    Then status should remain unchanged
-    When User clicks Close "X" button in Activity Group popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-  # =========================================================
-  # ❌ NEGATIVE SCENARIOS
-  # =========================================================
-
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Update without Form Name
-    When User has updated Activity Group
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -420,22 +356,23 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then "Edit Activity Group" popup should be displayed
     When User clears Form Name
     And User clicks Save button
-    Then "Form Name is required" error should be displayed
+    Then "This field is required" error should be displayed for Form Name
+    And "Edit Activity Group" popup should be displayed
     When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
+    Then "Confirmation Alert" popup should be displayed
     When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @negative @regression @p2
-  Scenario: Duplicate Form Name
-    When User has updated Activity Group
+  @regression @negative @p2
+  Scenario: Update Form Name with only spaces
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -443,44 +380,25 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    And User enters existing Form Name
+    When User enters only spaces in Form Name for Activity Group
     And User clicks Save button
-    Then Activity Group should be updated successfully
-    And Verify User should be navigate into "Activity Groups" list
-    
-
-  @negative @regression @p2
-  Scenario: Invalid Form Name input
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User enters only spaces into Form Name
-    And User clicks Save button
-    Then validation error should be displayed
+    Then "This field is required" error should be displayed for Form Name
+    And "Edit Activity Group" popup should be displayed
     When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
+    Then "Confirmation Alert" popup should be displayed
     When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @negative @regression @p3
-  Scenario: Save without changes
-    When User has updated Activity Group
+  @regression @negative @p3
+  Scenario: Save without making any changes
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -488,21 +406,22 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User clicks Save without making changes
+    When User clicks Save button
     Then Activity Group should be updated successfully
-    And Verify User should be navigate into "Activity Groups" list
+    And Activity Group data should remain unchanged
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
 
-  # =========================================================
-  # ⚠️ EDGE CASE SCENARIOS
-  # =========================================================
+  # ---------- Edge cases ----------
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid Save clicks
-    When User has updated Activity Group
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -510,17 +429,21 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    And User clicks Save button multiple times
-    Then system should prevent duplicate update
-    And Verify User should be navigate into "Activity Groups" list
+    When User updates Form Name with valid value
+    And User clicks Save button multiple times quickly
+    Then Activity Group should be updated successfully
+    And exactly one Activity Group should exist with that Form Name
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
 
-  @sanity @p3
-  Scenario: Rapid delete clicks
-    When User has updated Activity Group
+  @edge @p3
+  Scenario: Rapid delete clicks in Activity Checklist
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -528,23 +451,23 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User clicks delete multiple times quickly in Activity Checklist
-    Then activity should be removed only once
+    When User clicks delete icon multiple times quickly in Activity Checklist
+    Then only one activity should be removed per click
     When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
+    Then "Confirmation Alert" popup should be displayed
     When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @sanity @p3
-  Scenario: Rapid "+" clicks
-    When User has updated Activity Group
+  @edge @p3
+  Scenario: Rapid "+" clicks in Activity Checklist
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -552,21 +475,25 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When User clicks Activity Checklist "+" multiple times
-    Then only one bottom sheet should open
+    When User clicks "+" button in Activity Checklist multiple times quickly
+    Then only one "Select Activities" bottom sheet should be displayed
+    When User clicks Submit button in Activities bottom sheet without selecting
+    Then bottom sheet should stay open with no activities added
+    When User dismisses the Activities bottom sheet
+    Then bottom sheet should close with no activities added
     When User clicks Close "X" button in Activity Group popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @sanity @p3
-  Scenario: Large checklist handling
-    When User has updated Activity Group
+  @edge @p3
+  Scenario: Large checklist handling in Edit popup
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -574,101 +501,31 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
-    When checklist contains many activities
-    Then system should support scrolling and proper UI rendering
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-  @regression @p2
-  Scenario: Close popup without saving
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User modifies data
-    When User clicks Close "X" button in Activity Group popup
-    And "Confirmation Alert" popup should be displayed
-    When User clicks on "Yes, Exit" button on the confirmation popup
-    Then changes should not be saved
-    And Verify User should be navigate into "Activity Groups" list
-    
-
-  # =========================================================
-  # 📱 UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify Edit popup UI
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When all fields should be aligned properly
-    And Form Name and Description should be editable
-    And Activity Checklist should display correctly
-    And delete icons should be visible for each activity
-    And Save button should be visible
-    When User clicks Close "X" button in Activity Group popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
-
-
-  @regression @p2
-  Scenario: Verify bottom sheet UI
-    When User has updated Activity Group
-    When User clicks on search icon
-    And User taps on search input field
-    And User clears existing text in search field
-    And User enters newly updated Activity Group Name
-    And User waits for search results to load
-    Then system should display matching Activity Groups
-    And User verifies Activity Group appears in list
-    When User swipes Activity Group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
-    Then "Edit Activity Group" popup should be displayed
-    When User clicks "+" button in Activity Checklist
+    When User clicks on "+" button in Activity Checklist
     Then "Select Activities" bottom sheet should be displayed
-    And activity list should be displayed
-    And multi-selection should be enabled
-    And Submit button should be visible
-    And User clicks Submit without selecting
+    When User clicks "Select All" button in Activities bottom sheet
+    Then all activities in bottom sheet should be selected
+    When User clicks Submit button in Activities bottom sheet
+    Then selected activities should be added to Activity Checklist
+    When User scrolls the Activity Checklist in Edit popup
+    Then user should be able to scroll list properly
     When User clicks Close "X" button in Activity Group popup
+    Then "Confirmation Alert" popup should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And Verify User should be navigate into "Activity Groups" list
+    And User should return to Activity Groups list screen
 
-  @regression @p2
-  Scenario: Verify Close (X) button
-    When User has updated Activity Group
+  # ---------- Close behaviour ----------
+
+  @regression @edge @p2
+  Scenario: Close Edit popup without saving changes
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly updated Activity Group Name
+    And User enters newly created Activity Group Name
     And User waits for search results to load
     Then system should display matching Activity Groups
     And User verifies Activity Group appears in list
@@ -676,6 +533,71 @@ Feature: Update Activity Group via Swipe Action with Checklist and Status Manage
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Activity Group" popup should be displayed
+    When User updates Form Name with valid value
+    And User clicks Close "X" button in Activity Group popup
+    Then "Confirmation Alert" popup should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Edit Activity Group popup should be closed
+    And changes should not be saved
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  # ---------- UI validation ----------
+
+  @regression @positive @p2
+  Scenario: Verify Edit Activity Group popup UI
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    Then Form Name field should be visible in popup
+    And Form Description field should be visible in popup
+    And labels should be clearly visible
+    And Save button should be visible
+    And Close "X" button should be correctly positioned in Activity Group popup
     When User clicks Close "X" button in Activity Group popup
-    Then popup should be closed
-    And Verify User should be navigate into "Activity Groups" list
+    Then Edit Activity Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen
+
+  @regression @positive @p2
+  Scenario: Verify Select Activities bottom sheet UI in Edit popup
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Activity Group Name
+    And User waits for search results to load
+    Then system should display matching Activity Groups
+    And User verifies Activity Group appears in list
+    When User swipes Activity Group record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Activity Group" popup should be displayed
+    When User clicks on "+" button in Activity Checklist
+    Then "Select Activities" bottom sheet should be displayed
+    And search field should be visible in Activities bottom sheet
+    And "Select All" button should be visible in Activities bottom sheet
+    And activity tiles should be listed in Activities bottom sheet
+    And already selected activities should be pre-checked in bottom sheet
+    And Submit button should be visible in Activities bottom sheet
+    When User clicks Submit button in Activities bottom sheet without selecting
+    Then bottom sheet should stay open with no activities added
+    When User dismisses the Activities bottom sheet
+    Then bottom sheet should close with no activities added
+    When User clicks Close "X" button in Activity Group popup
+    Then Edit Activity Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Activity Groups list screen

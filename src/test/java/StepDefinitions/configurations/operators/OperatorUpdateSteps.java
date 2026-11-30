@@ -6,17 +6,19 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.OperatorPage;
+import pageObject.configurations.operators.OperatorUpdatePage;
 import utilities.DataGenerator;
 import utilities.GlobalEntityStore;
 import utilities.GlobalTestData;
 import utilities.ScenarioContext;
 
+import java.util.List;
+
 public class OperatorUpdateSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private OperatorPage          operatorPage;
+    private OperatorUpdatePage          operatorPage;
 
     @SuppressWarnings("unused")
     public OperatorUpdateSteps(AppHooks hooks, ScenarioContext context) {
@@ -24,8 +26,8 @@ public class OperatorUpdateSteps {
         this.context = context;
     }
 
-    private OperatorPage page() {
-        if (operatorPage == null) operatorPage = new OperatorPage(driver);
+    private OperatorUpdatePage page() {
+        if (operatorPage == null) operatorPage = new OperatorUpdatePage(driver);
         return operatorPage;
     }
 
@@ -66,9 +68,15 @@ public class OperatorUpdateSteps {
         page().enterSearchText(name);
     }
 
+    /** The searched Operator is among the rows the filtered list shows. Asserting only that "some
+     *  rows are present" would pass just as well against an UNFILTERED list. */
     @Then("system should display matching Operator results")
     public void systemShouldDisplayMatchingOperatorResults() {
-        System.out.println("[INFO] Search results displayed for Operator query");
+        String name = context.getString(ScenarioContext.OPERATOR_NAME);
+        Assert.assertNotNull(name, "No Operator Name in context, so no search result can be checked.");
+        Assert.assertNotNull(page().getRecordByName(name),
+                "The Operator \"" + name + "\" is not among the search results."
+                + " On screen: " + page().visibleMessages());
     }
 
     @And("User verifies Operator appears in list")
@@ -113,88 +121,139 @@ public class OperatorUpdateSteps {
     //  EDIT SCREEN — FIELD PRE-FILL CHECKS
     // ═══════════════════════════════════════════════════════
 
+    /**
+     * The field carries a value AND accepts input — both halves of what the step claims.
+     *
+     * "Editable" is read from the enabled flag, never by typing and reading back: sendKeys mutates
+     * a read-only accessibility node without the app taking the value, so a read-back would call
+     * a locked field editable.
+     */
+    private void assertPreFilledAndEditable(String hint) {
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen, so \"" + hint + "\" proves nothing."
+                + " On screen: " + page().visibleMessages());
+        String value = page().getFieldValue(hint);
+        Assert.assertNotNull(value,
+                "The Edit Operator screen's \"" + hint + "\" field carries no value, so it was not"
+                + " pre-filled from the record. On screen: " + page().visibleMessages());
+        Assert.assertFalse(value.trim().isEmpty(),
+                "The Edit Operator screen's \"" + hint + "\" field is empty, so it was not"
+                + " pre-filled from the record.");
+        Assert.assertTrue(page().isFieldEnabled(hint),
+                "The Edit Operator screen's \"" + hint + "\" field is disabled, so it cannot be"
+                + " edited.");
+    }
+
     @And("Operator ID should be visible and non-editable in Edit Operator screen")
     public void operatorIdShouldBeVisibleAndNonEditableInEditOperatorScreen() {
-        System.out.println("[INFO] Operator ID (#OPA...) visible and non-editable in Edit Operator screen");
+        Assert.assertTrue(page().isOperatorIdVisible(),
+                "The Edit Operator screen shows no Operator ID badge."
+                + " On screen: " + page().visibleMessages());
+        // The id is a badge, not a field: the form publishes no editable node carrying it.
+        // hasEditableFieldWithHint, not isFieldVisible — the latter sweeps the whole form both
+        // ways and dumps the screen before admitting something is absent, which cost 64 s here.
+        Assert.assertFalse(page().hasEditableFieldWithHint("Operator ID"),
+                "The Edit Operator screen publishes an editable \"Operator ID\" field, so the id"
+                + " is not read-only. On screen: " + page().visibleMessages());
     }
 
     @And("Operator Name field should be pre-filled and editable")
     public void operatorNameFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Operator Name field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Operator Name");
     }
 
     @And("Email ID field should be pre-filled and editable in Edit Operator screen")
     public void emailIdFieldShouldBePreFilledAndEditableInEditOperatorScreen() {
-        Assert.assertTrue(page().isEmailFieldVisible(),
-                "Email ID field not visible in Edit Operator screen");
+        assertPreFilledAndEditable("Email ID");
     }
 
     @And("Operator Phone No field should be pre-filled and editable")
     public void operatorPhoneNoFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Operator Phone No field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Phone No");
     }
 
     @And("Emergency No field should be pre-filled and editable")
     public void emergencyNoFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Emergency No field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Emergency No");
     }
 
     @And("Operator Code field should be pre-filled and editable")
     public void operatorCodeFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Operator Code field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Operator Code");
     }
 
     @And("Blood Group should be pre-filled and editable")
     public void bloodGroupShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isBloodGroupFieldVisible(),
-                "Blood Group field not visible in Edit Operator screen");
+        // Blood Group is a dropdown TRIGGER, not a hint field: it carries its selection in its own
+        // description, so getFieldValue finds nothing for it.
+        String shown = page().getSelectedBloodGroup();
+        Assert.assertFalse(shown.isEmpty(),
+                "The Edit Operator screen's Blood Group carries no selection, so it was not"
+                + " pre-filled from the record. On screen: " + page().visibleMessages());
+    }
+
+    /** The level the record was created with, when this run created it; otherwise any level. */
+    @And("Level should be pre-filled and editable")
+    public void levelShouldBePreFilledAndEditable() {
+        String shown = page().getSelectedLevel();
+        Assert.assertFalse(shown.isEmpty(), "Edit Operator > Level: the field carries no level, so it was not"
+                + " pre-filled from the record. On screen: " + page().visibleMessages());
+        String name = context.getString(ScenarioContext.OPERATOR_NAME);
+        String created = name == null ? null : GlobalTestData.get(GlobalTestData.operatorField(name, "level"));
+        if (created != null) {
+            Assert.assertEquals(shown, created, "Edit Operator > Level: expected the level \"" + created
+                    + "\" that \"" + name + "\" was created with, the field reads \"" + shown + "\".");
+        }
     }
 
     @And("DOB field should be pre-filled and editable")
     public void dobFieldShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isDOBFieldVisible(),
-                "DOB field not visible in Edit Operator screen");
+        assertPreFilledAndEditable("Date of Birth");
     }
 
     @And("DOJ field should be pre-filled and editable")
     public void dojFieldShouldBePreFilledAndEditable() {
-        Assert.assertTrue(page().isDOJFieldVisible(),
-                "DOJ field not visible in Edit Operator screen");
+        assertPreFilledAndEditable("Date of Joining");
     }
 
     @And("Address Line I field should be pre-filled and editable")
     public void addressLine1FieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Address Line I field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Address Line I");
     }
 
     @And("Address Line II field should be pre-filled and editable")
     public void addressLine2FieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Address Line II field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Address Line II");
     }
 
     @And("Pin Code field should be pre-filled and editable")
     public void pinCodeFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Pin Code field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Pin Code");
     }
 
     @And("City field should be pre-filled and editable")
     public void cityFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] City field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("City");
     }
 
     @And("State field should be pre-filled and editable")
     public void stateFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] State field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("State");
     }
 
     @And("Country field should be pre-filled and editable")
     public void countryFieldShouldBePreFilledAndEditable() {
-        System.out.println("[INFO] Country field pre-filled and editable confirmed");
+        assertPreFilledAndEditable("Country");
     }
 
     @And("Status should be visible and clickable in Edit Operator screen")
     public void statusShouldBeVisibleAndClickableInEditOperatorScreen() {
-        System.out.println("[INFO] Status toggle visible and clickable in Edit Operator screen");
+        Assert.assertTrue(page().isStatusFieldVisible(),
+                "The Edit Operator screen carries no Status control."
+                + " On screen: " + page().visibleMessages());
+        Assert.assertNotNull(page().getStatusValue(),
+                "The Edit Operator screen's Status control publishes no value, so nothing can be"
+                + " read from or clicked on it.");
     }
 
     @And("Save button should be visible in Edit Operator screen")
@@ -230,7 +289,11 @@ public class OperatorUpdateSteps {
 
     @When("User updates Operator Phone No")
     public void userUpdatesOperatorPhoneNo() {
-        page().enterPhone(DataGenerator.randomPhone());
+        String phone = DataGenerator.randomPhone();
+        // Held, not recorded: the record only changes if the save succeeds. An abandoned edit
+        // would otherwise leave a value recorded that the app never took.
+        context.set(PENDING_PHONE, phone);
+        page().enterPhone(phone);
     }
 
     @And("User updates Operator Emergency No")
@@ -243,29 +306,46 @@ public class OperatorUpdateSteps {
         page().enterOperatorCode(DataGenerator.randomOperatorCode());
     }
 
-    @And("User updates Operator Blood Group")
-    public void userUpdatesOperatorBloodGroup() {
-        page().selectBloodGroup("B+");
+    /** A level other than the one the Operator has, read off the open list. */
+    @And("User updates Operator Level")
+    public void userUpdatesOperatorLevel() {
+        String current = page().getSelectedLevel();
+        context.set(ScenarioContext.OPERATOR_LEVEL, page().selectAnyLevelExcept(current));
     }
 
+    @And("User updates Operator Blood Group")
+    public void userUpdatesOperatorBloodGroup() {
+        String blood = "B+";
+        context.set(PENDING_BLOOD, blood);
+        page().selectBloodGroup(blood);
+    }
+
+    // MEASURED on the live picker: the DOB year list offers 1993..2008 and does not scroll (its
+    // content exactly fills its ScrollView). Literal years like 1983 and 1988 can never be
+    // selected, and the old code tapped OK anyway — which commits the picker's DEFAULT date. The
+    // generator stays inside the window as time moves. See docs/OPERATOR_MODULE_FACTS.md 1.
     @And("User updates Operator DOB")
     public void userUpdatesOperatorDOB() {
-        page().enterDOB("October", "1983", "5");
+        String[] dob = DataGenerator.dobForPicker();
+        page().enterDOB(dob[0], dob[1], dob[2]);
     }
 
     @And("User updates Operator DOJ")
     public void userUpdatesOperatorDOJ() {
-        page().enterDOJ("March", "2010", "15");
+        String[] doj = DataGenerator.dojForPicker();
+        page().enterDOJ(doj[0], doj[1], doj[2]);
     }
 
     @And("User updates Operator DOB with valid value less than DOJ")
     public void userUpdatesOperatorDOBWithValidValueLessThanDOJ() {
-        page().enterDOB("April", "1988", "10");
+        String[] dob = DataGenerator.dobForPicker();
+        page().enterDOB(dob[0], dob[1], dob[2]);
     }
 
     @And("User updates Operator DOJ with valid value greater than DOB")
     public void userUpdatesOperatorDOJWithValidValueGreaterThanDOB() {
-        page().enterDOJ("June", "2012", "5");
+        String[] doj = DataGenerator.dojForPicker();
+        page().enterDOJ(doj[0], doj[1], doj[2]);
     }
 
     @And("User updates Operator Address Line I")
@@ -376,9 +456,12 @@ public class OperatorUpdateSteps {
     //  INVALID / EDGE-CASE INPUT (Edit screen variants)
     // ═══════════════════════════════════════════════════════
 
+    /** The Phone No another Operator has, noted off the Operators list (see OperatorCreationSteps). */
     @When("User enters existing Operator Phone No in Edit Operator screen")
     public void userEntersExistingOperatorPhoneNoInEditOperatorScreen() {
-        page().enterPhone("9000000001");
+        String phone = context.getString(ScenarioContext.OTHER_OPERATOR_PHONE);
+        Assert.assertNotNull(phone, "No step noted another Operator's Phone No first.");
+        page().enterPhone(phone);
     }
 
     @When("User enters Operator Phone No with less than 10 digits in Edit screen")
@@ -481,8 +564,36 @@ public class OperatorUpdateSteps {
                 "Operator update failed — success signal not detected within 45 s");
         String updatedName = context.getString(ScenarioContext.UPDATED_OPERATOR_NAME);
         if (updatedName != null && !updatedName.isEmpty()) {
-            GlobalEntityStore.setLatestName(GlobalEntityStore.OPERATOR, updatedName);
-            GlobalTestData.set(GlobalTestData.UPDATED_OPERATOR_NAME, updatedName);
+            rememberRenamedOperator(updatedName);
+        }
+        commitPendingFieldUpdates();
+    }
+
+    private static final String PENDING_PHONE = "PENDING_OPERATOR_PHONE";
+    private static final String PENDING_BLOOD = "PENDING_OPERATOR_BLOOD";
+
+    /**
+     * Writes the values this scenario actually changed against the record they now belong to.
+     *
+     * Without this the View checks compare the screen against the values the Operator was
+     * CREATED with, so an update that worked perfectly reports a mismatch - the screen showing
+     * the new phone while the recorded value still holds the old one. Runs only after the save
+     * is confirmed, and after any rename, so the values land under the current name.
+     */
+    private void commitPendingFieldUpdates() {
+        String name = GlobalEntityStore.getLatestName(GlobalEntityStore.OPERATOR);
+        if (name == null) return;
+        String phone = context.getString(PENDING_PHONE);
+        if (phone != null) {
+            GlobalTestData.set(GlobalTestData.operatorField(name, "phone"), phone);
+        }
+        String blood = context.getString(PENDING_BLOOD);
+        if (blood != null) {
+            GlobalTestData.set(GlobalTestData.operatorField(name, "blood"), blood);
+        }
+        String level = context.getString(ScenarioContext.OPERATOR_LEVEL);
+        if (level != null) {
+            GlobalTestData.set(GlobalTestData.operatorField(name, "level"), level);
         }
     }
 
@@ -492,8 +603,35 @@ public class OperatorUpdateSteps {
                 "Operator not updated after trimming spaces from Operator Name");
         String updatedName = context.getString(ScenarioContext.UPDATED_OPERATOR_NAME);
         if (updatedName != null && !updatedName.isEmpty()) {
-            GlobalEntityStore.setLatestName(GlobalEntityStore.OPERATOR, updatedName);
-            GlobalTestData.set(GlobalTestData.UPDATED_OPERATOR_NAME, updatedName);
+            rememberRenamedOperator(updatedName);
+        }
+        commitPendingFieldUpdates();
+    }
+
+    /**
+     * The record has a new name, so EVERY store that names "the operator under test" has to move.
+     *
+     * GlobalEntityStore and GlobalTestData.OPERATOR_NAME are two records of the same fact, and
+     * only the first was being updated on a rename. "User enters newly created Operator Name"
+     * reads GlobalTestData FIRST, so after any rename it searched for the old, now-deleted name
+     * and every later scenario failed on "No results found" - which reads like a broken search
+     * rather than two stores disagreeing.
+     */
+    private void rememberRenamedOperator(String updatedName) {
+        String before = GlobalEntityStore.getLatestName(GlobalEntityStore.OPERATOR);
+        // Move the values recorded against the old name too — phone, blood group and the rest are
+        // keyed BY the name, so without this a View check reports "no Phone No was recorded" for
+        // a record whose phone was recorded, just under the name it had before.
+        GlobalTestData.renameEntity("operator", before, updatedName);
+        GlobalEntityStore.setLatestName(GlobalEntityStore.OPERATOR, updatedName);
+        GlobalTestData.set(GlobalTestData.UPDATED_OPERATOR_NAME, updatedName);
+        GlobalTestData.set(GlobalTestData.OPERATOR_NAME, updatedName);
+        // The record just renamed may BE the all-fields one — it is handed to the same "latest
+        // Operator" pointer these scenarios edit. Carrying the new name over keeps that record
+        // usable; without it the next all-fields scenario finds a dead name and rebuilds one,
+        // which costs 60 s of form filling. MEASURED: three rebuilds, 182 s, in one run.
+        if (before != null && before.equals(GlobalTestData.get(GlobalTestData.ALL_FIELDS_OPERATOR))) {
+            GlobalTestData.set(GlobalTestData.ALL_FIELDS_OPERATOR, updatedName);
         }
     }
 
@@ -519,9 +657,32 @@ public class OperatorUpdateSteps {
     //  APP BEHAVIOUR — EDIT MODE NOTES
     // ═══════════════════════════════════════════════════════
 
-    @Then("Blood Group required validation is not applicable in Edit Operator screen")
-    public void bloodGroupRequiredValidationNotApplicableInEditOperatorScreen() {
-        System.out.println("[INFO] Blood Group dropdown in Edit mode requires selecting an option — clearing is not supported.");
+    /**
+     * MEASURED 2026-10-11: the Edit screen's Blood Group dropdown offers
+     * [A+, A-, B+, B-, AB+, AB-, O+, O-] and nothing else, so a selection cannot be removed once
+     * set — which is why a "Blood Group is required" validation can never be reached from here.
+     * Asserting it directly means the app GAINING a clear option fails this test instead of
+     * passing unnoticed, which is what the old print-only version did.
+     */
+    /** MEASURED on v1.0.21: the date picker carries no Clear, so a DOB cannot be removed once
+     *  set. Asserting it directly means the app GAINING a Clear fails this test rather than
+     *  passing unnoticed. */
+    @Then("the Operator DOB picker should offer no way to clear the date")
+    public void dobPickerShouldOfferNoClear() {
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen. On screen: " + page().visibleMessages());
+        Assert.assertFalse(page().datePickerOffersClear(page().dobField(), "Date of Birth"),
+                "The Date of Birth picker now offers a Clear button, so a date CAN be removed —"
+                + " the scenario that relies on DOB being permanent needs revisiting.");
+    }
+
+    @Then("the Operator Blood Group dropdown should offer no way to clear the selection")
+    public void bloodGroupShouldOfferNoClearOption() {
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen. On screen: " + page().visibleMessages());
+        Assert.assertFalse(page().bloodGroupOffersClearOption(),
+                "The Blood Group dropdown now offers an empty option, so a selection CAN be"
+                + " cleared — this scenario and the Blood-Group-required rule need revisiting.");
     }
 
     @Then("Operator Emergency No field only accepts numeric input in Edit Operator screen")
@@ -564,18 +725,50 @@ public class OperatorUpdateSteps {
     //  UI VALIDATION
     // ═══════════════════════════════════════════════════════
 
+    /** No field may overflow the screen sideways, and each must start at or below the one before
+     *  it — a field that jumps back up means the form is painted out of order. */
     @And("all Edit Operator fields should be aligned properly")
     public void allEditOperatorFieldsShouldBeAlignedProperly() {
-        System.out.println("[INFO] Edit Operator field alignment verified visually");
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen. On screen: " + page().visibleMessages());
+        int screenWidth = driver.manage().window().getSize().getWidth();
+        page().scrollFormToTop();
+        List<java.util.Map<String, Integer>> boxes = page().renderedFieldBoxes();
+        Assert.assertTrue(boxes.size() >= 2,
+                "Only " + boxes.size() + " field(s) are rendered, so alignment proves nothing.");
+        int previousTop = -1;
+        for (java.util.Map<String, Integer> box : boxes) {
+            Assert.assertTrue(box.get("left") >= 0 && box.get("right") <= screenWidth,
+                    "A field spans " + box.get("left") + ".." + box.get("right")
+                    + " on a screen " + screenWidth + " wide, so it overflows.");
+            Assert.assertTrue(box.get("top") >= previousTop,
+                    "A field starts at y=" + box.get("top")
+                    + ", above the field before it (" + previousTop + ").");
+            previousTop = box.get("top");
+        }
     }
 
     @And("editable Operator fields should be enabled")
     public void editableOperatorFieldsShouldBeEnabled() {
-        System.out.println("[INFO] Editable fields enabled in Edit Operator screen");
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen. On screen: " + page().visibleMessages());
+        for (String hint : List.of("Operator Name", "Phone No", "Emergency No", "Operator Code",
+                                   "Address Line I", "Pin Code", "City", "State", "Country")) {
+            Assert.assertTrue(page().isFieldEnabled(hint),
+                    "The \"" + hint + "\" field is disabled, so it cannot be edited.");
+        }
     }
 
+    /** Scrolling is only proved by the form showing something it was not showing before. */
     @Then("user should be able to scroll the Edit Operator form")
     public void userShouldBeAbleToScrollTheEditOperatorForm() {
-        System.out.println("[INFO] Edit Operator form scroll capability confirmed");
+        Assert.assertTrue(page().isEditOperatorScreenDisplayed(),
+                "Not on the Edit Operator screen. On screen: " + page().visibleMessages());
+        page().scrollFormToTop();
+        Assert.assertFalse(page().isFieldPresentWithoutScrolling("Country"),
+                "Country is on screen with the form scrolled to the top, so reaching it proves"
+                + " no scrolling happened.");
+        Assert.assertTrue(page().isFieldVisible("Country"),
+                "Scrolling the Edit Operator form never brought the Country field into view.");
     }
 }

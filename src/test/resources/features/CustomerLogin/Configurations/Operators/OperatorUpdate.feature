@@ -1,4 +1,5 @@
-@regression @smoke @update @p1
+# Notes for this feature (app facts, defects, history): docs/feature-notes/OperatorUpdate.md
+@regression @update
 Feature: Update Operator via Swipe Action and Status Management
 
   Background:
@@ -7,11 +8,9 @@ Feature: Update Operator via Swipe Action and Status Management
     When User clicks on "Operators" feature
 
 
-  # =========================================================
-  # SEARCH + SWIPE + EDIT FLOW
-  # =========================================================
+  # ---------- Navigation - search, swipe and Edit ----------
 
-  @smoke @p1
+  @navigation @p1 @sanity
   Scenario: Search and open Edit Operator screen and verify all fields
     When User clicks on profile icon
     Then verify that the "Account Preferences" screen is displayed
@@ -19,7 +18,7 @@ Feature: Update Operator via Swipe Action and Status Management
     Then verify the "User" section is displayed
     When User clicks on "Operators" feature
     Then verify user navigates to "Operators" list screen
-    And User has already created an Operator
+    And User has already created an Operator with all fields
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
@@ -38,6 +37,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And Emergency No field should be pre-filled and editable
     And Operator Code field should be pre-filled and editable
     And Blood Group should be pre-filled and editable
+    And Level should be pre-filled and editable
     And DOB field should be pre-filled and editable
     And DOJ field should be pre-filled and editable
     And Address Line I field should be pre-filled and editable
@@ -54,11 +54,9 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # POSITIVE SCENARIOS
-  # =========================================================
+  # ---------- Positive ----------
 
-  @smoke @regression @p1
+  @regression @positive @p1 @sanity @e2e
   Scenario: Update Operator with all fields
     When User has already created an Operator
     When User clicks on search icon
@@ -78,6 +76,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And User updates Operator Emergency No
     And User updates Operator Code
     And User updates Operator Blood Group
+    And User updates Operator Level
     And User updates Operator DOB
     And User updates Operator DOJ
     And User updates Operator Address Line I
@@ -89,12 +88,13 @@ Feature: Update Operator via Swipe Action and Status Management
     And User clicks Save button in Edit Operator screen
     Then Operator should be updated successfully
     And updated Operator should be reflected in list
+    And the Operator's list card should show the Level selected
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator Name
     When User has updated Operator
     When User clicks on search icon
@@ -116,7 +116,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator Phone No
     When User has updated Operator
     When User clicks on search icon
@@ -138,7 +138,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator Blood Group
     When User has updated Operator
     When User clicks on search icon
@@ -160,7 +160,31 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
+  Scenario: Update only Operator Level
+    When User has updated Operator
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly updated Operator Name
+    And User waits for search results to load
+    Then system should display matching Operator results
+    And User verifies Operator appears in list
+    When User swipes Operator record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Operator" screen should be displayed
+    When User updates Operator Level
+    And User clicks Save button in Edit Operator screen
+    Then Operator should be updated successfully
+    And updated Operator should be reflected in list
+    And the Operator's list card should show the Level selected
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Operator should be navigate into "Operators" list
+
+  @regression @positive @p2
   Scenario: Update Operator DOB and DOJ with valid values
     When User has updated Operator
     When User clicks on search icon
@@ -183,7 +207,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator DOB
     When User has updated Operator
     When User clicks on search icon
@@ -205,7 +229,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator DOJ
     When User has updated Operator
     When User clicks on search icon
@@ -227,7 +251,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update only Operator Emergency No
     When User has updated Operator
     When User clicks on search icon
@@ -249,7 +273,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Clear optional Operator fields and save
     When User has updated Operator
     When User clicks on search icon
@@ -265,8 +289,6 @@ Feature: Update Operator via Swipe Action and Status Management
     Then "Edit Operator" screen should be displayed
     When User clears Operator Emergency No field
     And User clears Operator Code field
-    And User clears Operator DOB field
-    And User clears Operator DOJ field
     And User clears Operator Address Line I field
     And User clears Operator Address Line II field
     And User clears Operator Pin Code field
@@ -280,7 +302,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Save Edit Operator without making any changes
     When User has updated Operator
     When User clicks on search icon
@@ -301,7 +323,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Update Operator Name with leading and trailing spaces
     When User has updated Operator
     When User clicks on search icon
@@ -323,7 +345,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify updated data matches in list after update
     When User has updated Operator
     When User clicks on search icon
@@ -339,11 +361,9 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # NEGATIVE — MANDATORY FIELD VALIDATION
-  # =========================================================
+  # ---------- Negative - mandatory fields ----------
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Update without Operator Name
     When User has updated Operator
     When User clicks on search icon
@@ -368,7 +388,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @negative @regression @p1
+  @regression @negative @p1
   Scenario: Update without Operator Phone No
     When User has updated Operator
     When User clicks on search icon
@@ -393,8 +413,8 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @negative @regression @p1
-  Scenario: Update without Operator Blood Group
+  @regression @negative @p2
+  Scenario: Operator DOB cannot be cleared once it is set
     When User has updated Operator
     When User clicks on search icon
     And User taps on search input field
@@ -407,9 +427,29 @@ Feature: Update Operator via Swipe Action and Status Management
     Then Edit option should be visible
     When User clicks on Edit button
     Then "Edit Operator" screen should be displayed
-    When User clears Operator Blood Group selection
-    And User clicks Save button in Edit Operator screen
-    Then Blood Group required validation is not applicable in Edit Operator screen
+    When User enters Operator DOB
+    Then the Operator DOB picker should offer no way to clear the date
+    When User exits Edit Operator screen if still open
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And Operator should be navigate into "Operators" list
+
+  @regression @negative @p1
+  Scenario: Operator Blood Group cannot be cleared once it is set
+    When User has updated Operator
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly updated Operator Name
+    And User waits for search results to load
+    Then system should display matching Operator results
+    And User verifies Operator appears in list
+    When User swipes Operator record from right to left
+    Then Edit option should be visible
+    When User clicks on Edit button
+    Then "Edit Operator" screen should be displayed
+    Then the Operator Blood Group dropdown should offer no way to clear the selection
     When User exits Edit Operator screen if still open
     When User clicks search close X button
     Then search field should be closed
@@ -417,13 +457,12 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # NEGATIVE — PHONE NO VALIDATION
-  # =========================================================
+  # ---------- Negative - Phone No ----------
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Update with duplicate Operator Phone No
     When User has updated Operator
+    And User notes the Phone No of another Operator in the list
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
@@ -447,7 +486,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Update with Operator Phone No less than 10 digits
     When User has updated Operator
     When User clicks on search icon
@@ -472,7 +511,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Update with only spaces in Operator Name
     When User has updated Operator
     When User clicks on search icon
@@ -498,11 +537,9 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # NEGATIVE — EMERGENCY NO / PIN CODE VALIDATION
-  # =========================================================
+  # ---------- Negative - Emergency No and Pin Code ----------
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Update with invalid Operator Pin Code format
     When User has updated Operator
     When User clicks on search icon
@@ -525,11 +562,9 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
+  # ---------- Edge cases ----------
 
-  @sanity @p2
+  @edge @p2
   Scenario: Close Edit Operator screen with unsaved changes shows Confirmation Alert
     When User has updated Operator
     When User clicks on search icon
@@ -553,7 +588,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid Save clicks should prevent duplicate Operator update
     When User has updated Operator
     When User clicks on search icon
@@ -574,7 +609,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid swipe right-to-left on Operator record
     When User has updated Operator
     When User clicks on search icon
@@ -592,11 +627,9 @@ Feature: Update Operator via Swipe Action and Status Management
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Edit Operator screen UI elements and alignment
     When User has updated Operator
     When User clicks on search icon
@@ -619,7 +652,7 @@ Feature: Update Operator via Swipe Action and Status Management
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p3
+  @regression @positive @p3
   Scenario: Verify Edit Operator form can be scrolled
     When User has updated Operator
     When User clicks on search icon

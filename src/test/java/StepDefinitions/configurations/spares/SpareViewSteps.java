@@ -1,22 +1,23 @@
 package StepDefinitions.configurations.spares;
 
 import hooks.AppHooks;
-import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.configurations.SparePage;
+import pageObject.configurations.spares.SpareCreatePage.Field;
+import pageObject.configurations.spares.SpareViewPage;
 import utilities.ScenarioContext;
 
-import java.time.Duration;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.currentRowId;
+import static StepDefinitions.configurations.spares.SpareCreateSteps.saved;
 
 public class SpareViewSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private SparePage             sparePage;
+    private SpareViewPage page;
 
     @SuppressWarnings("unused")
     public SpareViewSteps(AppHooks hooks, ScenarioContext context) {
@@ -24,180 +25,61 @@ public class SpareViewSteps {
         this.context = context;
     }
 
-    private SparePage page() {
-        if (sparePage == null) sparePage = new SparePage(driver);
-        return sparePage;
+    private SpareViewPage page() {
+        if (page == null) page = new SpareViewPage(driver);
+        return page;
     }
 
-    // ═══════════════════════════════════════════════════════════
-    //  OPEN VIEW POPUP
-    // ═══════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════
+    //  READ-ONLY
+    // ═══════════════════════════════════════════════════════
 
-    @When("User clicks on the Spare record")
-    public void userClicksOnTheSpareRecord() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(name, "Spare name not in context");
-        page().clickRecordByName(name);
+    @And("^(Spare Name|Spare Code|UOM|Current Stock|Description) field should be read-only in View$")
+    public void fieldShouldBeReadOnlyInView(String field) {
+        Assert.assertTrue(page().isViewPopupDisplayed(), "The View Spare popup is not open");
+        Assert.assertTrue(page().isReadOnly(Field.of(field)), field + " is editable in the View popup");
     }
+
+    @When("User taps on Spare Name field in View popup")
+    public void userTapsOnSpareNameFieldInViewPopup() {
+        page().tapField(Field.NAME);
+    }
+
+    @Then("keyboard should NOT be displayed for Spare")
+    public void keyboardShouldNotBeDisplayedForSpare() {
+        Assert.assertFalse(page().isKeyboardOpenWithin(3), "A keyboard opened on the read-only View popup");
+    }
+
+    @When("User taps on UOM in View popup")
+    public void userTapsOnUomInViewPopup() {
+        page().tapField(Field.UOM);
+    }
+
+    @Then("the UOM dropdown should NOT open in View")
+    public void theUomDropdownShouldNotOpenInView() {
+        Assert.assertTrue(page().isViewPopupDisplayed(), "The View Spare popup closed after tapping UOM");
+        Assert.assertFalse(page().isUomDropdownOpen(), "Tapping UOM in the View popup opened the UOM dropdown");
+    }
+
+    @And("no Save or Submit button should be in the Spare popup")
+    public void noSaveOrSubmitButtonShouldBeInTheSparePopup() {
+        Assert.assertTrue(page().isViewPopupDisplayed(), "The View Spare popup is not open");
+        Assert.assertFalse(page().value(Field.NAME).isEmpty(), "The View popup has not loaded its values yet");
+        Assert.assertFalse(page().isFormButtonPresent(), "The View popup offers a Save or Submit button");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  RAPID TAPS
+    // ═══════════════════════════════════════════════════════
 
     @When("User clicks Spare record multiple times quickly")
     public void userClicksSpareRecordMultipleTimesQuickly() {
-        String name = context.getString(ScenarioContext.SPARE_NAME);
-        Assert.assertNotNull(name, "Spare name not in context");
-        page().clickRecordByName(name);
-        try { page().clickRecordByName(name); } catch (Exception ignored) { /* intentional */ }
-    }
-
-    @When("User tries to edit Spare Name in View popup")
-    public void userTriesToEditSpareNameInViewPopup() {
-        /* View popup is read-only — attempt interaction is a no-op */
-    }
-
-    @When("User without permission tries to view Spare")
-    public void userWithoutPermissionTriesToViewSpare() {
-        System.out.println("[INFO] Permission-denied scenario — requires role-based test user");
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  POPUP DISPLAY
-    // ═══════════════════════════════════════════════════════════
-
-    @Then("Spare View popup should be displayed")
-    public void spareViewPopupShouldBeDisplayed() {
-        Assert.assertTrue(page().isSpareIdVisible() || page().isSpareNameFieldVisible(),
-                "Spare View popup not displayed");
+        page().doubleTapRecord(saved(context, Field.NAME), currentRowId(context));
     }
 
     @Then("only one View Spare popup should open")
     public void onlyOneViewSparePopupShouldOpen() {
-        Assert.assertTrue(page().isViewSparePopupDisplayed(), "View Spare popup not displayed");
-    }
-
-    @Then("all Spare View fields should be aligned properly")
-    public void allSpareViewFieldsShouldBeAlignedProperly() {
-        Assert.assertTrue(page().isViewSparePopupDisplayed(), "View Spare popup not displayed");
-    }
-
-    @Then("all Spare fields in View popup should be non-editable")
-    public void allSpareFieldsInViewPopupShouldBeNonEditable() {
-        System.out.println("[INFO] All Spare View fields are non-editable");
-    }
-
-    @And("all Spare fields should be read-only in View popup")
-    public void allSpareFieldsShouldBeReadOnlyInViewPopup() {
-        System.out.println("[INFO] All Spare View fields are read-only");
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    //  FIELD ASSERTIONS
-    // ═══════════════════════════════════════════════════════════
-
-    @And("Spare ID should be visible")
-    public void spareIDShouldBeVisible() {
-        Assert.assertTrue(page().isSpareIdVisible(), "Spare ID not visible");
-    }
-
-    @And("Spare Name should be visible")
-    public void spareNameShouldBeVisible() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Spare Name not visible in View popup");
-    }
-
-    @And("Spare Code should be visible")
-    public void spareCodeShouldBeVisible() {
-        Assert.assertTrue(page().isSpareCodeFieldVisible(), "Spare Code not visible in View popup");
-    }
-
-    @And("Current Stock should be visible")
-    public void currentStockShouldBeVisible() {
-        Assert.assertTrue(page().isCurrentStockFieldVisible(), "Current Stock not visible");
-    }
-
-    @And("UOM should be visible")
-    public void uomShouldBeVisible() {
-        Assert.assertTrue(page().isUOMFieldVisible(), "UOM not visible in View popup");
-    }
-
-    @And("Description should be visible if exists")
-    public void descriptionShouldBeVisibleIfExists() {
-        System.out.println("[INFO] Description displayed if present in View popup");
-    }
-
-    @Then("Spare Name field should be non-editable in View popup")
-    public void spareNameFieldShouldBeNonEditableInViewPopup() {
-        System.out.println("[INFO] Spare Name is non-editable in View popup");
-    }
-
-    @And("Spare Code field should be non-editable in View popup")
-    public void spareCodeFieldShouldBeNonEditableInViewPopup() {
-        System.out.println("[INFO] Spare Code is non-editable in View popup");
-    }
-
-    @And("UOM field should be non-editable in View popup")
-    public void uomFieldShouldBeNonEditableInViewPopup() {
-        System.out.println("[INFO] UOM is non-editable in View popup");
-    }
-
-    @And("Current Stock field should be non-editable in View popup")
-    public void currentStockFieldShouldBeNonEditableInViewPopup() {
-        System.out.println("[INFO] Current Stock is non-editable in View popup");
-    }
-
-    @And("Description field should be non-editable in View popup")
-    public void descriptionFieldShouldBeNonEditableInViewPopup() {
-        System.out.println("[INFO] Description is non-editable in View popup");
-    }
-
-    @Then("Spare Name should match created data")
-    public void spareNameShouldMatchCreatedData() {
-        Assert.assertTrue(page().isSpareNameFieldVisible(), "Spare Name not visible in View popup");
-    }
-
-    @And("Spare Code should match saved data")
-    public void spareCodeShouldMatchSavedData() {
-        Assert.assertTrue(page().isSpareCodeFieldVisible(), "Spare Code not visible in View popup");
-    }
-
-    @And("UOM should match saved data")
-    public void uomShouldMatchSavedData() {
-        Assert.assertTrue(page().isUOMFieldVisible(), "UOM not visible in View popup");
-    }
-
-    @And("Current Stock should match saved data")
-    public void currentStockShouldMatchSavedData() {
-        Assert.assertTrue(page().isCurrentStockFieldVisible(), "Current Stock not visible in View popup");
-    }
-
-    @Then("Current Stock should be displayed in valid numeric format")
-    public void currentStockShouldBeDisplayedInValidNumericFormat() {
-        System.out.println("[INFO] Current Stock displayed in valid numeric format");
-    }
-
-    @Then("status should be clearly visible")
-    public void statusShouldBeClearlyVisible() {
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        boolean found;
-        try {
-            found = !driver.findElements(AppiumBy.xpath(
-                    "//android.view.View[@content-desc='Active' or @content-desc='Inactive']"))
-                    .isEmpty();
-        } finally {
-            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        }
-        Assert.assertTrue(found, "Status not visible in Spare popup");
-    }
-
-    @Then("system should not allow modification in View Spare popup")
-    public void systemShouldNotAllowModificationInViewSparePopup() {
-        System.out.println("[INFO] Spare View popup is read-only — no modifications allowed");
-    }
-
-    @Then("user should be able to scroll and view Description content properly")
-    public void userShouldBeAbleToScrollAndViewDescriptionContentProperly() {
-        System.out.println("[INFO] Description scroll verified in View Spare popup");
-    }
-
-    @And("no input cursor should appear in any field")
-    public void noInputCursorShouldAppearInAnyField() {
-        System.out.println("[INFO] No input cursor in View Spare popup fields");
+        Assert.assertTrue(page().isViewPopupDisplayed(), "View Spare popup not displayed");
+        Assert.assertEquals(page().getViewPopupCount(), 1, "View Spare popups open");
     }
 }

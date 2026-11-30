@@ -1,10 +1,6 @@
-@regression @smoke @machine-subscription @p1
+# Notes for this feature (app facts, defects, history): docs/feature-notes/OperatorMachineSubscription.md
+@regression @machine-subscription
 Feature: Operator Machine Subscription via Action Menu
-
-  # Machine Subscription is accessed via long press on an Operator record in the list.
-  # Operator must be searched first, then long pressed to open Action Menus bottom sheet.
-  # Action Menus bottom sheet appears with "Machine Subscription" option.
-  # Machine Subscription popup: "+" to add machines, delete icon per machine, Submit button, Close X button.
 
   Background:
     When User clicks on profile icon
@@ -12,11 +8,9 @@ Feature: Operator Machine Subscription via Action Menu
     When User clicks on "Operators" feature
 
 
-  # =========================================================
-  # NAVIGATION — SEARCH + LONG PRESS + ACTION MENU
-  # =========================================================
+  # ---------- Navigation - search, long press and Action Menus ----------
 
-  @smoke @p1
+  @navigation @p1 @sanity
   Scenario: Search Operator and long press to open Action Menus bottom sheet
     And User has already created an Operator
     When User clicks on search icon
@@ -35,7 +29,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @smoke @p1
+  @navigation @p1 @sanity
   Scenario: Open Operator Machine Subscription popup and verify UI elements
     And User has already created an Operator
     When User clicks on search icon
@@ -59,7 +53,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @navigation @p2
   Scenario: Open Operator Machine Subscription popup when operator has no machines assigned
     And User has already created an Operator
     When User clicks on search icon
@@ -83,11 +77,9 @@ Feature: Operator Machine Subscription via Action Menu
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # POSITIVE SCENARIOS — ADD MACHINES
-  # =========================================================
+  # ---------- Positive - add machines ----------
 
-  @smoke @regression @p1
+  @regression @positive @p1 @sanity @e2e
   Scenario: Add single operator machine subscription
     And User has already created an Operator
     When User clicks on search icon
@@ -114,7 +106,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p1
+  @regression @positive @p1 @sanity
   Scenario: Add multiple operator machine subscriptions
     And User has already created an Operator
     When User clicks on search icon
@@ -141,7 +133,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Add machine and then add more machines in same session
     And User has already created an Operator
     When User clicks on search icon
@@ -170,7 +162,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Operator Machine Subscription list persists after save
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -193,11 +185,9 @@ Feature: Operator Machine Subscription via Action Menu
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # POSITIVE SCENARIOS — DELETE MACHINES
-  # =========================================================
+  # ---------- Positive - delete machines ----------
 
-  @regression @p1
+  @regression @positive @p1
   Scenario: Delete single machine from Operator Machine Subscription
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -221,7 +211,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Delete multiple machines from Operator Machine Subscription
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -244,7 +234,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Delete machine and re-add in same session
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -271,7 +261,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list  
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Delete all machines from Operator Machine Subscription and submit
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -288,13 +278,24 @@ Feature: Operator Machine Subscription via Action Menu
     When User deletes all machines from Machine Subscription list
     Then Machine Subscription list should be empty
     When User clicks Submit button in Machine Subscription popup
-    Then Machine Subscription should be saved successfully
+    Then Machine Subscription popup should stay open because an empty list is not saved
+    When User clicks Close "X" button in Machine Subscription popup
+    Then "Confirmation Alert" popup should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Machine Subscription popup should be closed without saving
+    When User long presses on Operator record
+    Then Action Menus bottom sheet should be displayed
+    When User clicks on Machine Subscription option
+    Then Machine Subscription popup should be displayed
+    And previously subscribed machines should be displayed in Machine Subscription list
+    When User clicks Close "X" button in Machine Subscription popup
+    Then Machine Subscription popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Operator Machine Subscription list updated after deletion save
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -334,11 +335,9 @@ Feature: Operator Machine Subscription via Action Menu
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # NEGATIVE SCENARIOS
-  # =========================================================
+  # ---------- Negative ----------
 
-  @negative @regression @p2
+  @regression @negative @p2
   Scenario: Submit Select Machines bottom sheet without selecting any machine
     And User has already created an Operator
     When User clicks on search icon
@@ -354,7 +353,8 @@ Feature: Operator Machine Subscription via Action Menu
     Then Machine Subscription popup should be displayed
     When User clicks "+" button in Machine Subscription popup
     Then "Select Machines" bottom sheet should be displayed
-    When User clicks Submit button in Select Machines bottom sheet without selecting
+    And Submit button in Select Machines bottom sheet should be disabled
+    When User closes Select Machines bottom sheet
     Then bottom sheet should close with no machines added
     When User clicks Close "X" button in Machine Subscription popup
     Then Machine Subscription popup should be closed
@@ -364,11 +364,9 @@ Feature: Operator Machine Subscription via Action Menu
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
+  # ---------- Edge cases ----------
 
-  @sanity @p2
+  @edge @p2
   Scenario: Close Operator Machine Subscription popup without saving discards changes
     And User has already created an Operator
     When User clicks on search icon
@@ -395,7 +393,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid "+" button clicks in Machine Subscription popup opens only one bottom sheet
     And User has already created an Operator
     When User clicks on search icon
@@ -411,15 +409,19 @@ Feature: Operator Machine Subscription via Action Menu
     Then Machine Subscription popup should be displayed
     When User clicks "+" button in Machine Subscription popup multiple times quickly
     Then only one "Select Machines" bottom sheet should be displayed
-    When User clicks Submit button in Select Machines bottom sheet without selecting
+    When User selects one machine from bottom sheet
+    And User clicks Submit button in Select Machines bottom sheet
+    Then selected machine should be added to Machine Subscription list
     When User clicks Close "X" button in Machine Subscription popup
-    Then Machine Subscription popup should be closed
+    Then "Confirmation Alert" popup should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Machine Subscription popup should be closed without saving
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid Submit clicks in Operator Machine Subscription popup should prevent duplicate save
     And User has already created an Operator
     When User clicks on search icon
@@ -443,7 +445,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @sanity @p3
+  @edge @p3
   Scenario: Rapid delete icon clicks should remove machine only once
     And User has already created an Operator with machine subscriptions
     When User clicks on search icon
@@ -469,11 +471,9 @@ Feature: Operator Machine Subscription via Action Menu
     And Operator should be navigate into "Operators" list
 
 
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Operator Machine Subscription popup UI elements
     And User has already created an Operator
     When User clicks on search icon
@@ -498,7 +498,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Select Machines bottom sheet UI elements
     And User has already created an Operator
     When User clicks on search icon
@@ -517,15 +517,18 @@ Feature: Operator Machine Subscription via Action Menu
     And machines list should be displayed in bottom sheet
     And multi-selection should be enabled in Select Machines bottom sheet
     And Submit button should be visible in Select Machines bottom sheet
-    When User clicks Submit button in Select Machines bottom sheet without selecting
+    When User clicks Submit button in Select Machines bottom sheet
+    Then selected machines should be added to Machine Subscription list
     When User clicks Close "X" button in Machine Subscription popup
-    Then Machine Subscription popup should be closed
+    Then "Confirmation Alert" popup should be displayed
+    When User clicks on "Yes, Exit" button on the confirmation popup
+    Then Machine Subscription popup should be closed without saving
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify each machine in Operator Machine Subscription list has delete icon
     And User has already created an Operator
     When User clicks on search icon
@@ -553,7 +556,7 @@ Feature: Operator Machine Subscription via Action Menu
     And module list should be in normal state
     And Operator should be navigate into "Operators" list
 
-  @regression @p2
+  @regression @positive @p2
   Scenario: Verify Operator Action Menus bottom sheet shows Machine Subscription option
     And User has already created an Operator
     When User clicks on search icon

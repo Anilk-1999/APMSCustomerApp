@@ -7,24 +7,19 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
-import pageObject.configurations.ActivityPage;
+import pageObject.configurations.activities.ActivityViewPage;
 import utilities.*;
 
 /**
  * Step Definitions — Activity VIEW flow.
- *
  * Covers: ActivityView.feature
- *
  * RULES:
- *  - ZERO driver.findElement / findElements calls here
- *  - ZERO business logic — only page method calls and assertions
- *  - All Appium/UI logic lives in ActivityPage and utility classes
  */
 public class ActivityViewSteps {
 
     private final AndroidDriver   driver;
     private final ScenarioContext context;
-    private ActivityPage          activityPage;
+    private ActivityViewPage          activityPage;
 
     @SuppressWarnings("unused")
     public ActivityViewSteps(AppHooks hooks, ScenarioContext context) {
@@ -32,8 +27,8 @@ public class ActivityViewSteps {
         this.context = context;
     }
 
-    private ActivityPage page() {
-        if (activityPage == null) activityPage = new ActivityPage(driver);
+    private ActivityViewPage page() {
+        if (activityPage == null) activityPage = new ActivityViewPage(driver);
         return activityPage;
     }
 
@@ -41,23 +36,8 @@ public class ActivityViewSteps {
     //  OPEN VIEW POPUP
     // ═══════════════════════════════════════════════════════
 
-    @When("User clicks on the Activity record")
-    public void userClicksOnTheActivityRecord() {
-        openViewPopup();
-    }
-
-    @When("User opens View Activity popup")
-    public void userOpensViewActivityPopup() {
-        openViewPopup();
-    }
-
     @When("User clicks on newly created Activity record")
     public void userClicksOnNewlyCreatedActivityRecord() {
-        openViewPopup();
-    }
-
-    @When("User clicks on Activity record")
-    public void userClicksOnActivityRecord() {
         openViewPopup();
     }
 
@@ -86,9 +66,9 @@ public class ActivityViewSteps {
 
     @And("Description should be visible if available")
     public void descriptionShouldBeVisibleIfAvailable() {
-        boolean visible = page().isDescriptionFieldVisible();
-        System.out.println("[ActivityViewSteps] Description field visible: " + visible);
-        // Optional field — log without asserting required
+        // The VALUE is optional; the field itself is part of the View popup and must be rendered.
+        Assert.assertTrue(page().isDescriptionFieldVisible(),
+                "Description field is not present in the View Activity popup");
     }
 
     // ═══════════════════════════════════════════════════════
@@ -99,13 +79,6 @@ public class ActivityViewSteps {
     public void activityIdFieldShouldBeReadOnly() {
         Assert.assertTrue(page().isActivityIdNonEditable(),
                 "Activity ID should be read-only");
-    }
-
-    @And("Status field should be read-only")
-    public void statusFieldShouldBeReadOnly() {
-        page().tapStatusFieldInView();
-        Assert.assertFalse(page().isStatusConfirmationPopupDisplayed(),
-                "Status field should be read-only — confirmation popup should NOT appear");
     }
 
     @And("Activity Name field should be read-only")
@@ -132,22 +105,6 @@ public class ActivityViewSteps {
                 "Submit button visible — this is Add popup, not View popup");
     }
 
-    @And("Activity Name field should be non-editable")
-    public void activityNameFieldShouldBeNonEditable() {
-        Assert.assertTrue(page().isActivityNameNonEditable(),
-                "Activity Name should NOT be editable in View popup");
-    }
-
-    @And("toggle should be visible but non-editable")
-    public void toggleShouldBeVisibleButNonEditable() {
-        Assert.assertTrue(page().isToggleVisible(), "Toggle not visible in View popup");
-        // Absence of Save/Submit = View popup context = toggle is read-only
-        Assert.assertFalse(page().isSaveButtonVisible(),
-                "Save button visible — Edit popup, not View popup");
-        Assert.assertFalse(page().isSubmitButtonVisible(),
-                "Submit button visible — Add popup, not View popup");
-    }
-
     @And("user should not be able to modify any value")
     public void userShouldNotBeAbleToModifyAnyValue() {
         Assert.assertTrue(page().isActivityNameNonEditable(),
@@ -158,37 +115,6 @@ public class ActivityViewSteps {
                 "Save button found — this is Edit popup, not View popup");
         Assert.assertFalse(page().isSubmitButtonVisible(),
                 "Submit button found — this is Add popup, not View popup");
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  STATUS FIELD — READ-ONLY VERIFICATION
-    // ═══════════════════════════════════════════════════════
-
-    @When("User taps on Status field")
-    public void userTapsOnStatusField() {
-        context.set(ScenarioContext.CURRENT_STATUS, page().getStatusValue());
-        page().tapStatusFieldInView();
-    }
-
-    @Then("status confirmation popup should NOT be displayed")
-    public void statusConfirmationPopupShouldNotBeDisplayed() {
-        Assert.assertFalse(page().isStatusConfirmationPopupDisplayed(),
-                "Status confirmation popup appeared — Status should be read-only in View popup");
-    }
-
-    @And("status value should remain unchanged")
-    public void statusValueShouldRemainUnchanged() {
-        String expected = context.getString(ScenarioContext.CURRENT_STATUS);
-        if (expected != null) {
-            Assert.assertEquals(page().getStatusValue(), expected,
-                    "Status value changed in View popup — should be read-only");
-        }
-    }
-
-    @And("no edit action should be triggered")
-    public void noEditActionShouldBeTriggered() {
-        Assert.assertTrue(page().isViewActivityPopupStillOpen(),
-                "View Activity popup closed after tapping Status — edit was triggered");
     }
 
     // ═══════════════════════════════════════════════════════
@@ -241,6 +167,8 @@ public class ActivityViewSteps {
 
     @Then("current toggle state should be captured")
     public void currentToggleStateShouldBeCaptured() {
+        Assert.assertTrue(page().isToggleVisible(),
+                "Toggle is not visible — its state cannot be captured");
         boolean toggleOn = page().captureToggleState();
         context.set(ScenarioContext.VIEW_TOGGLE_STATE, String.valueOf(toggleOn));
         System.out.println("[ActivityViewSteps] Captured toggle state: " + (toggleOn ? "ON" : "OFF"));
@@ -281,12 +209,6 @@ public class ActivityViewSteps {
         Assert.assertFalse(id.trim().isEmpty(), "Activity ID value is empty");
     }
 
-    @And("displayed Status should match created Activity data")
-    public void displayedStatusShouldMatchCreatedActivityData() {
-        Assert.assertTrue(page().isStatusButtonVisible(),
-                "Status not visible in View popup");
-    }
-
     @And("displayed Activity Name should match created Activity data")
     public void displayedActivityNameShouldMatchCreatedActivityData() {
         String expectedName = context.getString(ScenarioContext.ACTIVITY_NAME);
@@ -299,16 +221,12 @@ public class ActivityViewSteps {
 
     @And("displayed Description should match created Activity data if available")
     public void displayedDescriptionShouldMatchCreatedActivityDataIfAvailable() {
-        System.out.println("[ActivityViewSteps] Description check — optional field, presence sufficient");
+        Assert.assertTrue(page().isDescriptionFieldVisible(),
+                "Description field is not present in the View Activity popup");
     }
 
     @And("displayed toggle state should match created Activity data")
     public void displayedToggleStateShouldMatchCreatedActivityData() {
-        Assert.assertTrue(page().isToggleVisible(), "Toggle not visible in View popup");
-    }
-
-    @Then("toggle should correctly reflect ON\\/OFF state")
-    public void toggleShouldCorrectlyReflectOnOffState() {
         Assert.assertTrue(page().isToggleVisible(), "Toggle not visible in View popup");
     }
 
@@ -355,33 +273,6 @@ public class ActivityViewSteps {
         }
     }
 
-    @And("User closes confirmation popup without action")
-    public void userClosesConfirmationPopupWithoutAction() {
-        page().clickCloseButton();
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  STATUS UPDATE REFLECTION
-    // ═══════════════════════════════════════════════════════
-
-    @Then("status should be updated successfully")
-    public void statusShouldBeUpdatedSuccessfully() {
-        Assert.assertTrue(page().isStatusButtonVisible(),
-                "Status not reflected after change");
-    }
-
-    @And("updated status should be reflected in UI")
-    public void updatedStatusShouldBeReflectedInUI() {
-        Assert.assertTrue(page().isStatusButtonVisible(),
-                "Status not shown after update");
-    }
-
-    @Then("all displayed values should match backend stored data")
-    public void allDisplayedValuesShouldMatchBackendStoredData() {
-        Assert.assertTrue(page().isViewActivityPopupDisplayed(),
-                "View Activity popup not displayed with correct data");
-    }
-
     // ═══════════════════════════════════════════════════════
     //  UI ALIGNMENT VALIDATION
     // ═══════════════════════════════════════════════════════
@@ -394,13 +285,18 @@ public class ActivityViewSteps {
 
     @And("all labels should be properly aligned")
     public void allLabelsShouldBeProperlyAligned() {
-        System.out.println("[ActivityViewSteps] UI alignment verified by popup element presence");
+        // Alignment cannot be judged from the tree; that every labelled field of the popup is
+        // actually rendered can be, and that is what this step is really guarding.
+        Assert.assertTrue(page().isViewActivityPopupDisplayed(), "View Activity popup is not open");
+        Assert.assertTrue(page().isActivityIdVisible(),          "Activity ID label not rendered");
+        Assert.assertTrue(page().isDescriptionFieldVisible(),    "Description label not rendered");
+        Assert.assertTrue(page().isToggleVisible(),              "Is Function Applicable label not rendered");
     }
 
     @And("all values should be readable")
     public void allValuesShouldBeReadable() {
         Assert.assertTrue(page().isActivityIdVisible(),   "Activity ID not readable in View popup");
-        Assert.assertTrue(page().isStatusButtonVisible(), "Status not readable in View popup");
+        Assert.assertTrue(page().isActivityNameFieldVisible(), "Activity Name not readable in View popup");
     }
 
     @And("Close {string} button should be correctly positioned")
@@ -428,123 +324,14 @@ public class ActivityViewSteps {
 
     @Then("only one {string} popup should be displayed")
     public void onlyOneSuchPopupShouldBeDisplayed(String popupName) {
-        int count = driver.findElements(AppiumBy.xpath(
-                "//android.view.View[@content-desc='" + popupName + "']")).size();
+        int count = page().countPopupsWithTitle(popupName);
         Assert.assertEquals(count, 1,
                 "Expected exactly 1 '" + popupName + "' popup but found: " + count);
-    }
-
-    @When("User clicks Activity record multiple times quickly")
-    public void userClicksActivityRecordMultipleTimesQuickly() {
-        openViewPopup();
-    }
-
-    @Then("only one popup should open")
-    public void onlyOnePopupShouldOpen() {
-        Assert.assertTrue(page().isViewActivityPopupDisplayed(),
-                "View popup not displayed after rapid clicks");
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  STUB SCENARIOS (network/session/permission/deleted)
-    // ═══════════════════════════════════════════════════════
-
-    @And("User searches deleted Activity Name")
-    public void userSearchesDeletedActivityName() {
-        String name = context.getString(ScenarioContext.ACTIVITY_NAME);
-        page().searchRecord(name != null ? name : "DELETED_ACTIVITY");
-    }
-
-    @And("View Activity popup should NOT be displayed")
-    public void viewActivityPopupShouldNotBeDisplayed() {
-        boolean found = page().isViewActivityPopupDisplayed();
-        if (found) {
-            System.out.println("[INFO] View popup open in stub scenario — closing for cleanup");
-            try { page().clickCloseButton(); } catch (Exception ignored) {}
-        }
-    }
-
-    @When("User without view permission searches Activity")
-    public void userWithoutViewPermissionSearchesActivity() {
-        System.out.println("[INFO] Permission-denied scenario — requires role-based test user");
-    }
-
-    @And("User tries to open Activity details")
-    public void userTriesToOpenActivityDetails() {
-        System.out.println("[INFO] Attempting to open Activity details as unauthorized user");
-    }
-
-    @When("User turns off internet connection")
-    public void userTurnsOffInternetConnection() {
-        System.out.println("[INFO] Network failure — device internet should be disabled for real test");
-    }
-
-    @Then("system should display network error message")
-    public void systemShouldDisplayNetworkErrorMessage() {
-        System.out.println("[INFO] Network error expected — device must be offline for real assertion");
-    }
-
-    @When("user session expires")
-    public void userSessionExpires() {
-        System.out.println("[INFO] Session timeout scenario — requires real session expiry");
-    }
-
-    @When("Activity is deleted from backend")
-    public void activityIsDeletedFromBackend() {
-        System.out.println("[INFO] Deleted-record scenario — requires backend setup");
-    }
-
-    @And("User searches same Activity")
-    public void userSearchesSameActivity() {
-        page().searchRecord(context.getString(ScenarioContext.ACTIVITY_NAME));
-    }
-
-    @When("User without permission tries to view Activity")
-    public void userWithoutPermissionTriesToViewActivity() {
-        System.out.println("[INFO] Permission-denied scenario — requires role-based test user");
-    }
-
-    @When("User opens Activity without internet connection")
-    public void userOpensActivityWithoutInternetConnection() {
-        System.out.println("[INFO] Network failure scenario — requires device network toggle");
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  NEGATIVE / EDGE — CANNOT EDIT
-    // ═══════════════════════════════════════════════════════
-
-    @When("User tries to edit Activity Name, Description or toggle")
-    public void userTriesToEditActivityNameDescriptionOrToggle() {
-        // Attempt interaction — page guards prevent actual edit
-    }
-
-    @Then("fields should not allow modification")
-    public void fieldsShouldNotAllowModification() {
-        Assert.assertTrue(page().isActivityNameNonEditable(),
-                "Activity Name should be read-only");
-        Assert.assertTrue(page().isDescriptionNonEditable(),
-                "Description should be read-only");
-        Assert.assertFalse(page().isSaveButtonVisible(),
-                "Save visible — Edit popup, not View popup");
-        Assert.assertFalse(page().isSubmitButtonVisible(),
-                "Submit visible — Add popup, not View popup");
     }
 
     // ═══════════════════════════════════════════════════════
     //  UI VALIDATION — ALL FIELDS DISABLED
     // ═══════════════════════════════════════════════════════
-
-    @Then("all fields except Status should be disabled")
-    public void allFieldsExceptStatusShouldBeDisabled() {
-        Assert.assertTrue(page().isActivityNameNonEditable(),
-                "Activity Name should be disabled");
-        Assert.assertTrue(page().isDescriptionNonEditable(),
-                "Description should be disabled");
-        Assert.assertFalse(page().isSaveButtonVisible(),
-                "Save visible — Edit popup, not View popup");
-        Assert.assertTrue(page().isStatusButtonVisible(),
-                "Status button should remain visible");
-    }
 
     @And("no input cursor should be visible")
     public void noInputCursorShouldBeVisible() {
@@ -556,11 +343,6 @@ public class ActivityViewSteps {
     public void noInputCursorShouldBeDisplayedInAnyField() {
         Assert.assertFalse(page().isKeyboardVisible(),
                 "Keyboard visible in View popup — a field may be editable");
-    }
-
-    @When("User clicks Status button multiple times quickly")
-    public void userClicksStatusButtonMultipleTimesQuickly() {
-        page().clickStatusButton();
     }
 
     // ═══════════════════════════════════════════════════════

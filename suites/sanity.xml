@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Release check - the main positive flows of every module (about 3 h).
+     Run: mvn test -Dsuite=sanity
+     One <test> per module, in this order, all on one app session (AppHooks, -DsuiteSession=true).
+     A module runs every scenario tagged @sanity, known app defects included (they fail, and the report shows them).
+     APMS customer app only for now (user, 26 Nov): the HMI modules (HMI Setup, HMI Production Flow, HMI End to End,
+     Downtime) are left out and any @hmi scenario is skipped; add them back and drop "and not @hmi" to include the HMI.
+     Generated from the module runners' features and glue; keep the order: Login, Configurations, Insights. -->
+<suite name="APMS Customer App - sanity" verbose="1" parallel="none" preserve-order="true">
+  <test name="Login" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/01_Login.feature"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-login.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Users" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Users"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.users,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-users.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Operators" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Operators"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.operators,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-operators.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Operator Teams" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/OperatorTeams"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.operatorteams,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-operator-teams.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Machines" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Machines"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.machines,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-machines.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Machine Groups" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/MachineGroups"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.machinegroups,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-machine-groups.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Shifts" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Shifts"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.shifts,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-shifts.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Holidays" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Holidays"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.holidays,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-holidays.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Activities" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Activities"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.activities,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-activities.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Activity Groups" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/ActivityGroups"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.activitygroups,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-activity-groups.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Products" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Products"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.products,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-products.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Product Groups" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/ProductGroups"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.productgroups,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-product-groups.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Product Setup Types" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/ProductSetupTypes"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.productsetuptypes,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-product-setup-types.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Raw Materials" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/RawMaterials"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.rawmaterials,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-raw-materials.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Scraps" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Scraps"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.scraps,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-scraps.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Spares" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Spares"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.spares,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-spares.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Reasons" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/Reasons"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.reasons,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-reasons.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Reason Groups" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/ReasonGroups"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.reasongroups,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-reason-groups.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Health Parameters" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Configurations/HealthParameters"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.configurations.healthparameters,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-health-parameters.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Production Plan" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Insights/Machines/ProductionPlan"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.insights.common,StepDefinitions.insights.machines,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-production-plan.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Machine Scrap" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Insights/Machines/Scrap"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.insights.common,StepDefinitions.insights.machines,StepDefinitions.insights.reports,StepDefinitions.insights.sections,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-machine-scrap.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Machine Rejection" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Insights/Machines/Rejection"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.insights.common,StepDefinitions.insights.machines,StepDefinitions.insights.reports,StepDefinitions.insights.sections,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-machine-rejection.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Maintenance (BDM)" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Insights/Maintenance"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.insights.common,StepDefinitions.insights.maintenance,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-maintenance-bdm.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+  <test name="Reports" preserve-order="true">
+    <parameter name="cucumber.features" value="src/test/resources/features/CustomerLogin/Insights/Reports"/>
+    <parameter name="cucumber.glue" value="StepDefinitions.common,StepDefinitions.configurations.login,StepDefinitions.insights.common,StepDefinitions.insights.machines,StepDefinitions.insights.reports,hooks"/>
+    <parameter name="cucumber.filter.tags" value="@sanity and not @hmi"/>
+    <parameter name="cucumber.plugin" value="json:target/cucumber-reports/sanity-reports.json"/>
+    <classes>
+      <class name="suites.ModuleSuite"/>
+    </classes>
+  </test>
+</suite>

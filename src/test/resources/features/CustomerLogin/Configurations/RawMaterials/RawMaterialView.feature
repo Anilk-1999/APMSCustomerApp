@@ -1,218 +1,142 @@
-@regression @smoke @view @p1
-Feature: View Raw Material Details from Raw Materials List
-
-  # Background navigates to Raw Materials list before every scenario.
-  # CommonNavigationSteps short-circuits navigation when the list screen is already visible.
+# Notes for this feature (app facts, defects, history): docs/feature-notes/RawMaterialView.md
+@regression @view
+Feature: View Raw Material via Configuration Module
 
   Background:
     When User clicks on profile icon
     When User clicks on "Configurations" section
     When User clicks on "Raw Materials" feature
+    And User has a Raw Material with every field filled
 
 
-  # =========================================================
-  # SEARCH + VIEW FLOW
-  # =========================================================
+  # ---------- UI validation ----------
 
-  @smoke @p1
-  Scenario: Search and open View Raw Material popup and verify all fields
-    When User clicks on profile icon
-    Then verify that the "Account Preferences" screen is displayed
-    When User clicks on "Configurations" section
-    Then verify the "Product" section is displayed
-    When User clicks on "Raw Materials" feature
-    Then verify user navigates to "Raw Materials" list screen
-    And User has already created a Raw Material
+  @positive @p1 @sanity @e2e
+  Scenario: Search and open the View popup and verify every field
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
-    And User enters newly created Raw Material Name
+    And User enters the Raw Material Name being viewed
     And User waits for search results to load
     Then system should display matching Raw Material results
-    And User verifies Raw Material appears in list
-    When User clicks on the Raw Material record to view
+    When User clicks on the Raw Material record
     Then "View Raw Material" popup should be displayed
-    And Raw Material ID should be visible
-    And Status should be visible
-    And Name should be visible and non-editable
-    And UOM should be visible and non-editable
-    And Description should be displayed if exists
-    And Close "X" button should be visible
-    And Save button should NOT be visible
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-
-  # =========================================================
-  # POSITIVE SCENARIOS
-  # =========================================================
-
-  @regression @p1
-  Scenario: Verify Raw Material view data accuracy
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
-    Then "View Raw Material" popup should be displayed
-    And all displayed Raw Material values should match previously saved data
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Verify Raw Material ID format in View popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
-    Then "View Raw Material" popup should be displayed
-    And Raw Material ID should be visible
-    And Raw Material ID should start with hash RMA prefix
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @regression @p2
-  Scenario: Close View Raw Material popup navigates back without Confirmation Alert
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
-    Then "View Raw Material" popup should be displayed
-    When User clicks Close "X" button on View Raw Material popup
+    And Raw Material ID should be visible in View popup
+    And Raw Material ID shown should start with hash RMA
+    And Raw Material Name field should be visible in View popup
+    And UOM dropdown should be visible in View popup
+    And Description field should be visible in View popup
+    And Close "X" button should be visible in Raw Material popup
+    When User clicks Close "X" button in Raw Material popup
     Then "View Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
 
-  # =========================================================
-  # NEGATIVE SCENARIOS
-  # =========================================================
+  # ---------- Positive ----------
 
-  @negative @regression @p2
-  Scenario: Verify all fields are not editable in View Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
+  @regression @positive @p1 @sanity
+  Scenario: The displayed values match the Raw Material that was created
+    When User opens the View popup for the Raw Material being viewed
     Then "View Raw Material" popup should be displayed
-    When User tries to edit Name field
-    Then Name field should not be editable
-    When User tries to edit UOM field
-    Then UOM field should not be editable
-    When User tries to edit Description field
-    Then Description field should not be editable
-    When User clicks Close "X" button on View Raw Material popup
+    And Raw Material Name shown should be the name that was created
+    And UOM shown should be the unit of measure that was created
+    And Description shown should be the description that was created
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @negative @regression @p2
-  Scenario: Verify no Save button in View Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
+  @regression @positive @p2
+  Scenario: Reopening the View popup shows the same values
+    When User opens the View popup for the Raw Material being viewed
     Then "View Raw Material" popup should be displayed
-    Then Save button should NOT be visible
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @negative @regression @p2
-  Scenario: Background screen should remain inaccessible until View Raw Material popup is closed
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
+    And User notes the values shown in the View popup
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
+    When User clicks on the Raw Material record
     Then "View Raw Material" popup should be displayed
-    Then background screen should remain inaccessible until Raw Material popup is closed
-    When User clicks Close "X" button on View Raw Material popup
+    And the View popup should show the values that were noted
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-
-  # =========================================================
-  # EDGE CASE SCENARIOS
-  # =========================================================
-
-  @sanity @p2
-  Scenario: Rapid click on Raw Material record should open only one View popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks multiple times quickly on Raw Material record
-    Then only one View Raw Material popup should be displayed
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-  @sanity @p3
-  Scenario: Reopen View Raw Material popup multiple times
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User opens and closes View Raw Material popup multiple times
-    Then Raw Material details should load correctly each time
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
-
-
-  # =========================================================
-  # UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify View Raw Material popup UI elements and alignment
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
+  @regression @positive @p3
+  Scenario: A Raw Material saved without a Description shows an empty Description
+    When User has a Raw Material with the mandatory fields only
+    And User opens the View popup for the mandatory-only Raw Material
     Then "View Raw Material" popup should be displayed
-    And all View Raw Material popup elements should be aligned properly
-    And Raw Material ID should be visible
-    And Status should be visible
-    And Name should be visible and non-editable
-    And UOM should be visible and non-editable
-    And Close "X" button should be visible
-    And Save button should NOT be visible
-    When User clicks Close "X" button on View Raw Material popup
+    And Raw Material Name shown should be the name that was created
+    And UOM shown should be the unit of measure that was created
+    And Description shown should be empty
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
 
-  @regression @p2
-  Scenario: Verify all fields are read-only in View Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
-    Then "View Raw Material" popup should be displayed
-    Then all fields should appear disabled in View Raw Material popup
-    When User clicks Close "X" button on View Raw Material popup
-    When User clicks search close X button
-    Then search field should be closed
-    And module list should be in normal state
-    And User should return to Raw Materials list screen
+  # ---------- Read-only ----------
 
-  @regression @p2
-  Scenario: Verify status display format in View Raw Material popup
-    And User has already created a Raw Material
-    When User searches for newly created Raw Material Name
-    And User clicks on the Raw Material record to view
+  @regression @positive @p1 @sanity
+  Scenario: Nothing in the View popup can be changed
+    When User opens the View popup for the Raw Material being viewed
     Then "View Raw Material" popup should be displayed
-    Then status should be clearly displayed as Active or Inactive
-    When User clicks Close "X" button on View Raw Material popup
+    And Raw Material Name field should be non-editable in View popup
+    And Description field should be non-editable in View popup
+    And Save button should not be visible in View popup
+    And Submit button should not be visible in View popup
+    And Add Image tile should not be visible in View popup
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
     When User clicks search close X button
     Then search field should be closed
     And module list should be in normal state
-    And User should return to Raw Materials list screen
+
+  @regression @positive @p1 @sanity
+  Scenario: Tapping the UOM control in the View popup opens no options sheet
+    When User opens the View popup for the Raw Material being viewed
+    Then "View Raw Material" popup should be displayed
+    When User clicks on UOM dropdown
+    Then UOM options sheet should not be displayed
+    And "View Raw Material" popup should remain open
+    And UOM shown should be the unit of measure that was created
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+  @regression @positive @p2
+  Scenario: The record is unchanged after being viewed
+    When User opens the View popup for the Raw Material being viewed
+    Then "View Raw Material" popup should be displayed
+    When User clicks Close "X" button in Raw Material popup
+    Then "View Raw Material" popup should be closed
+    When User opens the Edit form for the Raw Material being viewed
+    Then "Edit Raw Material" popup should be displayed
+    And Raw Material Name field should be pre-filled with the record's name
+    And UOM dropdown should show the record's unit of measure
+    When User clicks Close "X" button in Raw Material popup
+    Then "Edit Raw Material" popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+
+
+  # ---------- Edge cases ----------
+
+  @regression @edge @p2
+  Scenario: Closing the View popup asks nothing, since nothing can be changed
+    When User opens the View popup for the Raw Material being viewed
+    Then "View Raw Material" popup should be displayed
+    When User clicks Close "X" button in Raw Material popup
+    Then no Confirmation Alert should be displayed for Raw Material
+    And "View Raw Material" popup should be closed
+    And verify user navigates to "Raw Materials" list screen
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state

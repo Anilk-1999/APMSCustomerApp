@@ -1,293 +1,572 @@
-@regression @smoke @update @p1
-Feature: Update Machine Group via Swipe Action from Machine Group List
+@regression @update @machinegroup
+Feature: Update Machine Group via Configuration Module
+
+  Each scenario edits the Machine Group this run created and shares, found by searching its name. A scenario whose
+  saved name no later scenario can search for (a 50-character name, or the name of another group) edits a group of
+  its own instead.
+
+  An update counts as passed only when the app reports "Record updated successfully", the row keeps its ID, and
+  View Machine Group shows the saved name and exactly the saved machines. A refused or abandoned edit counts as
+  passed only when the row still shows the record as it was saved before.
 
   Background:
     When User clicks on profile icon
-    Then verify that the "Account Preferences" screen is displayed
     When User clicks on "Configurations" section
-    Then verify the "Machine" section is displayed
     When User clicks on "Machine Groups" feature
-    Then verify user navigates to "Machine Groups" list screen
     And User has already created a Machine Group
 
-  # =========================================================
-  # 🔍 SEARCH + SWIPE FLOW
-  # =========================================================
+  # ---------- Navigation ----------
 
-  @smoke @p1
-  Scenario: Search and open Edit Machine Group popup using swipe action
+  @navigation @p1 @sanity
+  Scenario: Search and open Edit Machine Group popup and verify all fields
     When User clicks on search icon
     And User taps on search input field
     And User clears existing text in search field
     And User enters newly created Machine Group Name
     And User waits for search results to load
-    Then system should display matching machine group results
-    And User verifies machine group appears in list
-    When User swipes machine group record from right to left
-    Then Edit option should be visible
-    When User clicks on Edit button
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    Then Edit and Delete should be offered on the swiped Machine Group row
+    When User clicks Edit on the swiped Machine Group record
     Then "Edit Machine Group" popup should be displayed
-    And Machine Group ID should be visible and non-editable
-    And Status field should be visible and non-editable
-    And Machine Group Name field should be pre-filled
-    And Description field should be pre-filled
-    And selected machines should be displayed in popup
+    And Machine Group ID in the popup should match the Machine Group row
+    And Machine Group Name in the popup should match the Machine Group row
+    And Machine Group Name field should show the hint "Machine Group Name *"
+    And Add Machines section should be marked mandatory
+    And Machine Group machine count should match the Machine Group row
+    And the number of machines listed should match the Machine Group row
+    And every listed machine should have a remove button
+    And Machine Group popup should offer no Description field and no Status control
+    And Machine Group popup button should read "Save"
+    And Close "X" button should be visible in Machine Group popup
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
 
-  # =========================================================
-  # 🧪 POSITIVE SCENARIOS
-  # =========================================================
+  @regression @navigation @p1 @sanity
+  Scenario: Closing Edit after a rename asks for confirmation and keeps the old name
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User updates Machine Group Name with a valid value
+    And User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User dismisses the Machine Group Confirmation Alert
+    Then the Machine Group Confirmation Alert should be closed
+    And Machine Group popup should still be displayed
+    And Machine Group Name field should contain the entered name
+    When User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User clicks "Yes, Exit" on the Machine Group Confirmation Alert
+    Then Machine Group popup should be closed
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters the discarded Machine Group Name
+    And User waits for search results to load
+    Then no Machine Group should be listed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
 
-  @smoke @regression @p1
-  Scenario: Update Machine Group with valid data
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User updates Machine Group Name with valid value
-    And User updates Description
-    And User clicks Add Machine "+" icon
-    Then Select Machines bottom sheet should be displayed
-    When User selects additional machines
-    And User clicks Submit button in machine selection bottom sheet
-    Then selected machines should be updated in popup
-    When User clicks Submit button in Edit Machine Group popup
+  @regression @navigation @p2
+  Scenario: Closing Edit after renaming back to the original name closes without confirmation
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User updates Machine Group Name with a valid value
+    And User restores the original Machine Group Name
+    And User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @navigation @p2
+  Scenario: Closing Edit after adding a machine discards it
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User clicks the Add Machines button
+    And User ticks machine 1 in Select Machines
+    And User submits Select Machines
+    And User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User clicks "Yes, Exit" on the Machine Group Confirmation Alert
+    Then Machine Group popup should be closed
+    And User verifies Machine Group appears in list
+    And Machine Group row should show the machine count it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  # ---------- Positive ----------
+
+  @positive @p1 @sanity @e2e
+  Scenario: Rename a Machine Group
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User updates Machine Group Name with a valid value
+    Then Machine Group Name field should contain the entered name
+    When User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group ID in the popup should match the Machine Group row
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list exactly the noted machines
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p1 @sanity
+  Scenario: Add a machine to an existing Machine Group
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User clicks the Add Machines button
+    Then Select Machines sheet should be displayed
+    When User ticks machine 1 in Select Machines
+    And User submits Select Machines
+    Then Select Machines sheet should be closed
+    And the Machine Group popup should list the noted machines plus the picked ones
+    When User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show one more machine than before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list the noted machines plus the picked ones
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p1
+  Scenario: Replace a saved machine with another one
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User clicks the Add Machines button
+    And User ticks machine 1 in Select Machines
+    And User submits Select Machines
+    And User removes the first saved machine from the Machine Group popup
+    Then the Machine Group popup should not list the removed machine
+    And the Machine Group popup should list the noted machines plus the picked ones, without the removed one
+    When User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list the noted machines plus the picked ones, without the removed one
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p2
+  Scenario: Save without making any changes keeps the record as it was
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list exactly the noted machines
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p2
+  Scenario: Rename a Machine Group to the name of another group
+    Given another Machine Group exists with a known name
+    And User has a Machine Group of its own to rename
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User enters the name of the other Machine Group
+    And User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And exactly 2 Machine Groups should be listed with the entered name, each with its own ID
+    And the renamed Machine Group should keep the ID it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p2
+  Scenario: Rename a Machine Group with special characters
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User enters Machine Group Name with special characters
+    And User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list exactly the noted machines
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @positive @p2
+  Scenario: Rename a Machine Group with leading and trailing spaces saves it trimmed
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User enters Machine Group Name with leading and trailing spaces
+    And User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list exactly the noted machines
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  # ---------- Negative ----------
+
+  @regression @negative @p1
+  Scenario: Save a Machine Group without a name
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User clears Machine Group Name
+    And User clicks Save button in Machine Group popup
+    Then Machine Group Name field should show "Machine Group Name *, This field is required"
+    And Machine Group popup should still be displayed
+    When User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User clicks "Yes, Exit" on the Machine Group Confirmation Alert
+    Then Machine Group popup should be closed
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @negative @p2
+  Scenario: Save a Machine Group with only spaces in the name
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User enters only spaces in Machine Group Name
+    And User clicks Save button in Machine Group popup
+    Then Machine Group Name field should show "Machine Group Name *, This field is required"
+    And Machine Group popup should still be displayed
+    When User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User clicks "Yes, Exit" on the Machine Group Confirmation Alert
+    Then Machine Group popup should be closed
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @regression @negative @p1
+  Scenario: Save a Machine Group after removing every machine
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User removes every machine from the Machine Group popup
+    Then Machine Group machine count should read 0
+    And no machine should be listed in the Machine Group popup
+    When User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Invalid"
+    And the Machine Group banner should read "Please add machines."
+    And Machine Group popup should still be displayed
+    When User dismisses the Machine Group banner "Please add machines."
+    Then the Machine Group banner "Please add machines." should be gone
+    When User clicks Close "X" button in Machine Group popup
+    Then exit Confirmation Alert should be displayed for Machine Group
+    When User clicks "Yes, Exit" on the Machine Group Confirmation Alert
+    Then Machine Group popup should be closed
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    And Machine Group row should show the machine count it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  # ---------- Edge cases ----------
+
+  @regression @edge @p2
+  Scenario: Select Machines in Edit does not offer a machine already in the group
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User clicks the Add Machines button
+    Then Select Machines sheet should be displayed
+    When User searches Select Machines for the name of the first saved machine
+    Then Select Machines should not offer the first saved machine
+    When User dismisses Select Machines
+    Then Select Machines sheet should be closed
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
+
+  @edge @p3
+  Scenario: Rapid Save clicks save the Machine Group once
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User updates Machine Group Name with a valid value
+    And User clicks Save button multiple times quickly in Machine Group popup
     Then Machine Group should be updated successfully
-    And updated data should be reflected in Machine Groups list screen
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And exactly 1 Machine Groups should be listed with the entered name, each with its own ID
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen
 
-  @regression @p2
-  Scenario: Update Machine Group without changing machines
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User updates only Machine Group Name
-    And User clicks Submit button in Edit Machine Group popup
-    Then Machine Group should be updated successfully
+  # ---------- Boundary values (BVA) ----------
 
-  @regression @p2
-  Scenario: Update Machine Group by modifying machine selection
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clicks Add Machine "+" icon
-    And User deselects existing machines
-    And User selects new machines
-    And User clicks Submit button in machine selection bottom sheet
-    And User clicks Submit button in Edit Machine Group popup
-    Then machine mapping should be updated successfully
-
-  @regression @p2
-  Scenario: Update Machine Group description only
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User updates only Description
-    And User clicks Submit button in Edit Machine Group popup
-    Then Machine Group should be updated successfully
-
-  # =========================================================
-  # ❌ NEGATIVE SCENARIOS
-  # =========================================================
-
-  @negative @regression @p1
-  Scenario: Update Machine Group without Group Name
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clears Machine Group Name field
-    And User clicks Submit button in Edit Machine Group popup
-    Then "Machine Group Name is required" should be displayed
-
-  @negative @regression @p1
-  Scenario: Update Machine Group without machines
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User removes all selected machines
-    And User clicks Submit button in Edit Machine Group popup
-    Then "At least one machine must be selected" should be displayed
-
-  @negative @regression @p2
-  Scenario: Duplicate Machine Group Name during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User enters existing Machine Group Name
-    And User clicks Submit button in Edit Machine Group popup
-    Then "Machine Group already exists" should be displayed
-
-  @negative @regression @p3
-  Scenario: Submit without any changes
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clicks Submit button without making changes
-    Then system should display "No changes detected"
-
-  @negative @regression @p2
-  Scenario: Update Machine Group with only spaces in Group Name
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User enters only spaces in Machine Group Name field
-    And User clicks Submit button in Edit Machine Group popup
-    Then "Machine Group Name is required" should be displayed
-
-  @negative @regression @p2
-  Scenario: Update Machine Group with special characters only in Group Name
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User enters only special characters in Machine Group Name field
-    And User clicks Submit button in Edit Machine Group popup
-    Then validation error should be displayed for Machine Group Name field
-
-  # =========================================================
-  # ⚠️ EDGE CASE SCENARIOS
-  # =========================================================
-
-  @sanity @p3
-  Scenario: Rapid swipe action multiple times
-    When User searches for newly created Machine Group Name
-    And User performs swipe action multiple times quickly on machine group record
-    Then system should display only one Edit option
-
-  @sanity @p3
-  Scenario: Rapid multiple submit clicks
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User updates Machine Group Name with valid value
-    And User clicks Submit button multiple times quickly
-    Then system should prevent duplicate update requests
-
-  @sanity @p3
-  Scenario: Large machine list handling in bottom sheet
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User opens machine selection bottom sheet
-    Then system should handle large machine list with scroll support
-
-  @negative @p3
-  Scenario: Network failure during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clicks Submit button without internet connection
-    Then system should display network error message
-
-  @negative @p3
-  Scenario: Session timeout during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And session expires while editing Machine Group
-    Then User should be redirected to login screen
-
-  @regression @p2
-  Scenario: Reopen edit popup after cancel
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User closes Edit Machine Group popup
-    And User reopens Edit Machine Group popup
-    Then previously saved Machine Group details should be displayed correctly
-
-  # =========================================================
-  # 📱 UI VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p2
-  Scenario: Verify Edit Machine Group popup UI
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    Then Machine Group ID should be visible
-    And Status field should be visible
-    And Machine Group Name field should be editable
-    And Description field should be editable
-    And Add Machine "+" icon should be visible
-    And Submit button should be visible
-
-  @regression @p2
-  Scenario: Verify non-editable fields
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    Then Machine Group ID should not be editable
-    And Status field should not be editable
-
-  @regression @p2
-  Scenario: Verify selected machines display
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    Then selected machines should be displayed in popup
-
-  @regression @p2
-  Scenario: Verify machine selection bottom sheet UI
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clicks Add Machine "+" icon
-    Then machine selection bottom sheet should appear
-    And machines should have selectable checkboxes
-
-  @regression @p2
-  Scenario: Verify popup close behavior
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User closes Edit Machine Group popup
-    Then Edit Machine Group popup should be dismissed successfully
-
-  # =========================================================
-  # 🔍 FIELD VALIDATION SCENARIOS
-  # =========================================================
-
-  @regression @p3
-  Scenario Outline: Validate Machine Group Name field during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User clicks Submit button in Edit Machine Group popup
-    Then "<error>" should be displayed
-
-    Examples:
-      | input | error                                |
-      |       | Machine Group Name is required       |
-
-  @regression @p3
-  Scenario: Validate maximum character limit for Machine Group Name during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User enters value greater than allowed limit in Machine Group Name field
-    Then system should restrict additional characters or display validation error
-
-  @regression @p3
-  Scenario: Validate Description field during update
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User enters large description text
-    Then system should accept optional Description input
-
-  # =========================================================
-  # 🔁 MACHINE SELECTION SCENARIOS
-  # =========================================================
-
-  @regression @p3
-  Scenario Outline: Validate machine selection update behavior
-    When User searches for newly created Machine Group Name
-    And User swipes machine group record from right to left
-    And User clicks on Edit button
-    And User opens machine selection bottom sheet
-    And User performs "<action>" on machines
-    Then system should handle machine selection correctly
-
-    Examples:
-      | action           |
-      | add machines     |
-      | remove machines  |
-      | replace machines |
-      | no selection     |
+  @regression @bva @p2
+  Scenario: Renaming stops at 50 characters and the 50 are saved
+    Given User has a Machine Group of its own to rename
+    When User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    When User swipes Machine Group record from right to left
+    And User clicks Edit on the swiped Machine Group record
+    Then "Edit Machine Group" popup should be displayed
+    When User notes the machines listed in the Machine Group popup
+    And User types a 60-character Machine Group Name
+    Then Machine Group Name field should hold exactly 50 characters
+    When User clicks Save button in Machine Group popup
+    Then the Machine Group banner should read "Record updated successfully"
+    And Machine Group should be updated successfully
+    When User clicks search close X button
+    And User clicks on search icon
+    And User taps on search input field
+    And User clears existing text in search field
+    And User enters newly created Machine Group Name
+    And User waits for search results to load
+    Then system should display matching Machine Groups
+    And User verifies Machine Group appears in list
+    And Machine Group row should keep the ID it had before
+    When User clicks on the Machine Group record
+    Then "View Machine Group" popup should be displayed
+    And Machine Group Name in the popup should equal the entered name
+    And the Machine Group popup should list exactly the noted machines
+    When User clicks Close "X" button in Machine Group popup
+    Then Machine Group popup should be closed
+    When User clicks search close X button
+    Then search field should be closed
+    And module list should be in normal state
+    And User should return to Machine Group list screen

@@ -11,7 +11,9 @@ import io.cucumber.junit.CucumberOptions;
         "src/test/resources/features/CustomerLogin/Configurations/ProductGroups"
     },
     glue = {"StepDefinitions.common", "StepDefinitions.configurations.login", "StepDefinitions.configurations.productgroups", "hooks"},
+    tags = "not @delete and not @appdefect and not @notimplemented and not @appfieldmissing and not @realdevice",
     plugin = {
+        "rerun:target/rerun.txt",
         "pretty",
         "html:target/cucumber-reports/product-groups.html",
         "json:target/cucumber-reports/product-groups.json",

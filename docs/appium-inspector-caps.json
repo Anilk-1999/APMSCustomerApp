@@ -1,0 +1,23 @@
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:udid": "emulator-5554",
+  "appium:deviceName": "APMS Test Device",
+  "appium:appPackage": "com.apms.ai",
+  "appium:appActivity": "com.apms.ai.MainActivity",
+  "appium:noReset": true,
+  "appium:autoGrantPermissions": true,
+  "appium:appWaitActivity": "*",
+  "appium:appWaitDuration": 40000,
+  "appium:adbExecTimeout": 60000,
+  "appium:uiautomator2ServerLaunchTimeout": 60000,
+  "appium:uiautomator2ServerInstallTimeout": 60000,
+  "appium:uiautomator2ServerReadTimeout": 60000,
+  "appium:ignoreHiddenApiPolicyError": true,
+  "appium:disableWindowAnimation": true,
+  "appium:newCommandTimeout": 3600,
+  "appium:settings[waitForIdleTimeout]": 100,
+  "appium:settings[actionAcknowledgmentTimeout]": 500,
+  "appium:settings[waitForSelectorTimeout]": 0,
+  "appium:settings[enableMultiWindows]": true
+}
