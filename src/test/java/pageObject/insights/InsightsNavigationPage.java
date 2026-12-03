@@ -142,6 +142,81 @@ public class InsightsNavigationPage extends BasePage {
         return name;
     }
 
+    // ═══════════════════════════════════════════════════════
+    //  THE MACHINES LIST ORDER
+    // ═══════════════════════════════════════════════════════
+
+    private static final Pattern MACHINE_CODE = Pattern.compile("^#(MCA[0-9]+)");
+
+    public void openMachinesTab(String tabId) {
+        By tab = Locators.id(tabId);
+        for (int step = 0; step < 8 && !elementUtils.isPresent(tab); step++) scrollTabBar("right");
+        for (int step = 0; step < 8 && !elementUtils.isPresent(tab); step++) scrollTabBar("left");
+        tapRequired(tab, "the Machines list tab " + tabId);
+        settledCodes();
+    }
+
+    public java.util.List<String> machineCodesOnOpenTab() {
+        for (int step = 0; step < 15; step++) {
+            java.util.List<String> before = codesOnScreen();
+            scrollMachinesList("up");
+            if (codesOnScreen().equals(before)) break;
+        }
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>(settledCodes());
+        for (int step = 0; step < 40; step++) {
+            int before = seen.size();
+            scrollMachinesList("down");
+            seen.addAll(settledCodes());
+            if (seen.size() == before) break;
+        }
+        return new java.util.ArrayList<>(seen);
+    }
+
+    private java.util.List<String> codesOnScreen() {
+        java.util.List<Node> cards = new java.util.ArrayList<>();
+        for (Node n : ScreenSnapshot.read(driver)) {
+            if (MACHINE_CODE.matcher(n.desc()).find()) cards.add(n);
+        }
+        cards.sort(java.util.Comparator.comparingInt(Node::top));
+        java.util.List<String> codes = new java.util.ArrayList<>();
+        for (Node n : cards) {
+            java.util.regex.Matcher m = MACHINE_CODE.matcher(n.desc());
+            if (m.find() && !codes.contains(m.group(1))) codes.add(m.group(1));
+        }
+        return codes;
+    }
+
+    private java.util.List<String> settledCodes() {
+        java.util.List<java.util.List<String>> last = new java.util.ArrayList<>(java.util.List.of(codesOnScreen()));
+        elementUtils.waitUntilTrue("Machines list settled", 4, () -> {
+            java.util.List<String> now = codesOnScreen();
+            boolean same = now.equals(last.get(0));
+            last.set(0, now);
+            return same;
+        });
+        return last.get(0);
+    }
+
+    private void scrollMachinesList(String direction) {
+        org.openqa.selenium.Dimension size = utilities.DeviceMetrics.screenSize(driver);
+        driver.executeScript("mobile: scrollGesture", java.util.Map.of(
+                "left", (int) (size.getWidth() * 0.10), "top", (int) (size.getHeight() * 0.32),
+                "width", (int) (size.getWidth() * 0.80), "height", (int) (size.getHeight() * 0.52),
+                "direction", direction, "percent", 0.7));
+    }
+
+    private void scrollTabBar(String direction) {
+        Node bar = null;
+        for (Node n : ScreenSnapshot.read(driver)) {
+            if (n.cls().endsWith("HorizontalScrollView")) bar = n;
+        }
+        if (bar == null) throw new NoSuchElementException("The Machines list shows no tab bar. On screen: " + visibleMessages());
+        int inset = bar.box().getWidth() / 6;
+        driver.executeScript("mobile: scrollGesture", java.util.Map.of(
+                "left", bar.left() + inset, "top", bar.top() + 5, "width", bar.box().getWidth() - 2 * inset, "height", bar.box().getHeight() - 10,
+                "direction", direction, "percent", 0.8));
+    }
+
     public void clickMachineViewBack() {
         tapRequired(MACHINE_BACK, "the machine view back arrow");
         if (!elementUtils.waitUntilTrue("machine view closed", 10, () -> !elementUtils.isPresent(MACHINE_ADD))) throw new IllegalStateException("Not done: " + "machine view closed" + ". On screen: " + visibleMessages());

@@ -346,30 +346,33 @@ public class UserCreatePage extends pageObject.BasePage {
      * read of what is already on screen, and the tap is one the app actually receives.
      */
     public void clickOnSectionHeader(String sectionName) {
-        WebElement header = findSectionHeader(sectionName);
-        String descBefore = header.getAttribute("content-desc");
-        if (descBefore != null && descBefore.contains("Expanded")) return;
-        tapElementRealistic(header);
-        final String capturedDesc = descBefore;
         By headerOnScreen = AppiumBy.androidUIAutomator(
                 "new UiSelector().descriptionStartsWith(\"" + sectionName + "\")");
-        Boolean expanded = elementUtils.waitUntil("section header expanded", 8, Duration.ofMillis(200), d -> {
-            for (WebElement match : d.findElements(headerOnScreen)) {
-                try {
-                    String id = match.getAttribute("resource-id");
-                    if (id != null && id.startsWith("drawerComponent_menuItem_")) continue;
-                    String desc = match.getAttribute("content-desc");
-                    if (desc != null && !desc.equals(capturedDesc)) return Boolean.TRUE;
-                } catch (org.openqa.selenium.WebDriverException rebuilt) {
-                    // the drawer repainted mid-read; the next poll sees the new node
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            WebElement header = findSectionHeader(sectionName);
+            String descBefore = header.getAttribute("content-desc");
+            if (descBefore != null && descBefore.contains("Expanded")) return;
+            tapElementRealistic(header);
+            final String capturedDesc = descBefore;
+            Boolean expanded = elementUtils.waitUntil("section header expanded", attempt == 1 ? 4 : 8, Duration.ofMillis(200), d -> {
+                for (WebElement match : d.findElements(headerOnScreen)) {
+                    try {
+                        String id = match.getAttribute("resource-id");
+                        if (id != null && id.startsWith("drawerComponent_menuItem_")) continue;
+                        String desc = match.getAttribute("content-desc");
+                        if (desc != null && !desc.equals(capturedDesc)) return Boolean.TRUE;
+                    } catch (org.openqa.selenium.WebDriverException rebuilt) {
+                        // the drawer repainted mid-read; the next poll sees the new node
+                    }
                 }
-            }
-            return null;
-        });
-        if (expanded == null) {
-            throw new org.openqa.selenium.TimeoutException(
-                    "The \"" + sectionName + "\" section header did not change within 8 s of the tap.");
+                return null;
+            });
+            if (expanded != null) return;
+            System.out.println("[UsersPage] the \"" + sectionName + "\" header did not expand after tap " + attempt
+                    + " (the drawer's E-Card tile loads late and moves it down) - finding it again");
         }
+        throw new org.openqa.selenium.TimeoutException(
+                "The \"" + sectionName + "\" section header did not expand after two taps, 12 s in all.");
     }
 
     public String getSectionHeaderText(String sectionName) {
@@ -505,6 +508,15 @@ public class UserCreatePage extends pageObject.BasePage {
 
     /** Resolves a Configurations feature row, anchoring on the group divider for the labels that
      *  also exist as an Insights tile. */
+    private boolean clearOfHeader(WebElement row) {
+        try {
+            org.openqa.selenium.Rectangle r = row.getRect();
+            return r.getY() + r.getHeight() / 2 > driver.manage().window().getSize().getHeight() * 0.17;
+        } catch (org.openqa.selenium.WebDriverException moved) {
+            return false;
+        }
+    }
+
     protected WebElement resolveFeatureRow(String featureName) {
         // Build 1.0.25 gives each Configurations row its own id, drawerConfig_menuItem_<label>, apart from the
         // Insights rows' drawerComponent_menuItem_<label> (emulator dump, 27 Nov: Units, Shifts, Holidays, Live Board,
@@ -512,7 +524,14 @@ public class UserCreatePage extends pageObject.BasePage {
         // back arrow leads to the drawer, and the module's first scenario failed (re-check, 27 Nov).
         By configRow = utilities.Locators.id("drawerConfig_menuItem_" + featureName);
         WebElement direct = elementUtils.firstOrNull(configRow);
-        if (direct != null) return direct;
+        if (direct != null && clearOfHeader(direct)) return direct;
+        for (int up = 0; up < 4 && elementUtils.isPresent(ANY_CONFIG_ROW); up++) {
+            String before = scrollPositionFingerprint();
+            scrollUpStep();
+            direct = elementUtils.firstOrNull(configRow);
+            if (direct != null && clearOfHeader(direct)) return direct;
+            if (scrollPositionFingerprint().equals(before)) break;
+        }
         if (elementUtils.isPresent(ANY_CONFIG_ROW)
                 && scrollUntilRendered("new UiSelector().resourceId(\"drawerConfig_menuItem_" + featureName + "\")", 12)) {
             direct = elementUtils.firstOrNull(configRow);

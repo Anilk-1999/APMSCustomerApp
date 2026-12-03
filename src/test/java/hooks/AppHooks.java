@@ -831,7 +831,9 @@ public class AppHooks {
             "[A-Za-z]+_backButton|newRequestForm_backBtn|(upcoming|completed|cancelled|rescheduled|periodic)Page_backBtn"
             + "|scheduleEdit_backBtn|scheduleTasks_backBtn|rescheduleDetailView_backBtn|cancelledView_backBtn|completedForm_backBtn"
             + "|machine2Page_backBtn|jsCp_backBtn|controlPlan_backBtn|jobTemplate_backBtn|completedJobSheet_backBtn|cancelledJob_backBtn"
-            + "|inprogressJob_backBtn";
+            + "|inprogressJob_backBtn"
+            + "|unitSettings_backBtn|mcSettings_backBtn|machineSubscription_backBtn|faultsPage_backBtn|emailReportSettings_backBtn"
+            + "|cloudHealth_backBtn";
     private static final By ANY_FORM_BACK = utilities.Locators.idMatching(FORM_BACK_IDS);
     private static final Pattern FORM_BACK_ID = Pattern.compile(FORM_BACK_IDS);
 

@@ -27,6 +27,13 @@ public final class RunSettings {
     private RunSettings() {
     }
 
+    /** The existing machine that flows check against ({@code -DtestMachine}); every flow uses the same one. */
+    public static String testMachine() {
+        String machine = System.getProperty("testMachine", "Quick QA APMS Production Machine").trim();
+        if (machine.isEmpty()) throw new IllegalArgumentException("testMachine is empty");
+        return machine;
+    }
+
     public static String appEnvironment() {
         String env = System.getProperty("appEnv", "Test").trim();
         if (!ENVIRONMENT.matcher(env).matches()) {

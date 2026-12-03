@@ -40,6 +40,15 @@ public final class ScreenSnapshot {
         return ActionTimeline.time("read-screen", "customer app page source", () -> parse(driver.getPageSource()));
     }
 
+    /** Where the screen stands; equal fingerprints around a scroll mean it did not move. */
+    public static String fingerprint(WebDriver driver) {
+        StringBuilder sb = new StringBuilder();
+        for (Node n : read(driver)) {
+            if (!n.id().isEmpty() || !n.desc().isEmpty()) sb.append(n.id()).append(n.desc()).append('@').append(n.top()).append('|');
+        }
+        return sb.toString();
+    }
+
     public static List<Node> parse(String pageSource) {
         List<Node> nodes = new ArrayList<>();
         Matcher tag = NODE_TAG.matcher(pageSource);
